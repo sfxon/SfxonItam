@@ -1,14 +1,6 @@
 <script setup lang="ts">
 
-import * as DeviceService from '@/services/DeviceService'
-import * as DeviceStatusService from '@/services/DeviceStatusService'
-import * as DeviceTypeService from '@/services/DeviceTypeService'
-import * as ItamUserService from '@/services/ItamUserService'
-import * as LocationService from '@/services/LocationService'
-import * as ManufacturerService from '@/services/ManufacturerService'
-import * as MerchantService from '@/services/MerchantService'
-import * as PositionService from '@/services/PositionService'
-import * as QuantityUnitService from '@/services/QuantityUnitService'
+import * as services from '@/services/EntityServices'
 import { ref, computed, onMounted } from 'vue'
 import { generateUrl } from '@nextcloud/router'
 import { mdiPlus } from '@mdi/js'
@@ -32,17 +24,6 @@ import { translate as t } from '@nextcloud/l10n'
 import { useApiErrors } from '@/composables/useApiErrors'
 import { useSaveBadge } from '@/composables/useSaveBadge'
 
-const services = {
-    DeviceService,
-    DeviceStatusService,
-    DeviceTypeService,
-    ItamUserService,
-    ManufacturerService,
-    MerchantService,
-    LocationService,
-    PositionService,
-    QuantityUnitService
-}
 const firstname = ref('')
 const lastname = ref('')
 const email = ref('')

@@ -1,14 +1,6 @@
 <script setup lang="ts">
 
-import * as DeviceService from '@/services/DeviceService'
-import * as DeviceStatusService from '@/services/DeviceStatusService'
-import * as DeviceTypeService from '@/services/DeviceTypeService'
-import * as ItamUserService from '@/services/ItamUserService'
-import * as LocationService from '@/services/LocationService'
-import * as ManufacturerService from '@/services/ManufacturerService'
-import * as MerchantService from '@/services/MerchantService'
-import * as PositionService from '@/services/PositionService'
-import * as QuantityUnitService from '@/services/QuantityUnitService'
+import * as services from '@/services/EntityServices'
 import { computed, onMounted, reactive, ref } from 'vue'
 import { generateUrl } from '@nextcloud/router'
 import { loadState } from '@nextcloud/initial-state'
@@ -36,18 +28,8 @@ import { useApiErrors } from '@/composables/useApiErrors'
 import { useRelatedEntities } from '@/composables/useRelatedEntities'
 import type { RelationMeta } from '@/composables/useRelatedEntities'
 import { useSaveBadge } from '@/composables/useSaveBadge'
+import { buildRelations } from '@/utils/buildRelations'
 
-const services = {
-    DeviceService,
-    DeviceStatusService,
-    DeviceTypeService,
-    ItamUserService,
-    ManufacturerService,
-    MerchantService,
-    LocationService,
-    PositionService,
-    QuantityUnitService
-}
 const addEntityEntryDialogEntityName = ref('')
 const name = ref('')
 const props = defineProps({
@@ -110,52 +92,6 @@ const relations = reactive(buildRelations(props.entityDefinitions, entityConfig)
 
 function addItem() {
     window.location.href = generateUrl('/apps/sfxonitam/position/detail')
-}
-
-function buildRelations(entityDefinitions, dropdownBindings = {}) {
-    let retval = {};
-
-    for(const [entityName, entityDefinition] of Object.entries(entityDefinitions)) {
-        const fields = []
-
-        for(const fieldDefinition of entityDefinition) {
-            if(!fieldDefinition.requiredOnCreate) {
-                continue;
-            }
-
-            const field = {
-                fieldName: fieldDefinition.name,
-                label: t('sfxonitam', fieldDefinition.label) + ':',
-                sfxonType: fieldDefinition.type,
-                type: fieldDefinition.type,
-                value: ''
-            }
-
-            fields.push(field);
-        }
-
-        const capitalizedEntityName = entityName.charAt(0).toUpperCase() + entityName.slice(1)
-        const entry = {
-            heading: t('sfxonitam', 'Add ' + entityName),
-            fields: fields,
-            saveFunction: services[`${capitalizedEntityName}Service`][`create${capitalizedEntityName}`]
-        }
-
-        retval[entityName] = {
-            addRecordModal: entry
-        }
-
-        const binding = dropdownBindings[entityName] ?? {}
-
-        retval[entityName] = {
-            addRecordModal: entry,
-            selectTarget: binding.selectTarget ?? null,
-            optionsTarget: binding.optionsTarget ?? null,
-            labelFields: binding.labelFields ?? { fields: ['name'] },
-        }
-    }
-
-    return retval;
 }
 
 async function loadPosition(id: number): Promise<void> {
