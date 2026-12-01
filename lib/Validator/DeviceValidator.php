@@ -4,13 +4,17 @@ namespace OCA\SfxonItam\Validator;
 
 use OCA\SfxonItam\Db\Device;
 use OCA\SfxonItam\Db\DeviceMapper;
+use OCA\SfxonItam\Db\PurchaseMapper;
 use OCP\IL10N;
 
 class DeviceValidator {
+    use TValidatesFields;
+
     private const NAME_MIN_LENGTH = 3;
 
     public function __construct(
         private DeviceMapper $mapper,
+        private PurchaseMapper $purchaseMapper,
         private IL10N $l,
     )
     {
@@ -25,8 +29,8 @@ class DeviceValidator {
         foreach (Device::getFieldDefinition() as $def) {
             $prop = $def['propertyName'];
 
-            // id wird nicht vom Client geliefert, purchaseDate wird unten speziell gepr�ft.
-            if ($prop === 'id' || $prop === 'purchaseDate') {
+            // id is not supplied by the client.
+            if ($prop === 'id') {
                 continue;
             }
 
@@ -97,20 +101,15 @@ class DeviceValidator {
             }
         }
 
-        // 3) purchaseDate: optional, format YYYY-MM-DD, not in the future.
-        $purchaseDate = $data['purchaseDate'] ?? null;
-        if ($purchaseDate !== null && $purchaseDate !== '') {
-            // "!" sets time to 00:00:00, otherwise the current date would be invalid.
-            $date = is_string($purchaseDate)
-                ? \DateTimeImmutable::createFromFormat('!Y-m-d', $purchaseDate)
-                : false;
-
-            if (!$date || $date->format('Y-m-d') !== $purchaseDate) {
-                $errors['purchaseDate'] = $this->l->t('The date must be in the format YYYY-MM-DD.');
-            } elseif ($date > new \DateTimeImmutable('today')) {
-                $errors['purchaseDate'] = $this->l->t('The purchase date must not be in the future.');
-            }
-        }
+        // 3) purchaseId: optional, but must reference an existing purchase.
+        $this->checkReference(
+            $errors,
+            'purchaseId',
+            $data['purchaseId'] ?? null,
+            $this->purchaseMapper,
+            $this->l->t('The selected purchase does not exist.'),
+            false
+        );
 
         return [
             'valid'  => $errors === [],

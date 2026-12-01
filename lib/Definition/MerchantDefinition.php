@@ -2,9 +2,9 @@
 
 namespace OCA\SfxonItam\Definition;
 
-use OCA\SfxonItam\Db\DeviceMapper;
 use OCA\SfxonItam\Db\Merchant;
 use OCA\SfxonItam\Db\MerchantMapper;
+use OCA\SfxonItam\Db\PurchaseMapper;
 use OCA\SfxonItam\Service\MerchantService;
 
 final class MerchantDefinition extends EntityDefinition
@@ -24,9 +24,9 @@ final class MerchantDefinition extends EntityDefinition
             expectedFields: ['name', 'comment'],
             deleteGuards: [
                 new DeleteGuard(
-                    DeviceMapper::class,
+                    PurchaseMapper::class,
                     'merchant_id',
-                    'Cannot delete. There are still devices assigned to this merchant.'
+                    'This merchant is referenced by purchases and cannot be deleted.'
                 ),
             ],
         );

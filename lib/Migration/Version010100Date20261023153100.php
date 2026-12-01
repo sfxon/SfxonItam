@@ -64,7 +64,7 @@ class Version010100Date20261023153100 extends SimpleMigrationStep {
             ]);
 
             $table->addColumn('name', Types::STRING, [
-                'notnull' => false,
+                'notnull' => true,
                 'length' => 300,
             ]);
 
@@ -116,6 +116,28 @@ class Version010100Date20261023153100 extends SimpleMigrationStep {
             ]);
 
             $table->setPrimaryKey(['id']);
+        }
+
+        if (!$schema->hasTable('sfxon_transaction_to_asset')) {
+            $table = $schema->createTable('sfxon_transaction_to_asset');
+
+            $table->addColumn('transaction_id', Types::BIGINT, [
+                'notnull' => true,
+                'unsigned' => true,
+            ]);
+
+            $table->addColumn('entity_id', Types::BIGINT, [
+                'notnull' => true,
+                'unsigned' => true,
+            ]);
+
+            $table->addColumn('entity_name', Types::STRING, [
+                'notnull' => true,
+                'length' => 32,
+            ]);
+
+            $table->setPrimaryKey(['transaction_id', 'entity_id', 'entity_name']);
+            $table->addIndex(['entity_name', 'entity_id'], 'sfxon_tta_ent');
         }
 
         if (!$schema->hasTable('sfxon_transaction')) {

@@ -27,12 +27,8 @@ use OCP\AppFramework\Db\Entity;
  * @method void setSerialNumber2(string|null $serialNumber2)
  * @method string|null getAssetNumber()
  * @method void setAssetNumber(string|null $assetNumber)
- * @method int|null getMerchantId()
- * @method void setMerchantId(int|null $merchantId)
- * @method string|null getInvoiceNumber()
- * @method void setInvoiceNumber(string|null $invoiceNumber)
- * @method \DateTimeImmutable|null getPurchaseDate()
- * @method void setPurchaseDate(\DateTimeImmutable|null $purchaseDate)
+ * @method int|null getPurchaseId()
+ * @method void setPurchaseId(int|null $purchaseId)
  * @method string|null getCustomFields()
  * @method void setCustomFields(string|null $customFields)
  * @method string|null getDescription()
@@ -46,12 +42,10 @@ class Device extends Entity implements \JsonSerializable {
     protected ?int $deviceStatusId = null;
     protected ?int $deviceTypeId = null;
     protected ?int $imageFileId = null;
-    protected ?string $invoiceNumber = null;
     protected ?int  $itamUserId = null;
-    protected ?int $merchantId = null;
     protected ?string $name = null;
     protected ?int $positionId = null;
-    protected ?string $purchaseDate = null;
+    protected ?int $purchaseId = null;
     protected ?string $quantity = null;
     protected ?int $quantityUnitId = null;
     protected ?string $serialNumber = null;
@@ -64,7 +58,7 @@ class Device extends Entity implements \JsonSerializable {
         $this->addType('deviceTypeId', 'integer');
         $this->addType('imageFileId', 'integer');
         $this->addType('itamUserId', 'integer');
-        $this->addType('merchantId', 'integer');
+        $this->addType('purchaseId', 'integer');
         $this->addType('quantityUnitId', 'integer');
     }
 
@@ -164,21 +158,6 @@ class Device extends Entity implements \JsonSerializable {
                 'unique' => false,
             ],
             [
-                'dbType' => 'VARCHAR',
-                'defaultValue' => NULL,
-                'filterType' => 'like',
-                'foreignEntity' => false,
-                'index' => true,
-                'label' => 'Invoice Number',
-                'length' => 300,
-                'name' => 'invoice_number',
-                'propertyName' => 'invoiceNumber',
-                'type' => 'string',
-                'requiredOnCreate' => false,
-                'requiredOnUpdate' => false,
-                'unique' => false,
-            ],
-            [
                 'dbType' => 'BIGINT',
                 'defaultValue' => NULL,
                 'filterType' => 'in',
@@ -188,21 +167,6 @@ class Device extends Entity implements \JsonSerializable {
                 'length' => null,
                 'name' => 'itam_user_id',
                 'propertyName' => 'itamUserId',
-                'type' => 'foreignKey',
-                'requiredOnCreate' => false,
-                'requiredOnUpdate' => false,
-                'unique' => false,
-            ],
-            [
-                'dbType' => 'BIGINT',
-                'defaultValue' => NULL,
-                'filterType' => 'in',
-                'foreignEntity' => 'merchant',
-                'index' => true,
-                'label' => 'Merchant',
-                'length' => null,
-                'name' => 'merchant_id',
-                'propertyName' => 'merchantId',
                 'type' => 'foreignKey',
                 'requiredOnCreate' => false,
                 'requiredOnUpdate' => false,
@@ -239,16 +203,16 @@ class Device extends Entity implements \JsonSerializable {
                 'unique' => false,
             ],
             [
-                'dbType' => 'DATE',
+                'dbType' => 'BIGINT',
                 'defaultValue' => NULL,
-                'filterType' => 'dateFromTo',
-                'foreignEntity' => false,
+                'filterType' => 'in',
+                'foreignEntity' => 'purchase',
                 'index' => true,
-                'label' => 'Purchase Date',
+                'label' => 'Purchase',
                 'length' => null,
-                'name' => 'purchase_date',
-                'propertyName' => 'purchaseDate',
-                'type' => 'date',
+                'name' => 'purchase_id',
+                'propertyName' => 'purchaseId',
+                'type' => 'foreignKey',
                 'requiredOnCreate' => false,
                 'requiredOnUpdate' => false,
                 'unique' => false,

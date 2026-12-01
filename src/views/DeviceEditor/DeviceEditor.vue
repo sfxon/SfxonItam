@@ -8,7 +8,11 @@ import * as LocationService from '@/services/LocationService'
 import * as ManufacturerService from '@/services/ManufacturerService'
 import * as MerchantService from '@/services/MerchantService'
 import * as PositionService from '@/services/PositionService'
+import * as PurchaseService from '@/services/PurchaseService'
 import * as QuantityUnitService from '@/services/QuantityUnitService'
+import * as TransactionDocumentService from '@/services/TransactionDocumentService'
+import * as TransactionService from '@/services/TransactionService'
+import * as TransactionTypeService from '@/services/TransactionTypeService'
 import { computed, onMounted, reactive, ref } from 'vue'
 import NcAppContent from '@nextcloud/vue/components/NcAppContent'
 import NcAppNavigation from '@nextcloud/vue/components/NcAppNavigation'
@@ -16,7 +20,6 @@ import NcAppNavigationList from '@nextcloud/vue/components/NcAppNavigationList'
 import NcAppNavigationNew from '@nextcloud/vue/components/NcAppNavigationNew'
 import NcButton from '@nextcloud/vue/components/NcButton'
 import NcContent from '@nextcloud/vue/components/NcContent'
-import { parseLocalDateString, toLocalDateString } from '@/services/DateService'
 import { mdiPlus } from '@mdi/js'
 import { generateUrl } from '@nextcloud/router'
 import { loadState } from '@nextcloud/initial-state'
@@ -24,7 +27,6 @@ import NcNoteCard from '@nextcloud/vue/components/NcNoteCard'
 import NcIconSvgWrapper from '@nextcloud/vue/components/NcIconSvgWrapper'
 import SfxonBarcode from '@/components/SfxonBarcode'
 import SfxonCustomFields from '@/components/SfxonCustomFields'
-import SfxonEditorFormDatePicker from '@/components/SfxonEditorFormDatePicker'
 import SfxonEditorFormEntitySelect from '@/components/SfxonEditorFormEntitySelect'
 import SfxonEditorFormImageSelector from '@/components/SfxonEditorFormImageSelector'
 import SfxonEditorFormInput from '@/components/SfxonEditorFormInput'
@@ -33,6 +35,7 @@ import SfxonEditorStyles from '@/components/SfxonEditor/SfxonEditor.module.css'
 import SfxonEntityDialog from '@/components/SfxonEntityDialog'
 import SfxonItamHeaderBc, { type BreadcrumbItem } from '@/components/SfxonItamHeaderBc'
 import SfxonMainNavigation from '@/components/SfxonMainNavigation'
+import SfxonPurchasePanel from '@/components/SfxonPurchasePanel'
 import SfxonQrCodeView from '@/components/SfxonQrCodeView'
 import SfxonSaveBadge from '@/components/SfxonSaveBadge'
 import { translate as t } from '@nextcloud/l10n'
@@ -51,12 +54,15 @@ const services = {
     MerchantService,
     LocationService,
     PositionService,
-    QuantityUnitService
+    PurchaseService,
+    QuantityUnitService,
+    TransactionDocumentService,
+    TransactionService,
+    TransactionTypeService,
 }
 const addEntityEntryDialogEntityName = ref('')
 const assetNumber = ref('')
 const description = ref('')
-const invoiceNumber = ref('')
 const name = ref('')
 const props = defineProps({
     entityDefinitions: {
@@ -68,12 +74,11 @@ const props = defineProps({
         default: () => [],
     },
 })
-const purchaseDate = ref<Date | null>(null)
+const purchaseId = ref<number | null>(null)
 const quantity = ref('')
 const selectedDeviceStatus = ref<{ id: string; label: string } | null>(null)
 const selectedDeviceType = ref<{ id: string; label: string } | null>(null)
 const selectedItamUser = ref<{ id: string; label: string } | null>(null)
-const selectedMerchant = ref<{ id: string; label: string } | null>(null)
 const selectedPosition = ref<{ id: string; label: string } | null>(null)
 const selectedQuantityUnit = ref<{ id: string; label: string } | null>(null)
 const serialNumber = ref('')
@@ -162,11 +167,6 @@ const entityConfig = {
         optionsTarget: computed(() => relatedEntityData.itamUser),
         labelFields: { fields: ['firstname', 'lastname'], technique: 'concat', separator: ' ' },
     },
-    merchant: {
-        selectTarget: selectedMerchant,
-        optionsTarget: computed(() => relatedEntityData.merchant),
-        labelFields: { fields: ['name'] },
-    },
     position: {
         selectTarget: selectedPosition,
         optionsTarget: computed(() => relatedEntityData.position),
@@ -247,14 +247,12 @@ async function loadDevice(id: number): Promise<void> {
 
         assetNumber.value = d.assetNumber ?? ''
         description.value = d.description ?? ''
-        invoiceNumber.value = d.invoiceNumber ?? ''
         name.value = d.name ?? ''
-        purchaseDate.value = d.purchaseDate ? parseLocalDateString(d.purchaseDate) : null
+        purchaseId.value = d.purchaseId ?? null
         quantity.value = d.quantity ? String(parseFloat(d.quantity)) : ''
         selectedDeviceStatus.value = relatedEntityData.deviceStatus.find(s => s.id === d.deviceStatusId) ?? null
         selectedDeviceType.value = relatedEntityData.deviceType.find(s => s.id === d.deviceTypeId) ?? null
         selectedItamUser.value = relatedEntityData.itamUser.find(u => u.id === d.itamUserId) ?? null
-        selectedMerchant.value = relatedEntityData.merchant.find(u => u.id === d.merchantId) ?? null
         selectedPosition.value = relatedEntityData.position.find(s => s.id === d.positionId) ?? null
         selectedQuantityUnit.value = relatedEntityData.quantityUnit.find(s => s.id === d.quantityUnitId) ?? null
         serialNumber.value = d.serialNumber ?? ''
@@ -289,6 +287,10 @@ function onEntitySaved(payload: { entityName: string; newOption: { id: string; l
 
 async function openAddEntityDialog(payload: any) {
     addEntityEntryDialogEntityName.value = payload.entity
+}
+
+function onPurchaseChanged(newPurchaseId: number | null) {
+    purchaseId.value = newPurchaseId
 }
 
 async function save() {
@@ -343,14 +345,12 @@ async function submitForm() {
         deviceTypeId: selectedDeviceType.value?.id ?? null,
         description: description.value,
         imageFileId: deviceImage.fileId,
-        invoiceNumber: invoiceNumber.value,
         itamUserId: selectedItamUser.value?.id ?? null,
-        merchantId: selectedMerchant.value?.id ?? null,
         name: name.value,
         positionId: selectedPosition.value?.id ?? null,
         quantity: quantity.value,
         quantityUnitId: selectedQuantityUnit.value?.id ?? null,
-        purchaseDate: purchaseDate.value ? toLocalDateString(purchaseDate.value) : null,
+        purchaseId: purchaseId.value,
         serialNumber: serialNumber.value,
         serialNumber2: serialNumber2.value,
         customFields: customFieldValues.value,
@@ -398,8 +398,8 @@ onMounted(async () => {
         <NcAppNavigation>
             <NcAppNavigationList>
                 <NcAppNavigationNew
-                :text="t('sfxonitam', 'Add Device')"
-                @click="addItem"
+                    :text="t('sfxonitam', 'Add Device')"
+                    @click="addItem"
                 >
                     <template #icon>
                         <NcIconSvgWrapper :path="mdiPlus" :size="20" />
@@ -412,13 +412,13 @@ onMounted(async () => {
         <NcAppContent>
             <SfxonItamHeaderBc
                 :titleLabel="''"
-                :breadcrumbs="breadcrumbs">
-            </SfxonItamHeaderBc>
+                :breadcrumbs="breadcrumbs"
+            />
 
             <div :class="SfxonEditorStyles.form">
                 <div
-                    :class="SfxonEditorStyles.myfavNotificationContainer"
                     v-if="generalError"
+                    :class="SfxonEditorStyles.myfavNotificationContainer"
                 >
                     <NcNoteCard type="error">
                         {{ generalError }}
@@ -431,100 +431,147 @@ onMounted(async () => {
                     :flash-key="saveFlashKey"
                 />
 
-                <div :class="[SfxonEditorStyles.sfxonFormRow, $style.sfxonFormRow1]">
-                    <div :class="[SfxonEditorStyles.sfxonFormSection, $style.sfxonFormSection1]">
-                        <div :class="[SfxonEditorStyles.sfxonFormColumn, $style.sfxonFormSection1Column]">
-                            <SfxonEditorFormInput
-                                field="name"
-                                id="name"
-                                v-model="name"
-                                :label="t('sfxonitam', 'Device Identifier') + ':'"
-                                type="text"
-                                :placeholder="t('sfxonitam', 'e.g. JP001')"
-                                @input="clearFieldError('name')"
-                                :fieldError="fieldErrors.name"
-                            />
+                <div :class="$style.sfxonFormGrid">
+                    <div :class="[SfxonEditorStyles.sfxonFormRow, $style.sfxonFormRow1]">
 
-                            <SfxonEditorFormInput
-                                field="quantity"
-                                id="quantity"
-                                v-model="quantity"
-                                :label="t('sfxonitam', 'Quantity') + ':'"
-                                type="number"
-                                @input="clearFieldError('quantity')"
-                                :fieldError="fieldErrors.quantity"
-                            />
+                        <section
+                            :class="[SfxonEditorStyles.sfxonFormSection, $style.sfxonFormSection1]"
+                        >
+                            <div :class="$style.sfxonFormSection1Content">
 
-                            <SfxonEditorFormEntitySelect
-                                :addRecordFn="() => openAddEntityDialog({ entity: 'quantityUnit' })"
-                                field="quantityUnitId"
-                                :fieldError="fieldErrors.quantityUnitId"
-                                id="quantity-unit-select"
-                                @input="clearFieldError('quantityUnitId')"
-                                :label="t('sfxonitam', 'Quantity Unit') + ':'"
-                                :options="relatedEntityData.quantityUnit"
-                                :searchFn="relatedEntitySearchFns.quantityUnit"
-                                trackBy="id"
-                                v-model="selectedQuantityUnit"
-                            />
+                                <!-- General device fields -->
+                                <div :class="$style.sfxonFormSection1Fields">
+                                    <SfxonEditorFormInput
+                                        field="name"
+                                        id="name"
+                                        v-model="name"
+                                        :label="t('sfxonitam', 'Device Identifier') + ':'"
+                                        type="text"
+                                        :placeholder="t('sfxonitam', 'e.g. JP001')"
+                                        @input="clearFieldError('name')"
+                                        :fieldError="fieldErrors.name"
+                                    />
 
-                            <SfxonEditorFormEntitySelect
-                                :addRecordFn="() => openAddEntityDialog({ entity: 'itamUser' })"
-                                field="itamUserId"
-                                :fieldError="fieldErrors.itamUserId"
-                                id="itam-user-select"
-                                @input="clearFieldError('itamUserId')"
-                                :label="t('sfxonitam', 'User') + ':'"
-                                :options="relatedEntityData.itamUser"
-                                :searchFn="relatedEntitySearchFns.itamUser"
-                                trackBy="id"
-                                v-model="selectedItamUser"
-                            />
+                                    <SfxonEditorFormInput
+                                        field="quantity"
+                                        id="quantity"
+                                        v-model="quantity"
+                                        :label="t('sfxonitam', 'Quantity') + ':'"
+                                        type="number"
+                                        @input="clearFieldError('quantity')"
+                                        :fieldError="fieldErrors.quantity"
+                                    />
 
-                            <SfxonEditorFormEntitySelect
-                                :addRecordFn="() => openAddEntityDialog({ entity: 'position' })"
-                                field="positionId"
-                                :fieldError="fieldErrors.positionId"
-                                id="position-select"
-                                @input="clearFieldError('positionId')"
-                                :label="t('sfxonitam', 'Position') + ':'"
-                                :options="relatedEntityData.position"
-                                :searchFn="relatedEntitySearchFns.position"
-                                trackBy="id"
-                                v-model="selectedPosition"
-                            />
+                                    <SfxonEditorFormEntitySelect
+                                        :addRecordFn="() => openAddEntityDialog({ entity: 'quantityUnit' })"
+                                        field="quantityUnitId"
+                                        :fieldError="fieldErrors.quantityUnitId"
+                                        id="quantity-unit-select"
+                                        @input="clearFieldError('quantityUnitId')"
+                                        :label="t('sfxonitam', 'Quantity Unit') + ':'"
+                                        :options="relatedEntityData.quantityUnit"
+                                        :searchFn="relatedEntitySearchFns.quantityUnit"
+                                        trackBy="id"
+                                        v-model="selectedQuantityUnit"
+                                    />
 
-                            <SfxonEditorFormInput
-                                field="serialNumber"
-                                id="serialNumber"
-                                v-model="serialNumber"
-                                :label="t('sfxonitam', 'Serial Number') + ':'"
-                                type="text"
-                                @input="clearFieldError('serialNumber')"
-                                :fieldError="fieldErrors.serialNumber"
-                            />
+                                    <SfxonEditorFormEntitySelect
+                                        :addRecordFn="() => openAddEntityDialog({ entity: 'itamUser' })"
+                                        field="itamUserId"
+                                        :fieldError="fieldErrors.itamUserId"
+                                        id="itam-user-select"
+                                        @input="clearFieldError('itamUserId')"
+                                        :label="t('sfxonitam', 'User') + ':'"
+                                        :options="relatedEntityData.itamUser"
+                                        :searchFn="relatedEntitySearchFns.itamUser"
+                                        trackBy="id"
+                                        v-model="selectedItamUser"
+                                    />
 
-                            <SfxonEditorFormInput
-                                field="serialNumber2"
-                                id="serialNumber2"
-                                v-model="serialNumber2"
-                                :label="t('sfxonitam', 'Serial Number 2') + ':'"
-                                type="text"
-                                @input="clearFieldError('serialNumber2')"
-                                :fieldError="fieldErrors.serialNumber2"
-                            />
+                                    <SfxonEditorFormEntitySelect
+                                        :addRecordFn="() => openAddEntityDialog({ entity: 'position' })"
+                                        field="positionId"
+                                        :fieldError="fieldErrors.positionId"
+                                        id="position-select"
+                                        @input="clearFieldError('positionId')"
+                                        :label="t('sfxonitam', 'Position') + ':'"
+                                        :options="relatedEntityData.position"
+                                        :searchFn="relatedEntitySearchFns.position"
+                                        trackBy="id"
+                                        v-model="selectedPosition"
+                                    />
 
-                            <SfxonEditorFormInput
-                                field="assetNumber"
-                                id="assetNumber"
-                                v-model="assetNumber"
-                                :label="t('sfxonitam', 'Asset Number') + ':'"
-                                type="text"
-                                @input="clearFieldError('assetNumber')"
-                                :fieldError="fieldErrors.assetNumber"
-                            />
-                        </div>
-                        <div :class="[SfxonEditorStyles.sfxonFormColumn, $style.sfxonFormColumnGeneralRight, $style.sfxonFormSection1Column]">
+                                    <SfxonEditorFormInput
+                                        field="serialNumber"
+                                        id="serialNumber"
+                                        v-model="serialNumber"
+                                        :label="t('sfxonitam', 'Serial Number') + ':'"
+                                        type="text"
+                                        @input="clearFieldError('serialNumber')"
+                                        :fieldError="fieldErrors.serialNumber"
+                                    />
+
+                                    <SfxonEditorFormInput
+                                        field="serialNumber2"
+                                        id="serialNumber2"
+                                        v-model="serialNumber2"
+                                        :label="t('sfxonitam', 'Serial Number 2') + ':'"
+                                        type="text"
+                                        @input="clearFieldError('serialNumber2')"
+                                        :fieldError="fieldErrors.serialNumber2"
+                                    />
+
+                                    <SfxonEditorFormInput
+                                        field="assetNumber"
+                                        id="assetNumber"
+                                        v-model="assetNumber"
+                                        :label="t('sfxonitam', 'Asset Number') + ':'"
+                                        type="text"
+                                        @input="clearFieldError('assetNumber')"
+                                        :fieldError="fieldErrors.assetNumber"
+                                    />
+                                </div>
+
+                                <div :class="$style.sfxonFormSection1Media">
+                                    <div :class="$style.sfxonFormSection1Image">
+                                        <SfxonEditorFormImageSelector
+                                            field="image"
+                                            :field-error="fieldErrors.image || deviceImage.validationError"
+                                            id="device-image"
+                                            :image-preview-url="deviceImage.previewUrl"
+                                            :is-image="deviceImage.isImage"
+                                            :download-url="deviceImage.downloadUrl"
+                                            :accept="deviceImage.acceptAttr"
+                                            @input="clearFieldError('image')"
+                                            :label="t('sfxonitam', 'Device Image')"
+                                            @local-file-change="onDeviceImageLocalFileChange"
+                                            @nextcloud-file-picker="onDeviceImageFilePicker"
+                                            @preview-error="deviceImage.onPreviewError"
+                                            :selected-image-label="deviceImage.selectedLabel"
+                                        />
+                                    </div>
+
+                                    <div :class="$style.sfxonFormSection1Codes">
+                                        <SfxonQrCodeView
+                                            v-if="isEditMode"
+                                            :deviceId="deviceId"
+                                            customStyle="width: 100%; max-width: 150px; height: auto;"
+                                        />
+
+                                        <SfxonBarcode
+                                            v-if="isEditMode && name"
+                                            :name="name"
+                                            prefix="DEV"
+                                            customStyle="width: 100%; max-width: 150px; height: auto;"
+                                        />
+                                    </div>
+                                </div>
+                            </div>
+                        </section>
+
+                        <section
+                            :class="[SfxonEditorStyles.sfxonFormSection, $style.sfxonFormSection2]"
+                        >
                             <SfxonEditorFormEntitySelect
                                 :addRecordFn="() => openAddEntityDialog({ entity: 'deviceStatus' })"
                                 field="deviceStatusId"
@@ -551,6 +598,21 @@ onMounted(async () => {
                                 v-model="selectedDeviceType"
                             />
 
+                            <div :class="$style.sfxonFormColumnDescription">
+                                <SfxonEditorFormTextarea
+                                    field="description"
+                                    :fieldError="fieldErrors.description"
+                                    id="description"
+                                    @input="clearFieldError('description')"
+                                    :label="t('sfxonitam', 'Description') + ':'"
+                                    v-model="description"
+                                />
+                            </div>
+                        </section>
+
+                        <section
+                            :class="[SfxonEditorStyles.sfxonFormSection, $style.sfxonFormSection3]"
+                        >
                             <SfxonCustomFields
                                 ref="customFieldsRef"
                                 :customFields="customFields"
@@ -562,104 +624,28 @@ onMounted(async () => {
                                 @update:values="onCustomFieldValuesUpdate"
                                 @input="(technicalName) => clearFieldError(`customFields.${technicalName}`)"
                             />
-                        </div>
-                    </div>
+                        </section>
 
-                    <!-- Device Image -->
-                    <div :class="[SfxonEditorStyles.sfxonFormSection, $style.sfxonFormSection2]">
-                        <div :class="SfxonEditorStyles.sfxonFormColumn">
-                            <SfxonEditorFormImageSelector
-                                field="image"
-                                :field-error="fieldErrors.image || deviceImage.validationError"
-                                id="device-image"
-                                :image-preview-url="deviceImage.previewUrl"
-                                :is-image="deviceImage.isImage"
-                                :download-url="deviceImage.downloadUrl"
-                                :accept="deviceImage.acceptAttr"
-                                @input="clearFieldError('image')"
-                                :label="t('sfxonitam', 'Device Image')"
-                                @local-file-change="onDeviceImageLocalFileChange"
-                                @nextcloud-file-picker="onDeviceImageFilePicker"
-                                @preview-error="deviceImage.onPreviewError"
-                                :selected-image-label="deviceImage.selectedLabel"
+                        <section
+                            :class="[SfxonEditorStyles.sfxonFormSection, $style.sfxonFormSection4]"
+                        >
+                            <SfxonPurchasePanel
+                                :device-id="deviceId"
+                                :purchase-id="purchaseId"
+                                @purchase-changed="onPurchaseChanged"
                             />
-                        </div>
-                    </div>
-
-                    <!-- Description -->
-                    <div :class="[SfxonEditorStyles.sfxonFormSection, $style.sfxonFormSection3]">
-                        <div :class="$style.sfxonFormColumnDescription">
-                            <SfxonEditorFormTextarea
-                                field="description"
-                                :fieldError="fieldErrors.description"
-                                id="description"
-                                @input="clearFieldError('description')"
-                                :label="t('sfxonitam', 'Description') + ':'"
-                                v-model="description"
-                            />
-                        </div>
-                    </div>
-
-                    <!-- Purchase Information -->
-                    <div :class="[SfxonEditorStyles.sfxonFormSection, $style.sfxonFormSection4]">
-                        <div :class="SfxonEditorStyles.sfxonFormColumn">
-                            <SfxonEditorFormEntitySelect
-                                :addRecordFn="() => openAddEntityDialog({ entity: 'merchant' })"
-                                field="merchantId"
-                                :fieldError="fieldErrors.merchantId"
-                                id="device-type-select"
-                                @input="clearFieldError('merchantId')"
-                                :label="t('sfxonitam', 'Merchant') + ':'"
-                                :options="relatedEntityData.merchant"
-                                :searchFn="relatedEntitySearchFns.merchant"
-                                trackBy="id"
-                                v-model="selectedMerchant"
-                            />
-
-                            <SfxonEditorFormInput
-                                field="invoiceNumber"
-                                :fieldError="fieldErrors.invoiceNumber"
-                                id="invoiceNumber"
-                                @input="clearFieldError('invoiceNumber')"
-                                :label="t('sfxonitam', 'Invoice Number') + ':'"
-                                type="text"
-                                v-model="invoiceNumber"
-                            />
-
-                            <SfxonEditorFormDatePicker
-                                field="purchaseDate"
-                                :fieldError="fieldErrors.purchaseDate"
-                                id="purchaseDate"
-                                @input="clearFieldError('purchaseDate')"
-                                :label="t('sfxonitam', 'Purchase Date') + ':'"
-                                v-model="purchaseDate"
-                            />
-                        </div>
-                    </div>
-
-                    <!-- QrCode and Barcode -->
-                    <div :class="[SfxonEditorStyles.sfxonFormSection, $style.sfxonFormSection5]">
-                        <div :class="SfxonEditorStyles.sfxonFormColumn">
-                            <!-- QR Code -->
-                            <SfxonQrCodeView
-                                v-if="isEditMode"
-                                :deviceId="deviceId"
-                                customStyle="width: 100%; max-width: 150px; height: auto;"
-                            />
-
-                            <!-- Barcode -->
-                            <SfxonBarcode
-                                v-if="isEditMode && name"
-                                :name="name"
-                                prefix="DEV"
-                                customStyle="width: 100%; margin-top: 12px; max-width: 150px; height: auto;"
-                            />
-                        </div>
+                        </section>
                     </div>
                 </div>
 
                 <!-- Bottom Action Bar -->
-                <div :class="[SfxonEditorStyles.sfxonFormRow, SfxonEditorStyles.sfxonFormRowActionBar, $style.sfxonFormRowActionBar]">
+                <div
+                    :class="[
+                        SfxonEditorStyles.sfxonFormRow,
+                        SfxonEditorStyles.sfxonFormRowActionBar,
+                        $style.sfxonFormRowActionBar,
+                    ]"
+                >
                     <div :class="[SfxonEditorStyles.sfxonFormSection, SfxonEditorStyles.sfxonFormSectionSave]">
                         <div :class="SfxonEditorStyles.sfxonFormColumn">
                             <div :class="SfxonEditorStyles.actions">
@@ -678,11 +664,12 @@ onMounted(async () => {
                                 >
                                     {{ t('sfxonitam', 'Save & New') }}
                                 </NcButton>
-                                
+
                                 <NcButton
                                     :disabled="isSaving"
                                     variant="primary"
-                                    @click="save">
+                                    @click="save"
+                                >
                                     {{ t('sfxonitam', 'Save') }}
                                 </NcButton>
                             </div>
@@ -703,89 +690,173 @@ onMounted(async () => {
 </template>
 
 <style module>
+.sfxonFormGrid {
+    container-type: inline-size;
+    width: 100%;
+    min-width: 0;
+    --sfxon-grid-gap: 15px;
+    --sfxon-section-pad-x: calc(var(--app-navigation-padding, 8px) * 2);
+}
+
 .sfxonFormRow1 {
     display: grid !important;
-    grid-template-columns: 1fr;
-    gap: 1rem;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+        "main"
+        "status"
+        "custom"
+        "lifecycle";
+    gap: var(--sfxon-grid-gap);
+}
+
+.sfxonFormGrid > .sfxonFormRow1 {
+    gap: var(--sfxon-grid-gap);
 }
 
 .sfxonFormRow1 > * {
     min-width: 0;
 }
 
-.sfxonFormSection1 :global(.sfxonFormColumn) {
+.sfxonFormRow1 > section {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+}
+
+.sfxonFormSection1 {
+    grid-area: main;
+    min-width: 0;
+}
+
+.sfxonFormSection1Content {
     width: 100%;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2rem;
+    min-width: 0;
 }
 
-@media (min-width: 1200px) and (max-width: 1699px) {
-    .sfxonFormRow1 {
-        grid-template-columns: 1fr 1fr;
-    }
-
-    .sfxonFormSection1 {
-        grid-column: 1 / -1;
-    }
-    
-    .sfxonFormSection1 :global(.sfxonFormColumn) {
-        flex: 1 1 0;
-    }
-
-    .sfxonFormSection2 {
-        grid-column: 1 / 2;
-    }
-
-    .sfxonFormSection3 {
-        grid-column: 2 / 3;
-    }
-
-    .sfxonFormSection4 {
-        grid-column: 1 / 2;
-    }
-
-    .sfxonFormSection5 {
-        grid-column: 2 / 3;
-    }
+.sfxonFormSection1Fields {
+    min-width: 0;
 }
 
-@media (min-width: 1700px) {
-    .sfxonFormRow1 {
-        grid-template-columns: 1fr 1fr 1fr;
-        grid-template-areas:
-            "sec1 sec1 sec2"
-            "sec3 sec4 sec5";
-    }
-
-    .sfxonFormSection1 {
-        grid-area: sec1;
-        gap: 3rem;
-    }
-
-    .sfxonFormSection2 {
-        grid-area: sec2;
-    }
-
-    .sfxonFormSection3 {
-        grid-area: sec3;
-    }
-
-    .sfxonFormSection4 {
-        grid-area: sec4;
-    }
-
-    .sfxonFormSection5 {
-        grid-area: sec5;
-    }
+.sfxonFormSection1Media {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-evenly;
+    align-items: flex-start;
+    gap: 1.5rem;
+    width: 100%;
+    min-width: 0;
 }
 
-/* Description Textarea */
+.sfxonFormSection1Image {
+    flex: 0 1 200px;
+    min-width: 160px;
+}
+
+.sfxonFormSection1Codes {
+    display: flex;
+    flex: 0 0 150px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 1rem;
+    width: 150px;
+}
+
+.sfxonFormSection2 {
+    grid-area: status;
+    min-width: 0;
+    height: auto;
+    align-self: stretch;
+    justify-self: stretch;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: stretch;
+    gap: 1rem;
+}
+
+.sfxonFormSection3 {
+    grid-area: custom;
+    min-width: 0;
+    height: auto;
+    align-self: stretch;
+    justify-self: stretch;
+}
+
+.sfxonFormSection4 {
+    grid-area: lifecycle;
+    min-width: 0;
+    height: auto;
+    align-self: start;
+    justify-self: stretch;
+}
+
 .sfxonFormColumnDescription {
-    min-height: 200px;
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
     width: 100%;
+    min-height: 0;
+    max-height: 500px;
+    margin-top: 0;
 }
 
-/* Error Messages */
+.sfxonFormColumnDescription > *,
+.sfxonFormColumnDescription :global(.textarea),
+.sfxonFormColumnDescription :global(.textarea__main-wrapper) {
+    flex: 1 1 auto;
+    min-height: 0;
+    height: 100% !important;
+}
+
+.sfxonFormColumnDescription :global(textarea) {
+    height: 100% !important;
+    max-height: none;
+    resize: none;
+}
+
+.sfxonFormSection3 :global(.sfxonFormColumn) {
+    width: 100%;
+    min-width: 0;
+}
+
+@container (min-width: 700px) {
+    .sfxonFormRow1 {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        grid-template-areas:
+            "main main"
+            "status custom"
+            "lifecycle lifecycle";
+    }
+
+    .sfxonFormSection1Content {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        column-gap: calc(var(--sfxon-grid-gap) + 2 * var(--sfxon-section-pad-x));
+    }
+}
+
+@container (min-width: 1250px) {
+    .sfxonFormRow1 {
+        grid-template-columns:
+            minmax(0, 1fr)
+            minmax(0, 1fr)
+            minmax(340px, 0.8fr);
+        grid-template-rows: auto 1fr;
+        grid-template-areas:
+            "main main lifecycle"
+            "status custom lifecycle";
+    }
+
+    .sfxonFormSection4 {
+        align-self: stretch;
+    }
+}
+
 .sfxonModalDialogErrorMsg {
-    margin-top: 0!important;
+    margin-top: 0 !important;
 }
 
 .sfxonModalDialogErrorMsg :global(span.icon-vue) {

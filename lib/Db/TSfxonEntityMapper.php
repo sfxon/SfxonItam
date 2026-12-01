@@ -100,13 +100,13 @@ trait TSfxonEntityMapper
             }
 
             $param = $qb->createNamedParameter('%' . $this->db->escapeLikeParameter(strtolower($term)) . '%');
-            $orX = $qb->expr()->orX();
+            $conditions = [];
 
             foreach ($columns as $column) {
-                $orX->add($qb->expr()->like($qb->func()->lower($column), $param));
+                $conditions[] = $qb->expr()->like($qb->func()->lower($column), $param);
             }
 
-            $qb->andWhere($orX);
+            $qb->andWhere($qb->expr()->orX(...$conditions));
         }
     }
 
@@ -138,9 +138,13 @@ trait TSfxonEntityMapper
             $this->appliedJoinAliases[] = $config['alias'];
         }
         
+        $values = (array)$values;
+
         match ($config['handler']) {
             'in' => $this->applyInFilter($qb, $config['column'], $values),
             'like' => $this->applyLikeFilter($qb, $config['column'], $values),
+            'dateFromTo' => $this->applyDateFromToFilter($qb, $config['column'], $values),
+            'numericFromTo' => $this->applyNumericFromToFilter($qb, $config['column'], $values),
             default => null,
         };
     }
@@ -325,17 +329,21 @@ trait TSfxonEntityMapper
     }
 
     private function applyLikeFilter(IQueryBuilder $qb, string $column, array $values): void {
-        $orX = $qb->expr()->orX();
+        $conditions = [];
 
         foreach ($values as $value) {
             $param = $qb->createNamedParameter('%' . $this->db->escapeLikeParameter(strtolower($value)) . '%');
-            $orX->add($qb->expr()->like(
-                $qb->func()->lower($column), 
+            $conditions[] = $qb->expr()->like(
+                $qb->func()->lower($column),
                 $param
-            ));
+            );
         }
 
-        $qb->andWhere($orX);
+        if ($conditions === []) {
+            return;
+        }
+
+        $qb->andWhere($qb->expr()->orX(...$conditions));
     }
 
     private function applyNumericFromToFilter(IQueryBuilder $qb, string $column, array $values): void {
@@ -524,10 +532,113 @@ trait TSfxonEntityMapper
         return $rows;
     }
 
+    /**
+     * Loads all rows of a one-to-many relation with a single IN query and groups them by the id of the main entity.
+     *
+     * Config: ['hasMany' => true, 'table' => 'sfxon_xyz', 'foreignKey' => 'column_pointing_to_main_id', 'fields' => [...]]
+     * Rows are ordered by document_date (rows without date last) and id; document_date only counts if it is part of 'fields'.
+     * The foreign key is always selected for grouping, but removed from the rows again unless it is part of 'fields'.
+     *
+     * @param array $data Loaded main entities
+     * @return array<int, list<array<string, mixed>>> main entity id => rows
+     */
+    private function loadHasManyRelation(array $data, array $config): array {
+        $table = (string)($config['table'] ?? '');
+        $foreignKey = (string)($config['foreignKey'] ?? '');
+        $fields = $config['fields'] ?? ['id'];
+
+        if (!is_array($fields) || $fields === []) {
+            $fields = ['id'];
+        }
+
+        $this->assertSqlIdentifier($table);
+        $this->assertSqlIdentifier($foreignKey);
+
+        // Includes can originate from the request, so a hasMany relation must never leave this app's tables.
+        if (!str_starts_with($table, 'sfxon_')) {
+            throw new \LogicException('Invalid target table for a hasMany relation');
+        }
+
+        $selectFields = [];
+
+        foreach ($fields as $field) {
+            $field = (string)$field;
+            $this->assertSqlIdentifier($field);
+            $selectFields[$field] = $field;
+        }
+
+        $selectFields = array_values($selectFields);
+        $foreignKeyRequested = in_array($foreignKey, $selectFields, true);
+
+        if (!$foreignKeyRequested) {
+            $selectFields[] = $foreignKey;
+        }
+
+        $idsIndexed = [];
+
+        foreach ($data as $d) {
+            $id = $d->getId();
+
+            if ($id !== null) {
+                $idsIndexed[(int)$id] = true;
+            }
+        }
+
+        $ids = array_keys($idsIndexed);
+
+        if (empty($ids)) {
+            return [];
+        }
+
+        $qb = $this->db->getQueryBuilder();
+        $qb->select($selectFields)
+            ->from($table)
+            ->where($qb->expr()->in(
+                $foreignKey,
+                $qb->createNamedParameter($ids, IQueryBuilder::PARAM_INT_ARRAY)
+            ));
+
+        if (in_array('document_date', $selectFields, true)) {
+            // NULL ordering differs between databases, so rows without a date are put last explicitly.
+            $qb->addOrderBy($qb->createFunction('CASE WHEN document_date IS NULL THEN 1 ELSE 0 END'), 'ASC')
+                ->addOrderBy('document_date', 'ASC');
+        }
+
+        $qb->addOrderBy('id', 'ASC');
+
+        $result = $qb->executeQuery();
+        $grouped = [];
+
+        while ($row = $result->fetchAssociative()) {
+            $ownerId = (int)$row[$foreignKey];
+
+            if (!$foreignKeyRequested) {
+                unset($row[$foreignKey]);
+            }
+
+            $grouped[$ownerId][] = $row;
+        }
+
+        $result->closeCursor();
+
+        return $grouped;
+    }
+
+    /**
+     * @param array $data Loaded main entities
+     * @param array $include relation name => config.
+     *        belongsTo (default): ['fields' => [...], 'with' => [...]] - table and foreign key are derived from the relation name.
+     *        hasMany: ['hasMany' => true, 'table' => ..., 'foreignKey' => ..., 'fields' => [...]] - see loadHasManyRelation().
+     */
     private function loadRelations(array $data, array $include): array {
         $relations = [];
     
         foreach ($include as $relationName => $relationData) {
+            if (is_array($relationData) && !empty($relationData['hasMany'])) {
+                $relations[$relationName] = $this->loadHasManyRelation($data, $relationData);
+                continue;
+            }
+
             $fields = $relationData['fields'] ?? ['id', 'name'];
 
             $foreignKey = $relationName . 'Id';

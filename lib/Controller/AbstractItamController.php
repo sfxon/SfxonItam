@@ -27,11 +27,11 @@ abstract class AbstractItamController extends Controller
 
     protected EntityDefinition $entityDefinition;
     private EntityMapperAbstract $mapper;
-    private DeleteGuardService $deleteGuardService;
+    protected DeleteGuardService $deleteGuardService;
     private EntityRegistry $entityRegistry;
     private IInitialState $initialState;
     private ListViewSettingsService $listViewSettingsService;
-    private CustomFieldService $customFieldService;
+    protected CustomFieldService $customFieldService;
     private ItamServiceAbstract $itamService;
 
     public function __construct(
@@ -195,7 +195,7 @@ abstract class AbstractItamController extends Controller
             $entityObject = $this->itamService->createNewEntity();
         }
 
-        $params = $this->request->getParams();
+        $params = $this->preProcessParams($this->request->getParams(), $id);
         $customFields = $this->getCustomFields();
 
         $data = $this->itamService->getDataFromRequest($params, $this->entityDefinition->expectedFields);
@@ -288,7 +288,18 @@ abstract class AbstractItamController extends Controller
         return isset($customColumns[$column]) ? $column : $default;
     }
 
-    private function notFoundResponse(): JSONResponse
+    /**
+     * Same response as doDelete() sends when a delete guard blocks the deletion.
+     */
+    protected function deleteViolationResponse(string $violation): JSONResponse
+    {
+        return new JSONResponse([
+            'status' => 'error',
+            'errors' => [$violation],
+        ], Http::STATUS_UNPROCESSABLE_ENTITY);
+    }
+
+    protected function notFoundResponse(): JSONResponse
     {
         return new JSONResponse(
             ['status' => 'error', 'message' => $this->entityDefinition->label . ' not found'],
@@ -296,7 +307,7 @@ abstract class AbstractItamController extends Controller
         );
     }
 
-    private function validationErrorResponse(array $errors): DataResponse
+    protected function validationErrorResponse(array $errors): DataResponse
     {
         return new DataResponse(
             ['status' => 'error', 'errors' => $errors],
@@ -315,6 +326,18 @@ abstract class AbstractItamController extends Controller
             'entityDefinitions' => $this->entityRegistry->fieldDefinitions(),
             'customFields' => $this->getCustomFields(),
         ];
+    }
+
+    /**
+     * Hook for subclasses: adjusts the request parameters of an upsert before they are validated and applied,
+     * e.g. to complete values that may be omitted by the client. Called after the existence check of an update.
+     *
+     * @param array $params All request parameters
+     * @param int|null $id Id of the entity on update, null on create
+     */
+    protected function preProcessParams(array $params, ?int $id): array
+    {
+        return $params;
     }
 
     protected function setDataFromRequest(Entity $entityObject, array $data): Entity
@@ -371,6 +394,9 @@ abstract class AbstractItamController extends Controller
 
             $type === 'TEXT'
                 => $isEmpty ? '' : $raw,
+
+            $type === 'DATE'
+                => $isEmpty ? null : $raw,
 
             default => $raw,
         };

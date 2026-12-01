@@ -88,9 +88,7 @@ const staticColumns = [
     col.text('serialNumber', t('sfxonitam', 'Serial Number')),
     col.text('serialNumber2', t('sfxonitam', 'Serial Number 2')),
     col.text('assetNumber', t('sfxonitam', 'Asset Number')),
-    col.relation('merchantId', t('sfxonitam', 'Merchant')),
-    col.text('invoiceNumber', t('sfxonitam', 'Invoice-Number')),
-    col.date('purchaseDate', t('sfxonitam', 'Purchase Date')),
+    col.relation('purchaseId', t('sfxonitam', 'Purchase')),
     col.actions(t('sfxonitam', 'Action')),
 ]
 const columns = computed(() => [
@@ -114,7 +112,6 @@ const filterFields = computed(() => [
     col.textFilter('serialNumber2', t('sfxonitam', 'Serial Number 2')),
     col.textFilter('assetNumber', t('sfxonitam', 'Asset Number')),
     col.relationFilter('merchantId', t('sfxonitam', 'Merchant')),
-    col.textFilter('invoiceNumber', t('sfxonitam', 'Invoice Number')),
     col.dateRangeFilter('purchaseDate', t('sfxonitam', 'Purchase Date from'), t('sfxonitam', 'Purchase Date to')),
     ...customFieldFilters(props.customFields ?? [], (entity) => entity in relatedEntityData),
 ])

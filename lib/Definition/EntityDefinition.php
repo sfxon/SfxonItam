@@ -12,7 +12,6 @@ abstract class EntityDefinition
         'deviceStatus' => [],
         'deviceType' => [],
         'itamUser' => ['fields' => ['id', 'firstname', 'lastname']],
-        'merchant' => [],
         'position' => [
             'fields' => ['id', 'name', 'location_id'],
             'with' => [
@@ -23,6 +22,7 @@ abstract class EntityDefinition
                 ],
             ],
         ],
+        'purchase' => [],
         'quantityUnit' => [],
     ];
 

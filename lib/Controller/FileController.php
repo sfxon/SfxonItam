@@ -17,6 +17,8 @@ use OCA\SfxonItam\Service\FileMetaService;
  */
 class FileController extends Controller
 {
+    private const MAX_META_IDS = 200;
+
     public function __construct(
         string $appName,
         IRequest $request,
@@ -52,6 +54,45 @@ class FileController extends Controller
         return new JSONResponse([
             'status' => 'success',
             'file' => $meta,
+        ]);
+    }
+
+    /**
+     * Meta data of several files in one request: GET /file/metas?ids[]=12&ids[]=15
+     * Response: {"status": "success", "files": {"12": {...}, "15": null}}, null = missing or not accessible.
+     */
+    #[NoCSRFRequired]
+    #[OpenAPI(OpenAPI::SCOPE_IGNORE)]
+    #[FrontpageRoute(verb: 'GET', url: '/file/metas')]
+    public function metas(array $ids = []): JSONResponse
+    {
+        $user = $this->userSession->getUser();
+
+        if ($user === null) {
+            return new JSONResponse(
+                ['status' => 'error', 'message' => 'Not authenticated'],
+                Http::STATUS_UNAUTHORIZED
+            );
+        }
+
+        $fileIds = [];
+
+        foreach ($ids as $id) {
+            if ((is_int($id) || (is_string($id) && ctype_digit($id))) && (int)$id > 0) {
+                $fileIds[(int)$id] = (int)$id;
+            }
+        }
+
+        if (count($fileIds) > self::MAX_META_IDS) {
+            return new JSONResponse(
+                ['status' => 'error', 'message' => 'Too many files requested'],
+                Http::STATUS_UNPROCESSABLE_ENTITY
+            );
+        }
+
+        return new JSONResponse([
+            'status' => 'success',
+            'files' => $this->fileMetaService->getFileMetas($user->getUID(), array_values($fileIds)),
         ]);
     }
 }

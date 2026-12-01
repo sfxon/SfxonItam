@@ -13,7 +13,11 @@ final class EntityRegistry
         ManufacturerDefinition::KEY => ManufacturerDefinition::class,
         MerchantDefinition::KEY => MerchantDefinition::class,
         PositionDefinition::KEY => PositionDefinition::class,
+        PurchaseDefinition::KEY => PurchaseDefinition::class,
         QuantityUnitDefinition::KEY => QuantityUnitDefinition::class,
+        TransactionDefinition::KEY => TransactionDefinition::class,
+        TransactionDocumentDefinition::KEY => TransactionDocumentDefinition::class,
+        TransactionTypeDefinition::KEY => TransactionTypeDefinition::class,
     ];
 
     /** @var array<string, EntityDefinition> */
