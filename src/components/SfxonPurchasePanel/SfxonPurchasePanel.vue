@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, reactive, ref, watch } from 'vue'
 import { translate as t, translatePlural as n } from '@nextcloud/l10n'
-import { mdiPencil } from '@mdi/js'
+import { mdiPencil, mdiPlus } from '@mdi/js'
 import NcButton from '@nextcloud/vue/components/NcButton'
 import NcIconSvgWrapper from '@nextcloud/vue/components/NcIconSvgWrapper'
 import NcLoadingIcon from '@nextcloud/vue/components/NcLoadingIcon'
@@ -199,13 +199,6 @@ function onPurchaseAssigned(newId: number | null): void {
                     </NcButton>
                 </div>
 
-                <div :class="$style.transactionsHeader">
-                    <h4 :class="$style.subtitle">{{ t('sfxonitam', 'Transactions') }}</h4>
-                    <NcButton variant="secondary" @click="openAddTransaction">
-                        {{ t('sfxonitam', 'Add transaction') }}
-                    </NcButton>
-                </div>
-
                 <SfxonTransactionList
                     :transactions="transactions"
                     :loading="loading"
@@ -214,13 +207,19 @@ function onPurchaseAssigned(newId: number | null): void {
                     @edit-document="openEditDocument"
                     @changed="load"
                 />
+
+                <NcButton :class="$style.addTransaction" variant="secondary" @click="openAddTransaction">
+                    <template #icon>
+                        <NcIconSvgWrapper :path="mdiPlus" />
+                    </template>
+                    {{ t('sfxonitam', 'Add transaction') }}
+                </NcButton>
             </template>
         </template>
 
         <SfxonTransactionDialog
             :open="transactionDialog.open"
             :mode="transactionDialog.mode"
-            :device-id="deviceId"
             :purchase-id="purchaseId"
             :transaction="transactionDialog.transaction"
             @close="transactionDialog.open = false"
@@ -255,10 +254,6 @@ function onPurchaseAssigned(newId: number | null): void {
     margin: 0 0 8px;
 }
 
-.subtitle {
-    margin: 0;
-}
-
 .empty {
     margin: 12px 0;
 }
@@ -280,11 +275,8 @@ function onPurchaseAssigned(newId: number | null): void {
     min-width: 0;
 }
 
-.transactionsHeader {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin: 16px 0 8px;
+.addTransaction {
+    margin-top: 8px;
 }
 
 .muted {

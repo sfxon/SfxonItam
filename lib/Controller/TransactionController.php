@@ -9,7 +9,6 @@ use OCA\SfxonItam\Service\CustomFieldService;
 use OCA\SfxonItam\Service\DeleteGuardService;
 use OCA\SfxonItam\Service\ListViewSettingsService;
 use OCA\SfxonItam\Service\TransactionService;
-use OCA\SfxonItam\Service\ValidationException;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http\Attribute\FrontpageRoute;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
@@ -115,32 +114,6 @@ class TransactionController extends AbstractItamController
     public function update(int $id): DataResponse
     {
         return $this->doUpsert($id);
-    }
-
-    /**
-     * Creates the first transaction of a device together with its purchase (one request, one database transaction).
-     * Body: {deviceId, purchase: {name, purchaseDate, lastDayOfGuarantee, merchantId},
-     *        transaction: {transactionTypeId, transactionDate, comment}}
-     */
-    #[OpenAPI(OpenAPI::SCOPE_IGNORE)]
-    #[FrontpageRoute(verb: 'POST', url: '/transaction/createForDevice')]
-    public function createForDevice(): DataResponse
-    {
-        $deviceId = $this->request->getParam('deviceId');
-        $purchase = $this->request->getParam('purchase');
-        $transaction = $this->request->getParam('transaction');
-
-        try {
-            $result = $this->transactionService->createWithPurchase(
-                is_numeric($deviceId) ? (int)$deviceId : 0,
-                is_array($purchase) ? $purchase : [],
-                is_array($transaction) ? $transaction : []
-            );
-        } catch (ValidationException $e) {
-            return $this->validationErrorResponse($e->getErrors());
-        }
-
-        return new DataResponse(['status' => 'ok'] + $result);
     }
 
     /**

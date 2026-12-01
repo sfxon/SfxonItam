@@ -63,15 +63,9 @@ class PurchaseService extends ItamServiceAbstract
     public function createWithOrder(array $purchaseData, array $documents): array
     {
         $purchaseResult = $this->purchaseValidator->validate($purchaseData);
-        $errors = $purchaseResult['errors'];
 
-        // The name column is NOT NULL without a default, so a missing name must never reach the insert.
-        if ($this->nullableString($purchaseData['name'] ?? null) === null) {
-            $errors['name'] = $this->l->t('The field "%s" is required.', ['name']);
-        }
-
-        if ($errors !== []) {
-            throw new ValidationException($errors);
+        if (!$purchaseResult['valid']) {
+            throw new ValidationException($purchaseResult['errors']);
         }
 
         $this->db->beginTransaction();

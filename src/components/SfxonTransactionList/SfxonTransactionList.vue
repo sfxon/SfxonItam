@@ -2,10 +2,13 @@
 import { ref, watch } from 'vue'
 import { generateUrl } from '@nextcloud/router'
 import { translate as t } from '@nextcloud/l10n'
+import { mdiChevronDown, mdiChevronRight, mdiClose, mdiPencil, mdiTrashCanOutline } from '@mdi/js'
 import NcButton from '@nextcloud/vue/components/NcButton'
+import NcIconSvgWrapper from '@nextcloud/vue/components/NcIconSvgWrapper'
 import NcLoadingIcon from '@nextcloud/vue/components/NcLoadingIcon'
 import NcNoteCard from '@nextcloud/vue/components/NcNoteCard'
 import SfxonConfirmDialog from '@/components/SfxonConfirmDialog'
+import SfxonFileBadge from '@/components/SfxonFileBadge'
 import { fetchFileMetas } from '@/services/FileService'
 import type { FileMeta } from '@/services/FileService'
 import { deleteTransactionDocument } from '@/services/TransactionDocumentService'
@@ -15,8 +18,10 @@ import { formatDate } from '@/utils/display'
 import { transactionTypeLabel } from '@/utils/transactionTypeLabels'
 
 /**
- * Transactions of a purchase with their documents, in exactly the order the backend delivers them
+ * Transactions of a purchase as a timeline, in exactly the order the backend delivers them
  * (date, sort order, id; transactions without date last). The list is never sorted again on the client.
+ * Every transaction is collapsed at first (type, date and a document symbol with the number of documents)
+ * and shows comment, documents and actions once it is expanded.
  */
 const props = defineProps<{
     transactions: TransactionItem[]
@@ -32,6 +37,7 @@ const emit = defineEmits<{
 
 // Meta data by file id: undefined = still loading, null = file no longer available.
 const fileMetas = ref<Record<number, FileMeta | null>>({})
+const expanded = ref<Record<number, boolean>>({})
 const errorMessage = ref('')
 const transactionToDelete = ref<TransactionItem | null>(null)
 const documentToRemove = ref<TransactionDocumentItem | null>(null)
@@ -49,8 +55,27 @@ watch(() => props.transactions, async (transactions) => {
     fileMetas.value = { ...fileMetas.value, ...metas }
 }, { immediate: true })
 
+function toggle(transactionId: number): void {
+    expanded.value = { ...expanded.value, [transactionId]: !expanded.value[transactionId] }
+}
+
 function fileUrl(fileId: number): string {
     return generateUrl(`/f/${fileId}`)
+}
+
+/** Name of the Nextcloud file of a document, null while it is loading or if there is no file. */
+function fileNameOf(document: TransactionDocumentItem): string | null {
+    return document.documentId === null ? null : (fileMetas.value[document.documentId]?.name ?? null)
+}
+
+function documentDetails(document: TransactionDocumentItem): string {
+    return [
+        // Without a file the name is shown as the title of the row instead.
+        document.documentId !== null ? document.name : null,
+        document.documentDate ? formatDate(document.documentDate) : null,
+        document.documentNumberExternal ? `${t('sfxonitam', 'External no.')} ${document.documentNumberExternal}` : null,
+        document.documentNumberInternal ? `${t('sfxonitam', 'Internal no.')} ${document.documentNumberInternal}` : null,
+    ].filter(Boolean).join(' · ')
 }
 
 async function confirmDeleteTransaction(): Promise<void> {
@@ -104,64 +129,112 @@ async function confirmRemoveDocument(): Promise<void> {
             {{ t('sfxonitam', 'There are no transactions yet.') }}
         </p>
 
-        <ul v-else :class="$style.list">
-            <li v-for="transaction in transactions" :key="transaction.id" :class="$style.item">
-                <div :class="$style.header">
-                    <span :class="$style.badge">
-                        {{ transaction.transactionType ? transactionTypeLabel(transaction.transactionType.name) : t('sfxonitam', 'Unknown type') }}
-                    </span>
-                    <span :class="$style.date">
-                        {{ transaction.transactionDate ? formatDate(transaction.transactionDate) : t('sfxonitam', 'No date') }}
-                    </span>
-                    <span :class="$style.headerActions">
-                        <NcButton variant="tertiary" @click="emit('edit-transaction', transaction)">
-                            {{ t('sfxonitam', 'Edit') }}
-                        </NcButton>
-                        <NcButton variant="tertiary" @click="transactionToDelete = transaction">
-                            {{ t('sfxonitam', 'Delete') }}
-                        </NcButton>
-                    </span>
+        <ul v-else :class="$style.timeline">
+            <li
+                v-for="transaction in transactions"
+                :key="transaction.id"
+                :class="[$style.entry, expanded[transaction.id] && $style.entryOpen]"
+            >
+                <div :class="$style.row" @click="toggle(transaction.id)">
+                    <button
+                        type="button"
+                        :class="$style.toggle"
+                        :aria-expanded="!!expanded[transaction.id]"
+                    >
+                        <span>{{ transaction.transactionDate ? formatDate(transaction.transactionDate) : t('sfxonitam', 'No date') }}</span>
+                        <span :class="$style.muted">·</span>
+                        <strong>
+                            {{ transaction.transactionType ? transactionTypeLabel(transaction.transactionType.name) : t('sfxonitam', 'Unknown type') }}
+                        </strong>
+                    </button>
+
+                    <NcButton
+                        v-if="expanded[transaction.id]"
+                        variant="tertiary"
+                        :aria-label="t('sfxonitam', 'Edit')"
+                        :title="t('sfxonitam', 'Edit')"
+                        @click.stop="emit('edit-transaction', transaction)"
+                    >
+                        <template #icon>
+                            <NcIconSvgWrapper :path="mdiPencil" />
+                        </template>
+                    </NcButton>
+
+                    <SfxonFileBadge
+                        v-if="transaction.documents.length > 0"
+                        :file-names="transaction.documents.map(fileNameOf)"
+                        :count="transaction.documents.length"
+                    />
+
+                    <NcIconSvgWrapper
+                        :path="expanded[transaction.id] ? mdiChevronDown : mdiChevronRight"
+                        :class="$style.chevron"
+                    />
                 </div>
 
-                <p v-if="transaction.comment" :class="$style.comment">{{ transaction.comment }}</p>
+                <div v-if="expanded[transaction.id]" :class="$style.details">
+                    <p v-if="transaction.comment" :class="$style.comment">{{ transaction.comment }}</p>
 
-                <ul v-if="transaction.documents.length > 0" :class="$style.documents">
-                    <li v-for="document in transaction.documents" :key="document.id" :class="$style.document">
-                        <div :class="$style.documentMain">
-                            <span :class="$style.documentName">{{ document.name }}</span>
-                            <span v-if="document.documentDate" :class="$style.muted">
-                                {{ formatDate(document.documentDate) }}
-                            </span>
-                            <span v-if="document.documentNumberExternal" :class="$style.muted">
-                                {{ t('sfxonitam', 'External no.') }} {{ document.documentNumberExternal }}
-                            </span>
-                            <span v-if="document.documentNumberInternal" :class="$style.muted">
-                                {{ t('sfxonitam', 'Internal no.') }} {{ document.documentNumberInternal }}
-                            </span>
-                            <template v-if="document.documentId !== null">
-                                <span v-if="fileMetas[document.documentId] === undefined" :class="$style.muted">…</span>
-                                <span v-else-if="fileMetas[document.documentId] === null" :class="$style.muted">
-                                    {{ t('sfxonitam', 'File no longer available') }}
+                    <ul v-if="transaction.documents.length > 0" :class="$style.documents">
+                        <li v-for="document in transaction.documents" :key="document.id" :class="$style.document">
+                            <SfxonFileBadge :file-names="[fileNameOf(document)]" />
+
+                            <div :class="$style.documentMain">
+                                <template v-if="document.documentId !== null">
+                                    <span v-if="fileMetas[document.documentId] === undefined" :class="$style.muted">…</span>
+                                    <span v-else-if="fileMetas[document.documentId] === null" :class="$style.muted">
+                                        {{ t('sfxonitam', 'File no longer available') }}
+                                    </span>
+                                    <a v-else :href="fileUrl(document.documentId)" target="_blank" rel="noopener">
+                                        {{ fileNameOf(document) }}
+                                    </a>
+                                </template>
+                                <span v-else>{{ document.name }}</span>
+
+                                <span v-if="documentDetails(document)" :class="[$style.muted, $style.documentDetails]">
+                                    {{ documentDetails(document) }}
                                 </span>
-                                <a v-else :href="fileUrl(document.documentId)" target="_blank" rel="noopener">
-                                    {{ fileMetas[document.documentId]?.name }}
-                                </a>
-                            </template>
-                        </div>
-                        <span :class="$style.headerActions">
-                            <NcButton variant="tertiary" @click="emit('edit-document', transaction, document)">
-                                {{ t('sfxonitam', 'Edit') }}
-                            </NcButton>
-                            <NcButton variant="tertiary" @click="documentToRemove = document">
-                                {{ t('sfxonitam', 'Remove') }}
-                            </NcButton>
-                        </span>
-                    </li>
-                </ul>
+                            </div>
 
-                <NcButton variant="secondary" @click="emit('add-document', transaction)">
-                    {{ t('sfxonitam', 'Add document') }}
-                </NcButton>
+                            <NcButton
+                                variant="tertiary"
+                                :aria-label="t('sfxonitam', 'Edit')"
+                                :title="t('sfxonitam', 'Edit')"
+                                @click="emit('edit-document', transaction, document)"
+                            >
+                                <template #icon>
+                                    <NcIconSvgWrapper :path="mdiPencil" />
+                                </template>
+                            </NcButton>
+                            <NcButton
+                                variant="tertiary"
+                                :aria-label="t('sfxonitam', 'Remove')"
+                                :title="t('sfxonitam', 'Remove')"
+                                @click="documentToRemove = document"
+                            >
+                                <template #icon>
+                                    <NcIconSvgWrapper :path="mdiClose" />
+                                </template>
+                            </NcButton>
+                        </li>
+                    </ul>
+
+                    <div :class="$style.footer">
+                        <NcButton variant="secondary" @click="emit('add-document', transaction)">
+                            {{ t('sfxonitam', 'Add document') }}
+                        </NcButton>
+                        <NcButton
+                            variant="tertiary"
+                            :aria-label="t('sfxonitam', 'Delete')"
+                            :title="t('sfxonitam', 'Delete')"
+                            @click="transactionToDelete = transaction"
+                        >
+                            <template #icon>
+                                <NcIconSvgWrapper :path="mdiTrashCanOutline" />
+                            </template>
+                        </NcButton>
+                    </div>
+                </div>
             </li>
         </ul>
 
@@ -186,54 +259,86 @@ async function confirmRemoveDocument(): Promise<void> {
 </template>
 
 <style module>
-.list,
+.timeline,
 .documents {
     list-style: none;
     margin: 0;
     padding: 0;
 }
 
-.item {
-    border: 1px solid var(--color-border);
-    border-radius: var(--border-radius-large);
-    padding: 8px 12px;
-    margin-bottom: 10px;
+.timeline {
+    padding-left: 22px;
 }
 
-.header {
+.entry {
+    position: relative;
+    padding: 0 4px 0 12px;
+    border-radius: var(--border-radius-element, 8px);
+}
+
+/* The blue point of the entry on the line. */
+.entry::before {
+    content: '';
+    position: absolute;
+    left: -22px;
+    top: 17px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--color-primary-element);
+}
+
+/* The line from this point to the point of the next entry. */
+.entry:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    left: -18px;
+    top: 22px;
+    bottom: -22px;
+    width: 2px;
+    background: var(--color-primary-element);
+}
+
+.entryOpen {
+    background: var(--color-background-hover);
+}
+
+.row {
     display: flex;
     align-items: center;
-    flex-wrap: wrap;
     gap: 8px;
+    min-height: 44px;
+    cursor: pointer;
 }
 
-.badge {
-    background: var(--color-primary-element-light);
-    color: var(--color-primary-element-light-text);
-    border-radius: var(--border-radius-pill);
-    padding: 2px 10px;
-    font-weight: 500;
+.toggle {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
 }
 
-.date {
-    font-weight: 500;
+.chevron {
+    flex: none;
+    color: var(--color-text-maxcontrast);
 }
 
-.headerActions {
-    margin-left: auto;
-    display: inline-flex;
-    gap: 4px;
+.details {
+    padding: 0 0 8px;
 }
 
 .comment {
-    margin: 6px 0;
+    margin: 0 0 8px;
     white-space: pre-wrap;
-}
-
-.documents {
-    margin: 8px 0;
-    border-left: 3px solid var(--color-border-dark);
-    padding-left: 10px;
 }
 
 .document {
@@ -245,13 +350,21 @@ async function confirmRemoveDocument(): Promise<void> {
 
 .documentMain {
     display: flex;
-    flex-wrap: wrap;
-    gap: 4px 12px;
+    flex: 1 1 auto;
+    flex-direction: column;
     min-width: 0;
+    overflow-wrap: anywhere;
 }
 
-.documentName {
-    font-weight: 500;
+.documentDetails {
+    font-size: 0.9em;
+}
+
+.footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 8px;
 }
 
 .muted {

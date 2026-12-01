@@ -14,11 +14,19 @@ class PurchaseValidator {
     {
     }
 
+    private const NAME_MAX_LENGTH = 300;
+
     /**
      * @return array{valid: bool, errors: array<string, string>}
      */
     public function validate(array $data, ?int $excludeId = null): array {
         $errors = [];
+
+        if ($this->isBlank($data['name'] ?? null)) {
+            $errors['name'] = $this->l->t('The field "%s" is required.', ['name']);
+        } else {
+            $this->checkOptionalString($errors, 'name', $data['name'], self::NAME_MAX_LENGTH);
+        }
 
         $purchaseDate = $this->checkOptionalDate(
             $errors,
