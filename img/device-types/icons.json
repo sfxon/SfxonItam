@@ -1,0 +1,79 @@
+{
+    "icons": [
+        {
+            "key": "laptop",
+            "label": "Laptop",
+            "category": "computers"
+        },
+        {
+            "key": "desktop-pc",
+            "label": "Desktop PC",
+            "category": "computers"
+        },
+        {
+            "key": "workstation",
+            "label": "Workstation",
+            "category": "computers"
+        },
+        {
+            "key": "tablet",
+            "label": "Tablet",
+            "category": "computers"
+        },
+        {
+            "key": "smartphone",
+            "label": "Smartphone",
+            "category": "mobile"
+        },
+        {
+            "key": "monitor",
+            "label": "Monitor",
+            "category": "peripherals"
+        },
+        {
+            "key": "printer",
+            "label": "Printer",
+            "category": "peripherals"
+        },
+        {
+            "key": "keyboard",
+            "label": "Keyboard",
+            "category": "peripherals"
+        },
+        {
+            "key": "mouse",
+            "label": "Mouse",
+            "category": "peripherals"
+        },
+        {
+            "key": "headset",
+            "label": "Headset",
+            "category": "peripherals"
+        },
+        {
+            "key": "server-rack",
+            "label": "Server",
+            "category": "infrastructure"
+        },
+        {
+            "key": "network-device",
+            "label": "Network device",
+            "category": "infrastructure"
+        },
+        {
+            "key": "storage",
+            "label": "Storage",
+            "category": "infrastructure"
+        },
+        {
+            "key": "desk-phone",
+            "label": "Phone",
+            "category": "infrastructure"
+        },
+        {
+            "key": "other-device",
+            "label": "Other device",
+            "category": "other"
+        }
+    ]
+}

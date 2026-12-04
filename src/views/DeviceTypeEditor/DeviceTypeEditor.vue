@@ -19,6 +19,8 @@ import SfxonEntityDialog from '@/components/SfxonEntityDialog'
 import SfxonItamHeaderBc, { type BreadcrumbItem } from '@/components/SfxonItamHeaderBc'
 import SfxonSaveBadge from '@/components/SfxonSaveBadge'
 import SfxonEditorFormEntitySelect from '@/components/SfxonEditorFormEntitySelect'
+import SfxonEditorFormIconSelector from '@/components/SfxonEditorFormIconSelector'
+import SfxonEditorFormImageSelector from '@/components/SfxonEditorFormImageSelector'
 import SfxonEditorFormInput from '@/components/SfxonEditorFormInput'
 import SfxonEditorFormTextareaLabeled from '@/components/SfxonEditorFormTextareaLabeled'
 import SfxonEditorStyles from '@/components/SfxonEditor/SfxonEditor.module.css'
@@ -26,6 +28,7 @@ import SfxonMainNavigation from '@/components/SfxonMainNavigation'
 import { translate as t } from '@nextcloud/l10n'
 import { useApiErrors } from '@/composables/useApiErrors'
 import { useRelatedEntities } from '@/composables/useRelatedEntities'
+import { useSfxonFileUploadField } from '@/composables/useSfxonFileUploadField'
 import type { RelationMeta } from '@/composables/useRelatedEntities'
 import { useSaveBadge } from '@/composables/useSaveBadge'
 import { buildRelations } from '@/utils/buildRelations'
@@ -44,6 +47,8 @@ const props = defineProps({
 })
 const selectedManufacturer = ref<{ id: string; label: string } | null>(null)
 const comment = ref('')
+const iconKey = ref<string | null>(null)
+const deviceTypeImage = reactive(useSfxonFileUploadField({ folder: 'ITAM-Images', accept: ['image/*'] }))
 const deviceTypeLoading = ref(false)
 const isSaving = ref(false)
 const { fieldErrors, generalError, handleApiError, clearErrors, clearFieldError } = useApiErrors()
@@ -102,6 +107,31 @@ const entityConfig = {
 }
 const relations = reactive(buildRelations(props.entityDefinitions, entityConfig))
 
+function onImageChosen() {
+    if (!deviceTypeImage.validationError && deviceTypeImage.previewUrl) {
+        iconKey.value = null
+    }
+}
+
+function onDeviceTypeImageLocalFileChange(event: Event) {
+    const files = Array.from((event.target as HTMLInputElement).files ?? [])
+    deviceTypeImage.onLocalFileSelected(files)
+    onImageChosen()
+}
+
+async function onDeviceTypeImageFilePicker(): Promise<void> {
+    await deviceTypeImage.openNextcloudFilePicker(t('sfxonitam', 'Select device type image'))
+    onImageChosen()
+}
+
+function onIconSelected(key: string | null) {
+    iconKey.value = key
+
+    if (key) {
+        deviceTypeImage.setFromExisting(null)
+    }
+}
+
 function addItem() {
     window.location.href = generateUrl('/apps/sfxonitam/device-type/detail')
 }
@@ -117,6 +147,8 @@ async function loadDeviceType(id: number): Promise<void> {
         name.value = d.name ?? ''
         selectedManufacturer.value = relatedEntityData.manufacturer.find(s => s.id == d.manufacturerId) ?? null
         comment.value = d.comment ? d.comment : ''
+        iconKey.value = d.iconKey ?? null
+        deviceTypeImage.setFromExisting(d.imageFileId ?? null)
         customFieldInitialValues.value = d.customFields ?? {}
     } catch (e: any) {
         generalError.value = t('sfxonitam', 'Device Type could not be loaded.')
@@ -181,6 +213,7 @@ async function submitForm() {
     isSaving.value = true
 
     try {
+        await deviceTypeImage.uploadIfNeeded()
         await customFieldsRef.value?.uploadPendingFiles()
     } catch (e) {
         console.error('Image upload failed:', e)
@@ -193,6 +226,8 @@ async function submitForm() {
         name: name.value,
         manufacturerId: selectedManufacturer.value?.id ?? null,
         comment: comment.value,
+        imageFileId: deviceTypeImage.fileId,
+        iconKey: deviceTypeImage.fileId ? null : iconKey.value,
         customFields: customFieldValues.value,
     }
 
@@ -295,6 +330,35 @@ onMounted(async () => {
                                 :searchFn="relatedEntitySearchFns.manufacturer"
                                 trackBy="id"
                                 v-model="selectedManufacturer"
+                            />
+
+                            <SfxonEditorFormIconSelector
+                                field="iconKey"
+                                id="device-type-icon"
+                                v-model="iconKey"
+                                :label="t('sfxonitam', 'Standard icon') + ':'"
+                                :field-error="fieldErrors.iconKey"
+                                show-label
+                                @update:modelValue="onIconSelected"
+                                @input="clearFieldError('iconKey')"
+                            />
+
+                            <SfxonEditorFormImageSelector
+                                field="imageFileId"
+                                id="device-type-image"
+                                :label="t('sfxonitam', 'Own image') + ':'"
+                                :field-error="fieldErrors.imageFileId || deviceTypeImage.validationError"
+                                :image-preview-url="deviceTypeImage.previewUrl"
+                                :is-image="deviceTypeImage.isImage"
+                                :download-url="deviceTypeImage.downloadUrl"
+                                :accept="deviceTypeImage.acceptAttr"
+                                :selected-image-label="deviceTypeImage.selectedLabel"
+                                show-label
+                                style="sfxonImageSelectorCompact"
+                                @input="clearFieldError('imageFileId')"
+                                @local-file-change="onDeviceTypeImageLocalFileChange"
+                                @nextcloud-file-picker="onDeviceTypeImageFilePicker"
+                                @preview-error="deviceTypeImage.onPreviewError"
                             />
 
                             <SfxonEditorFormTextareaLabeled

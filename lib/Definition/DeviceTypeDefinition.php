@@ -22,7 +22,7 @@ final class DeviceTypeDefinition extends EntityDefinition
             serviceClass: DeviceTypeService::class,
             customFieldGroup: 'sfxon_device_type',
             listIncludes: ['manufacturer' => []],
-            expectedFields: ['name', 'manufacturerId', 'comment'],
+            expectedFields: ['name', 'manufacturerId', 'comment', 'imageFileId', 'iconKey'],
             deleteGuards: [
                 new DeleteGuard(
                     DeviceMapper::class,

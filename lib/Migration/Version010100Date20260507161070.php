@@ -48,6 +48,19 @@ class Version010100Date20260507161070 extends SimpleMigrationStep {
                 'notnull' => false,
             ]);
 
+            $table->addColumn('image_file_id', Types::BIGINT, [
+                'notnull' => false,
+                'default' => null,
+                'unsigned' => true,
+            ]);
+
+            if (!$table->hasColumn('icon_key')) {
+                $table->addColumn('icon_key', Types::STRING, [
+                    'notnull' => false,
+                    'default' => null,
+                    'length' => 100,
+            ]);
+
             $table->setPrimaryKey(['id']);
         }
 

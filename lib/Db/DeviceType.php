@@ -12,6 +12,9 @@ use OCP\AppFramework\Db\Entity;
  * @method void setManufacturerId(int|null $manufacturerId)
  * @method string|null getComment()
  * @method void setComment(string|null $comment)
+ * @method int|null getImageFileId()
+ * @method void setImageFileId(int|null $imageFileId)
+ * @method string|null getIconKey()
  */
 class DeviceType extends Entity implements \JsonSerializable, ISortableEntity {
     use TEntityWithCustomFields;
@@ -19,9 +22,20 @@ class DeviceType extends Entity implements \JsonSerializable, ISortableEntity {
     protected ?string $name = null;
     protected ?int $manufacturerId = null;
     protected ?string $comment = null;
+    protected ?int $imageFileId = null;
+    protected ?string $iconKey = null;
 
     public function __construct() {
         $this->addType('id', 'integer');
+        $this->addType('imageFileId', 'integer');
+    }
+
+    /**
+     * Only keys of the bundled standard icons (img/device-types/icons.json) are stored.
+     * Anything else (including empty strings) is normalized to null.
+     */
+    public function setIconKey(?string $iconKey): void {
+        $this->setter('iconKey', [DeviceTypeIconCatalog::isValidKey($iconKey) ? $iconKey : null]);
     }
 
     /**
@@ -85,6 +99,36 @@ class DeviceType extends Entity implements \JsonSerializable, ISortableEntity {
                 'name' => 'comment',
                 'propertyName' => 'comment',
                 'type' => 'text',
+                'requiredOnCreate' => false,
+                'requiredOnUpdate' => false,
+                'unique' => false,
+            ],
+            [
+                'dbType' => 'BIGINT',
+                'defaultValue' => NULL,
+                'filterType' => 'none',
+                'foreignEntity' => 'image_file',
+                'index' => false,
+                'label' => 'Image File',
+                'length' => null,
+                'name' => 'image_file_id',
+                'propertyName' => 'imageFileId',
+                'type' => 'imageFile',
+                'requiredOnCreate' => false,
+                'requiredOnUpdate' => false,
+                'unique' => false,
+            ],
+            [
+                'dbType' => 'VARCHAR',
+                'defaultValue' => NULL,
+                'filterType' => 'none',
+                'foreignEntity' => false,
+                'index' => false,
+                'label' => 'Icon',
+                'length' => 100,
+                'name' => 'icon_key',
+                'propertyName' => 'iconKey',
+                'type' => 'string',
                 'requiredOnCreate' => false,
                 'requiredOnUpdate' => false,
                 'unique' => false,

@@ -246,19 +246,18 @@ Editor:
         - ✅ When a custom field has been added and some of the options are edited, the changes cannot be saved, because the validator says, that this custom field already exists.
         - ✅ Do not redirect, when data is created over the different entities.
 
-* Add purchase/sale
-    - Individual devices or licenses can be purchased or sold through a purchase/sale transaction.
-    - Offers stand on their own and contain pre-order information.
-    - Essentially, this models the entire product lifecycle.
-    - For both types, the required documents can be attached: quotation, invoice, delivery note, additional documents (e.g. credit note, cancellation, license information, contract, etc.).
-    - The underlying concept is that purchases are rarely made individually; instead, they are typically made in batches.
-    - This should make it easier to assign a single purchase to multiple devices. All devices associated with a purchase or sale already reference the relevant documents. There is no need to maintain the same documents multiple times.
-    - This concept is more elegant than having to manually assign these properties to every individual document.
-    - PurchaseDate and Merchant need to be extracted and moved into these entities. InvoiceNumber belongs to the invoice document, etc.
+* ✅ Add purchase/sale
+    Individual devices or licenses can be purchased or sold through a purchase/sale transaction.
+    Essentially, this models the entire product lifecycle.
+    For all types, the required documents can be attached: quotation, invoice, delivery note, additional documents (e.g. credit note, cancellation, license information, contract, etc.).
+    An important  insight in the design process was, that purchases are rarely made individually; instead, they are typically made in batches.
+    Taken that into account, it becomes clear that it is important that users must be able to assign a purchase to multiple devices easily. All devices associated with a purchase or sale already reference the relevant documents. There is no need to maintain the same documents multiple times.
+    This concept is more elegant than having to manually assign these properties to every individual document.
+    PurchaseDate and Merchant need to be extracted and moved into these entities. InvoiceNumber and other numbers belong to their according documents.
 
 * Icons für Gerätetypen integrieren
     - Sie sollen dann auch im ListView der Geräte angezeigt werden können, bzw. standardmäßig statt der Gerätebilder angezeigt werden.
-    - Die Icons sollen die selben sein, die auch auf der Content-Webseite verwendet werden. Ein vordefiniertes Set werden wir schon
+    - Die Icons sollen dieselben sein, die auch auf der Content-Webseite verwendet werden. Ein vordefiniertes Set werden wir schon
       mitbringen - wenigstens für alles, was ich im Büro/Festanstellung benötige.
 
 * Fix all texts and translations.
@@ -271,6 +270,8 @@ Editor:
       For example DEKA0[001] might get in trouble with DEKA[0001] as a final number, because DEKA0001 === DEKA0001.
 
 * Rechte-Verwaltung integrieren. Die Bestandteile dürfen nur mit der notwendigen Berechtigung verwendet werden dürfen.
+  Hierbei ist zu beachten, dass wir aktuell alles mit RequiresAdmin geflaggt haben. Das bedeutet, dass Backend User ohne Admin-Recht
+  grundsätzlich nicht auf die Module zugreifen dürfen. Das ist ein Design Fehler und muss behoben werden.
 
 * Lizenz-Management integrieren.
 
