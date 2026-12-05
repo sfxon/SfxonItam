@@ -10,3 +10,5 @@
 /node_modules/
 /js/
 /css/
+translationfiles/templates/sfxonitam.pot
+translationtool.phar

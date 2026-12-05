@@ -73,15 +73,15 @@ const breadcrumbs = computed<BreadcrumbItem[]>(() => [
 const selectedType = ref<{ id: string; label: string } | null>(null)
 const technicalName = ref('')
 const types = [
-    { id: 'string', label: 'String' },
-    { id: 'int', label: 'Int' },
-    { id: 'decimal', label: 'Decimal' },
-    { id: 'bool', label: 'Boolean' },
-    { id: 'imageFile', label: 'Image File' },
-    { id: 'text', label: 'Text' },
-    { id: 'date', label: 'Date' },
-    { id: 'datetime', label: 'Date & Time' },
-    { id: 'foreignKey', label: 'Foreign Key' }
+    { id: 'string', label: t('sfxonitam', 'String') },
+    { id: 'int', label: t('sfxonitam', 'Int') },
+    { id: 'decimal', label: t('sfxonitam', 'Decimal') },
+    { id: 'bool', label: t('sfxonitam', 'Boolean') },
+    { id: 'imageFile', label: t('sfxonitam', 'Image File') },
+    { id: 'text', label: t('sfxonitam', 'Text') },
+    { id: 'date', label: t('sfxonitam', 'Date') },
+    { id: 'datetime', label: t('sfxonitam', 'Date & Time') },
+    { id: 'foreignKey', label: t('sfxonitam', 'Foreign Key') }
 ]
 const validation = reactive<Record<string, any>>({})
 
@@ -315,7 +315,7 @@ async function submitForm(): Promise<number | false> {
         const data = error?.response?.data
 
         if (data?.status === 'error') {
-            handleApiError(data, t('sfxonitam', 'Please correct the marked fields.'))
+            handleApiError(data, t('sfxonitam', 'Please correct the highlighted fields.'))
         } else {
             generalError.value = t('sfxonitam', 'Could not save the changes.')
         }
@@ -646,7 +646,7 @@ onMounted(async () => {
                                             @dragend="onDragEnd"
                                         >
                                             <!-- Drag Handle -->
-                                            <div :class="$style.dragHandle" title="Drag to reorder">
+                                            <div :class="$style.dragHandle" :title="t('sfxonitam', 'Drag to reorder')">
                                                 <NcIconSvgWrapper :path="mdiDrag" :size="24" />
                                             </div>
 

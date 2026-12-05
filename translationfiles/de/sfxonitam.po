@@ -1,0 +1,383 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: de\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "A transaction type with this name already exists."
+msgstr "Ein Transaktionstyp mit diesem Namen existiert bereits."
+
+msgid "Add document"
+msgstr "Dokument hinzufügen"
+
+msgid "Add Field"
+msgstr "Feld hinzufügen"
+
+msgid "Add Text"
+msgstr "Text hinzufügen"
+
+msgid "Add first transaction"
+msgstr "Erste Transaktion hinzufügen"
+
+msgid "Add transaction"
+msgstr "Transaktion hinzufügen"
+
+msgid "Assigned purchase"
+msgstr "Zugeordneter Kauf"
+
+msgid "Bonus"
+msgstr "Bonus"
+
+msgid "Boolean"
+msgstr "Wahrheitswert (bool)"
+
+msgid "Cancel"
+msgstr "Abbrechen"
+
+msgid "Change"
+msgstr "Ändern"
+
+msgid "Change purchase"
+msgstr "Kauf ändern"
+
+msgid "Choose from Nextcloud"
+msgstr "Aus Nextcloud wählen"
+
+msgid "Comment"
+msgstr "Kommentar"
+
+msgid "Could not load custom field."
+msgstr "Das benutzerdefinierte Feld konnte nicht geladen werden."
+
+msgid "Could not load purchase data."
+msgstr "Kaufdaten konnten nicht geladen werden."
+
+msgid "Could not load purchase."
+msgstr "Kauf konnte nicht geladen werden."
+
+msgid "Could not load transaction types."
+msgstr "Transaktionstypen konnten nicht geladen werden."
+
+msgid "Could not save the changes."
+msgstr "Die Änderungen konnten nicht gespeichert werden."
+
+msgid "Create Custom Field"
+msgstr "Custom Field erstellen"
+
+msgid "Custom Field Detail Information"
+msgstr "Detailinformationen zum benutzerdefinierten Feld"
+
+msgid "Custom Field Sets"
+msgstr "Custom Field Sets"
+
+msgid "Custom Fields for {name}"
+msgstr "Custom Fields für {name}"
+
+msgid "Date"
+msgstr "Datum"
+
+msgid "Date & Time"
+msgstr "Datum & Uhrzeit"
+
+msgid "Decimal"
+msgstr "Dezimalzahl"
+
+msgid "Delete"
+msgstr "Löschen"
+
+msgid "Delete transaction"
+msgstr "Transaktion löschen"
+
+msgid "Delivery"
+msgstr "Lieferung"
+
+msgid "Disposal"
+msgstr "Entsorgung"
+
+msgid "Document date"
+msgstr "Dokumentdatum"
+
+msgid "Drag to reorder"
+msgstr "Zum Umsortieren ziehen"
+
+msgid "Edit"
+msgstr "Bearbeiten"
+
+msgid "Edit document"
+msgstr "Dokument bearbeiten"
+
+msgid "Edit purchase"
+msgstr "Kauf bearbeiten"
+
+msgid "Edit transaction"
+msgstr "Transaktion bearbeiten"
+
+msgid "Editable"
+msgstr "Kann bearbeitet werden"
+
+msgid "External document number"
+msgstr "Externe Dokumentnummer"
+
+msgid "External no."
+msgstr "Externe Nr."
+
+msgid "File"
+msgstr "Datei"
+
+msgid "File name"
+msgstr "Dateiname"
+
+msgid "File no longer available"
+msgstr "Datei nicht mehr verfügbar"
+
+msgid "File upload failed."
+msgstr "Hochladen der Datei fehlgeschlagen."
+
+msgid "Foreign Key"
+msgstr "Fremdschlüssel"
+
+msgid "Fraction Digits"
+msgstr "Nachkommastellen"
+
+msgid "Guarantee until"
+msgstr "Garantie bis"
+
+msgid "Image File"
+msgstr "Bilddatei"
+
+msgid "Int"
+msgstr "Ganzzahl"
+
+msgid "Integer Digits"
+msgstr "Vorkommastellen"
+
+msgid "Internal document number"
+msgstr "Interne Dokumentnummer"
+
+msgid "Internal no."
+msgstr "Interne Nr."
+
+msgid "Label composition"
+msgstr "Zusammensetzung der Bezeichnung"
+
+msgid "Max length"
+msgstr "Maximale Länge"
+
+msgid "Merchant"
+msgstr "Händler"
+
+msgid "Min length"
+msgstr "Minimale Länge"
+
+msgid "Move down"
+msgstr "Nach unten verschieben"
+
+msgid "Move up"
+msgstr "Nach oben verschieben"
+
+msgid "Name"
+msgstr "Name"
+
+msgid "No date"
+msgstr "Kein Datum"
+
+msgid "No file selected"
+msgstr "Keine Datei ausgewählt"
+
+msgid "No file was uploaded."
+msgstr "Es wurde keine Datei hochgeladen."
+
+msgid "No elements added yet"
+msgstr "Noch keine Elemente hinzugefügt"
+
+msgid "No elements added yet. Add fields or text to compose the label."
+msgstr "Noch keine Elemente hinzugefügt. Felder oder Text hinzufügen, um die Bezeichnung zusammenzusetzen."
+
+msgid "No purchase is assigned to this device yet. Choose an existing purchase above or add the first transaction."
+msgstr "Diesem Gerät ist noch kein Kauf zugeordnet. Wähle oben einen vorhandenen Kauf aus oder füge die erste Transaktion hinzu."
+
+msgid "Not enough storage space available."
+msgstr "Nicht genügend Speicherplatz verfügbar."
+
+msgid "Only the purchase assigned to this device is changed. The previous purchase and its transactions stay as they are."
+msgstr "Es wird nur der diesem Gerät zugeordnete Kauf geändert. Der bisherige Kauf und seine Transaktionen bleiben unverändert."
+
+msgid "Order"
+msgstr "Bestellung"
+
+msgid "Please check your input."
+msgstr "Bitte die Eingaben prüfen."
+
+msgid "Please correct the highlighted fields."
+msgstr "Bitte korrigiere die markierten Felder."
+
+msgid "Please save the device first to add purchase data and transactions."
+msgstr "Bitte speichere zuerst das Gerät, um Kaufdaten und Transaktionen hinzuzufügen."
+
+msgid "Preview"
+msgstr "Vorschau"
+
+msgid "Purchase"
+msgstr "Kauf"
+
+msgid "Purchase Date"
+msgstr "Kaufdatum"
+
+msgid "Refund"
+msgstr "Erstattung"
+
+msgid "Remove"
+msgstr "Entfernen"
+
+msgid "Remove document"
+msgstr "Dokument entfernen"
+
+msgid "Remove element"
+msgstr "Element entfernen"
+
+msgid "Remove file"
+msgstr "Datei entfernen"
+
+msgid "Remove the entry '{name}'? The file in Nextcloud will not be deleted."
+msgstr "Eintrag „{name}“ entfernen? Die Datei in Nextcloud wird nicht gelöscht."
+
+msgid "Repair"
+msgstr "Reparatur"
+
+msgid "Sale"
+msgstr "Verkauf"
+
+msgid "Save"
+msgstr "Speichern"
+
+msgid "Save & Back"
+msgstr "Speichern & Zurück"
+
+msgid "Save & New"
+msgstr "Speichern & Neu"
+
+msgid "Select a field..."
+msgstr "Feld auswählen..."
+
+msgid "Select document"
+msgstr "Dokument auswählen"
+
+msgid "String"
+msgstr "Zeichenkette"
+
+msgid "System transaction types cannot be edited or deleted."
+msgstr "Systemtypen für Transaktionen können nicht bearbeitet oder gelöscht werden."
+
+msgid "Target Entity"
+msgstr "Zielentität"
+
+msgid "Technical Name"
+msgstr "Technischer Name"
+
+msgid "Text"
+msgstr "Text"
+
+msgid "Text (e.g. space, parenthesis, dash)"
+msgstr "Text (z. B. Leerzeichen, Klammer, Bindestrich)"
+
+msgid "The date must be in the format YYYY-MM-DD."
+msgstr "Das Datum muss das Format JJJJ-MM-TT haben."
+
+msgid "The device does not exist."
+msgstr "Das Gerät existiert nicht."
+
+msgid "The document could not be removed."
+msgstr "Das Dokument konnte nicht entfernt werden."
+
+msgid "The field \"%1$s\" must not be longer than %2$d characters."
+msgstr "Das Feld „%1$s“ darf nicht länger als %2$d Zeichen sein."
+
+msgid "The field \"%s\" is required."
+msgstr "Das Feld „%s“ ist erforderlich."
+
+msgid "The field \"%s\" must be a non-negative integer."
+msgstr "Das Feld „%s“ muss eine ganze Zahl ab 0 sein."
+
+msgid "The field \"%s\" must be a string."
+msgstr "Das Feld „%s“ muss ein Text sein."
+
+msgid "The field \"%s\" must be a valid ID."
+msgstr "Das Feld „%s“ muss eine gültige ID sein."
+
+msgid "The file could not be saved."
+msgstr "Die Datei konnte nicht gespeichert werden."
+
+msgid "The file name is not valid."
+msgstr "Der Dateiname ist ungültig."
+
+msgid "The file name is too long (maximum {max} characters including the extension)."
+msgstr "Der Dateiname ist zu lang (höchstens {max} Zeichen inklusive Dateiendung)."
+
+msgid "The file name must not contain any of these characters: / \\ : * ? \" < > |"
+msgstr "Der Dateiname darf keines dieser Zeichen enthalten: / \\ : * ? \" < > |"
+
+msgid "The last day of guarantee must not be before the purchase date."
+msgstr "Das Garantieende darf nicht vor dem Kaufdatum liegen."
+
+msgid "The purchase date must not be in the future."
+msgstr "Das Kaufdatum darf nicht in der Zukunft liegen."
+
+msgid "The selected file does not exist or is not accessible."
+msgstr "Die gewählte Datei existiert nicht oder ist nicht zugänglich."
+
+msgid "The selected merchant does not exist."
+msgstr "Der gewählte Händler existiert nicht."
+
+msgid "The selected purchase does not exist."
+msgstr "Der gewählte Kauf existiert nicht."
+
+msgid "The selected transaction does not exist."
+msgstr "Die gewählte Transaktion existiert nicht."
+
+msgid "The selected transaction type does not exist."
+msgstr "Der gewählte Transaktionstyp existiert nicht."
+
+msgid "The transaction could not be deleted."
+msgstr "Die Transaktion konnte nicht gelöscht werden."
+
+msgid "The transaction date must not be in the future."
+msgstr "Das Transaktionsdatum darf nicht in der Zukunft liegen."
+
+msgid "There are no transactions yet."
+msgstr "Es gibt noch keine Transaktionen."
+
+msgid "This device already has a purchase."
+msgstr "Diesem Gerät ist bereits ein Kauf zugeordnet."
+
+msgid "This purchase may be used by several devices. Your changes apply to all of them."
+msgstr "Dieser Kauf wird möglicherweise von mehreren Geräten verwendet. Deine Änderungen gelten für alle."
+
+msgid "This transaction and all its documents ({n}) will be deleted."
+msgstr "Diese Transaktion und alle ihre Dokumente ({n}) werden gelöscht."
+
+msgid "Transaction"
+msgstr "Transaktion"
+
+msgid "Transactions"
+msgstr "Transaktionen"
+
+msgid "Type"
+msgstr "Typ"
+
+msgid "Type text here..."
+msgstr "Text hier eingeben..."
+
+msgid "Unknown error while saving."
+msgstr "Unbekannter Fehler beim Speichern."
+
+msgid "Unknown type"
+msgstr "Unbekannter Typ"
+
+msgid "Upload new file"
+msgstr "Neue Datei hochladen"
+
+msgid "e.g. Invoice 2026-0042"
+msgstr "z. B. Rechnung 2026-0042"
+
+msgid "e.g. Order 2026-0042"
+msgstr "z. B. Bestellung 2026-0042"

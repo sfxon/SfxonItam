@@ -255,10 +255,8 @@ Editor:
     This concept is more elegant than having to manually assign these properties to every individual document.
     PurchaseDate and Merchant need to be extracted and moved into these entities. InvoiceNumber and other numbers belong to their according documents.
 
-* Icons für Gerätetypen integrieren
-    - Sie sollen dann auch im ListView der Geräte angezeigt werden können, bzw. standardmäßig statt der Gerätebilder angezeigt werden.
-    - Die Icons sollen dieselben sein, die auch auf der Content-Webseite verwendet werden. Ein vordefiniertes Set werden wir schon
-      mitbringen - wenigstens für alles, was ich im Büro/Festanstellung benötige.
+* ✅ Integrate icons for device types
+    - These should also be displayable within the device ListView, or shown by default in place of the device images.
 
 * Fix all texts and translations.
 
@@ -1210,3 +1208,75 @@ DEV-JP001
 
 Dadurch ist es für eine Suchfunktion leichter, direkt zum Gerät oder der Lizenz zu springen.
 
+## Handling Translations
+
+## Step 1: Convert texts in the code
+ 
+Every text visible to the user is a **fixed English string literal** inside `t('sfxonitam', '…')`. This applies to template text, `:label`, `:placeholder`, `:title`, `:aria-label`, and texts in the script (error messages, type labels).
+ 
+```vue
+{{ t('sfxonitam', 'Save') }}
+:label="t('sfxonitam', 'Name')"
+t('sfxonitam', 'Custom Fields for {name}', { name: props.customFieldGroup.name })
+```
+
+## Step 2: Generate the template and merge into the `.po` file
+ 
+In the app folder (`custom_apps/sfxonitam`):
+ 
+```bash
+php translationtool.phar create-pot-files
+msgmerge --update --backup=none --no-fuzzy-matching \
+  translationfiles/de/sfxonitam.po translationfiles/templates/sfxonitam.pot
+```
+ 
+`msgmerge` adds new texts to the `.po` file with an empty `msgstr` and leaves existing translations unchanged. The warning about `js/…chunk.mjs` can still be ignored.
+
+```bash
+# The translation tool is an external tool that has about 400kb.
+# Because of that, we did not commit it into the project.
+# It can be downloaded in fresh installations:
+curl -L -o /usr/local/bin/translationtool.phar https://github.com/nextcloud/docker-ci/raw/master/translations/translationtool/translationtool.phar
+chmod +x /usr/local/bin/translationtool.phar
+ls -la /usr/local/bin/translationtool.phar
+
+# The file should be a couple of hundret megabyts size. If it is not smaller, curl possibly only loaded an error message.
+# Then it is adviced to look into the file, to check if it is valid: /usr/local/bin/translationtool.phar.
+```
+
+## Step 3: Find and enter missing translations
+ 
+Show all entries that are still untranslated:
+ 
+```bash
+msgattrib --untranslated translationfiles/de/sfxonitam.po
+```
+ 
+Enter the translations in `translationfiles/de/sfxonitam.po` in the `msgstr` field:
+ 
+```
+msgid "Edit purchase"
+msgstr "Kauf bearbeiten"
+```
+ 
+Placeholders such as `{name}`, `%s`, or `%1$s` are kept unchanged.
+
+
+## Step 4: Generate `l10n/` and test
+ 
+```bash
+php translationtool.phar convert-po-files
+```
+
+
+## Finally Step 5: Texts that have been deleted in the source code
+ 
+After the first `msgmerge`, translations that no longer occur in the code end up as `#~` entries at the end of the file.
+These entries should be reviewed before they are deleted:
+ 
+```bash
+msgattrib --only-obsolete translationfiles/de/sfxonitam.po
+```
+ 
+If a text appears there that is still needed, it is probably written as a variable or assembled from parts in the code.
+In that case, it should be converted according to the rules above.
