@@ -65,6 +65,14 @@ const col = createListColumns({
     cellMounted: noopCellMounted,
 })
 const staticColumns = [
+    {
+        key: 'icon',
+        label: t('sfxonitam', 'Icon'),
+        type: 'deviceTypeIcon',
+        iconKey: 'iconKey',
+        imageKey: 'imageFileId',
+        sortable: false,
+    },
     col.text('name', t('sfxonitam', 'Name')),
     col.relation('manufacturerId', t('sfxonitam', 'Manufacturer')),
     col.text('comment', t('sfxonitam', 'Comment'), { sortable: false }),
@@ -74,7 +82,7 @@ const columns = computed(() => [
     ...staticColumns,
     ...customFieldColumns(props.customFields ?? [], noopCellMounted, deviceTypeUrl),
 ])
-const defaultColumns = ['name', 'manufacturerId', '#actions']
+const defaultColumns = ['icon', 'name', 'manufacturerId', '#actions']
 const { orderedColumns, showModal: columnOrderModalOpen, onSaved } = useColumnOrder(VIEW_ID, columns, defaultColumns)
 registerCustomFieldFilterOptions(props.customFields ?? [], relatedEntityData, relatedEntitySearchFns)
 const filterFields = computed(() => [

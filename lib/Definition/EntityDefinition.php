@@ -10,7 +10,7 @@ abstract class EntityDefinition
 {
     public const DEFAULT_LIST_INCLUDES = [
         'deviceStatus' => [],
-        'deviceType' => [],
+        'deviceType' => ['fields' => ['id', 'name', 'icon_key', 'image_file_id']],
         'itamUser' => ['fields' => ['id', 'firstname', 'lastname']],
         'position' => [
             'fields' => ['id', 'name', 'location_id'],

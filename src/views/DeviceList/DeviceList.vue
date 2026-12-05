@@ -75,15 +75,22 @@ const col = createListColumns({
     rowUrl: deviceUrl,
     cellMounted: defaultCellMounted,
 })
+const deviceTypeColumn = col.relation('deviceTypeId', t('sfxonitam', 'DeviceType'))
+const deviceTypeVisual = (row: Device) => {
+    const deviceType = relatedEntityData[deviceTypeColumn.relatedEntityName]?.find((item) => item.id === row.deviceTypeId)
+    return deviceType?.row
+        ? { iconKey: deviceType.row.icon_key ?? null, imageFileId: deviceType.row.image_file_id ?? null }
+        : null
+}
 const staticColumns = [
-    col.media('image', 'imageFileId', t('sfxonitam', 'Image'), imageCellMounted),
+    { ...col.media('image', 'imageFileId', t('sfxonitam', 'Image'), imageCellMounted), fallbackCallback: deviceTypeVisual },
     col.media('qrCode', '#qrcode', t('sfxonitam', 'QR-Code'), qrCodeCellMounted, { valueKey: 'id' }),
     col.media('barcode', '#barcode', t('sfxonitam', 'Barcode'), barcodeCellMounted, { valueKey: 'name', prefix: BARCODE_PREFIX }),
     col.text('name', t('sfxonitam', 'Name')),
     col.quantityWithUnit('quantity', 'quantityUnitId', t('sfxonitam', 'Quantity')),
     col.relation('deviceStatusId', t('sfxonitam', 'DeviceStatus')),
     col.relation('positionId', t('sfxonitam', 'Position')),
-    col.relation('deviceTypeId', t('sfxonitam', 'DeviceType')),
+    deviceTypeColumn,
     col.relation('itamUserId', t('sfxonitam', 'User')),
     col.text('serialNumber', t('sfxonitam', 'Serial Number')),
     col.text('serialNumber2', t('sfxonitam', 'Serial Number 2')),

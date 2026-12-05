@@ -5,6 +5,7 @@ import { mdiDelete, mdiPencil, mdiOpenInNew } from '@mdi/js'
 import NcActions from '@nextcloud/vue/components/NcActions'
 import NcActionButton from '@nextcloud/vue/components/NcActionButton'
 import NcIconSvgWrapper from '@nextcloud/vue/components/NcIconSvgWrapper'
+import SfxonDeviceTypeIcon from '@/components/SfxonDeviceTypeIcon'
 import SfxonQrCodeView from '@/components/SfxonQrCodeView'
 import SfxonTableRowBarcode from './SfxonTableRowBarcode.vue'
 
@@ -37,6 +38,11 @@ function onCellRef(col: any, el: HTMLElement | null) {
 function getQuantityRelatedEntityData(col: any) {
     return props.relatedEntityData[col.relatedEntityName]
         ?.find(item => item.id === props.dataRow[col.relatedEntityKey])?.id ?? null
+}
+
+function getImageFallback(col: any) {
+    const fallback = col.fallbackCallback?.(props.dataRow)
+    return fallback && (fallback.imageFileId || fallback.iconKey) ? fallback : null
 }
 
 function getRelatedEntityData(col: any) {
@@ -125,7 +131,39 @@ function getRelatedEntityData(col: any) {
                 :alt="col.label ?? ''"
                 style="width: 48px; height: 48px; object-fit: cover; border-radius: 4px; display: block;"
             />
+            <template v-else-if="getImageFallback(col)">
+                <img
+                    v-if="getImageFallback(col).imageFileId"
+                    :src="generateUrl(`/core/preview?fileId=${getImageFallback(col).imageFileId}&x=48&y=48&a=1`)"
+                    alt=""
+                    loading="lazy"
+                    draggable="false"
+                    style="width: 48px; height: 48px; object-fit: cover; border-radius: 4px; display: block;"
+                />
+                <span v-else :class="$style.imageFallbackIcon">
+                    <SfxonDeviceTypeIcon :icon-key="getImageFallback(col).iconKey" :size="32" />
+                </span>
+            </template>
             <span v-else>&nbsp;</span>
+        </span>
+        <span
+            v-else-if="col.type === 'deviceTypeIcon'"
+            :class="$style.deviceTypeVisual"
+        >
+            <!-- An uploaded image takes precedence over the standard icon (the editor stores only one of both). -->
+            <img
+                v-if="props.dataRow[col.imageKey ?? 'imageFileId']"
+                :src="generateUrl(`/core/preview?fileId=${props.dataRow[col.imageKey ?? 'imageFileId']}&x=64&y=64&a=1`)"
+                :class="$style.deviceTypeImage"
+                alt=""
+                loading="lazy"
+                draggable="false"
+            />
+            <SfxonDeviceTypeIcon
+                v-else
+                :icon-key="props.dataRow[col.iconKey ?? 'iconKey']"
+                :size="28"
+            />
         </span>
         <span v-else-if="col.type === 'qrCode'">
             <SfxonQrCodeView
@@ -172,6 +210,31 @@ function getRelatedEntityData(col: any) {
         align-items: center;
         display: flex;
         color: var(--color-primary-element-light-text);
+    }
+
+    .imageFallbackIcon {
+        align-items: center;
+        display: flex;
+        height: 48px;
+        justify-content: center;
+        width: 48px;
+    }
+
+    .deviceTypeVisual {
+        align-items: center;
+        display: inline-flex;
+        height: 32px;
+        justify-content: center;
+        vertical-align: middle;
+        width: 32px;
+    }
+
+    .deviceTypeImage {
+        border-radius: 4px;
+        display: block;
+        height: 32px;
+        object-fit: cover;
+        width: 32px;
     }
 
     .relatedEntityColExternalLink {

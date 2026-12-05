@@ -14,6 +14,7 @@ export interface RelationMeta {
 export interface RelatedOption {
     id: number | string
     label: string
+    row?: Record<string, any>
 }
 
 type RelationRows = Record<string, Record<string, any>>
@@ -43,7 +44,7 @@ export function useRelatedEntities(metaByEntity: Record<string, RelationMeta>) {
 
     function toOptions(meta: RelationMeta, rows: any[], relationRows?: RelationRows): RelatedOption[] {
         return rows
-            .map((row) => ({ id: row.id, label: buildLabel(meta, row, relationRows) }))
+            .map((row) => ({ id: row.id, label: buildLabel(meta, row, relationRows), row }))
             .sort((a, b) => a.label.localeCompare(b.label))
     }
 
