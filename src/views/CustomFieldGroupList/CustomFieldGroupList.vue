@@ -7,8 +7,10 @@ import NcBreadcrumb from '@nextcloud/vue/components/NcBreadcrumb'
 import NcContent from '@nextcloud/vue/components/NcContent'
 import NcListItem from '@nextcloud/vue/components/NcListItem'
 import { generateUrl } from '@nextcloud/router'
+import { translate as t } from '@nextcloud/l10n'
 import SfxonMainNavigation from '@/components/SfxonMainNavigation'
 import type { CustomFieldGroup } from '@/services/CustomFieldGroupService'
+import { entityLabel } from '@/services/EntityLabels'
 import { mdiChevronRight } from '@mdi/js'
 import NcIconSvgWrapper from '@nextcloud/vue/components/NcIconSvgWrapper'
 
@@ -16,6 +18,8 @@ import NcIconSvgWrapper from '@nextcloud/vue/components/NcIconSvgWrapper'
 const props = defineProps<{
     customFieldGroups: CustomFieldGroup[]
 }>()
+
+const title = t('sfxonitam', 'Custom Field Sets')
 
 function editUrl(customFieldGroup: CustomFieldGroup) {
     return generateUrl(`/apps/sfxonitam/custom-field/?customFieldGroupId=${customFieldGroup.id}`)
@@ -31,7 +35,6 @@ function editUrl(customFieldGroup: CustomFieldGroup) {
             <SfxonMainNavigation :currentPage="'customFieldGroups'" />
         </NcAppNavigation>
 
-        <!-- Inhaltsbereich -->
         <NcAppContent>
             <div :class="$style.sfxonItamHeader">
                 <NcBreadcrumbs root-icon="">
@@ -39,8 +42,8 @@ function editUrl(customFieldGroup: CustomFieldGroup) {
                         :disable-drop="true"
                         :force-icon-text="true"
                         href="#"
-                        name="Custom Field Sets"
-                        title="Custom Field Sets" />
+                        :name="title"
+                        :title="title" />
                 </NcBreadcrumbs>
             </div>
 
@@ -49,7 +52,7 @@ function editUrl(customFieldGroup: CustomFieldGroup) {
                     <NcListItem
                         v-for="customFieldGroup in props.customFieldGroups.mainData"
                         :key="customFieldGroup.id"
-                        :name="customFieldGroup.name"
+                        :name="entityLabel(customFieldGroup.entityName, customFieldGroup.name)"
                         :href="editUrl(customFieldGroup)"
                         target="_self">
                         <template #details>

@@ -5,7 +5,10 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
 msgid "A transaction type with this name already exists."
-msgstr "Ein Transaktionstyp mit diesem Namen existiert bereits."
+msgstr "Ein Geschäftsvorgang-Typ mit diesem Namen existiert bereits."
+
+msgid "Action"
+msgstr "Aktion"
 
 msgid "Add document"
 msgstr "Dokument hinzufügen"
@@ -17,13 +20,13 @@ msgid "Add Text"
 msgstr "Text hinzufügen"
 
 msgid "Add first transaction"
-msgstr "Erste Transaktion hinzufügen"
+msgstr "Ersten Geschäftsvorgang hinzufügen"
 
 msgid "Add transaction"
-msgstr "Transaktion hinzufügen"
+msgstr "Geschäftsvorgang hinzufügen"
 
 msgid "Assigned purchase"
-msgstr "Zugeordneter Kauf"
+msgstr "Zugeordneter Einkauf"
 
 msgid "Bonus"
 msgstr "Bonus"
@@ -38,7 +41,7 @@ msgid "Change"
 msgstr "Ändern"
 
 msgid "Change purchase"
-msgstr "Kauf ändern"
+msgstr "Einkauf ändern"
 
 msgid "Choose from Nextcloud"
 msgstr "Aus Nextcloud wählen"
@@ -50,13 +53,13 @@ msgid "Could not load custom field."
 msgstr "Das benutzerdefinierte Feld konnte nicht geladen werden."
 
 msgid "Could not load purchase data."
-msgstr "Kaufdaten konnten nicht geladen werden."
+msgstr "Einkaufdaten konnten nicht geladen werden."
 
 msgid "Could not load purchase."
-msgstr "Kauf konnte nicht geladen werden."
+msgstr "Einkauf konnte nicht geladen werden."
 
 msgid "Could not load transaction types."
-msgstr "Transaktionstypen konnten nicht geladen werden."
+msgstr "Geschäftsvorgang-Typen konnten nicht geladen werden."
 
 msgid "Could not save the changes."
 msgstr "Die Änderungen konnten nicht gespeichert werden."
@@ -85,11 +88,26 @@ msgstr "Dezimalzahl"
 msgid "Delete"
 msgstr "Löschen"
 
+msgid "Delete custom field"
+msgstr "Custom Field löschen"
+
+msgid "Delete custom field „{name}\"?"
+msgstr "Custom Field „{name}“ löschen?"
+
 msgid "Delete transaction"
-msgstr "Transaktion löschen"
+msgstr "Geschäftsvorgang löschen"
 
 msgid "Delivery"
 msgstr "Lieferung"
+
+msgid "Device"
+msgstr "Gerät"
+
+msgid "Device Status"
+msgstr "Geräte-Status"
+
+msgid "Device Type"
+msgstr "Geräte-Typ"
 
 msgid "Disposal"
 msgstr "Entsorgung"
@@ -107,13 +125,16 @@ msgid "Edit document"
 msgstr "Dokument bearbeiten"
 
 msgid "Edit purchase"
-msgstr "Kauf bearbeiten"
+msgstr "Einkauf bearbeiten"
 
 msgid "Edit transaction"
-msgstr "Transaktion bearbeiten"
+msgstr "Geschäftsvorgang bearbeiten"
 
 msgid "Editable"
 msgstr "Kann bearbeitet werden"
+
+msgid "Error on loading custom fields."
+msgstr "Fehler beim Laden der Custom Fields."
 
 msgid "External document number"
 msgstr "Externe Dokumentnummer"
@@ -160,6 +181,12 @@ msgstr "Interne Nr."
 msgid "Label composition"
 msgstr "Zusammensetzung der Bezeichnung"
 
+msgid "Location"
+msgstr "Standort"
+
+msgid "Manufacturer"
+msgstr "Hersteller"
+
 msgid "Max length"
 msgstr "Maximale Länge"
 
@@ -194,13 +221,13 @@ msgid "No elements added yet. Add fields or text to compose the label."
 msgstr "Noch keine Elemente hinzugefügt. Felder oder Text hinzufügen, um die Bezeichnung zusammenzusetzen."
 
 msgid "No purchase is assigned to this device yet. Choose an existing purchase above or add the first transaction."
-msgstr "Diesem Gerät ist noch kein Kauf zugeordnet. Wähle oben einen vorhandenen Kauf aus oder füge die erste Transaktion hinzu."
+msgstr "Diesem Gerät ist noch kein Einkauf zugeordnet. Wähle oben einen vorhandenen Einkauf aus oder füge den ersten Geschäftsvorgang hinzu."
 
 msgid "Not enough storage space available."
 msgstr "Nicht genügend Speicherplatz verfügbar."
 
 msgid "Only the purchase assigned to this device is changed. The previous purchase and its transactions stay as they are."
-msgstr "Es wird nur der diesem Gerät zugeordnete Kauf geändert. Der bisherige Kauf und seine Transaktionen bleiben unverändert."
+msgstr "Es wird nur der diesem Gerät zugeordnete Einkauf geändert. Der bisherige Einkauf und seine Geschäftsvorgänge bleiben unverändert."
 
 msgid "Order"
 msgstr "Bestellung"
@@ -212,16 +239,31 @@ msgid "Please correct the highlighted fields."
 msgstr "Bitte korrigiere die markierten Felder."
 
 msgid "Please save the device first to add purchase data and transactions."
-msgstr "Bitte speichere zuerst das Gerät, um Kaufdaten und Transaktionen hinzuzufügen."
+msgstr "Bitte speichere zuerst das Gerät, um Kaufdaten und Geschäftsvorgänge hinzuzufügen."
+
+msgid "Position"
+msgstr "Position"
 
 msgid "Preview"
 msgstr "Vorschau"
 
 msgid "Purchase"
-msgstr "Kauf"
+msgstr "Einkauf"
 
 msgid "Purchase Date"
 msgstr "Kaufdatum"
+
+msgid "Purchase Transaction"
+msgstr "Geschäftsvorgang"
+
+msgid "Purchase Transaction Document"
+msgstr "Beleg zum Geschäftsvorgang"
+
+msgid "Purchase Transaction Type"
+msgstr "Geschäftsvorgang-Typ"
+
+msgid "Quantity Unit"
+msgstr "Mengeneinheit"
 
 msgid "Refund"
 msgstr "Erstattung"
@@ -266,7 +308,7 @@ msgid "String"
 msgstr "Zeichenkette"
 
 msgid "System transaction types cannot be edited or deleted."
-msgstr "Systemtypen für Transaktionen können nicht bearbeitet oder gelöscht werden."
+msgstr "Systemtypen für Geschäftsvorgänge können nicht bearbeitet oder gelöscht werden."
 
 msgid "Target Entity"
 msgstr "Zielentität"
@@ -329,37 +371,37 @@ msgid "The selected merchant does not exist."
 msgstr "Der gewählte Händler existiert nicht."
 
 msgid "The selected purchase does not exist."
-msgstr "Der gewählte Kauf existiert nicht."
+msgstr "Der gewählte Einkauf existiert nicht."
 
 msgid "The selected transaction does not exist."
-msgstr "Die gewählte Transaktion existiert nicht."
+msgstr "Der gewählte Geschäftsvorgang existiert nicht."
 
 msgid "The selected transaction type does not exist."
-msgstr "Der gewählte Transaktionstyp existiert nicht."
+msgstr "Der gewählte Geschäftsvorgangs-Typ existiert nicht."
 
 msgid "The transaction could not be deleted."
-msgstr "Die Transaktion konnte nicht gelöscht werden."
+msgstr "Der Geschäftsvorgang konnte nicht gelöscht werden."
 
 msgid "The transaction date must not be in the future."
-msgstr "Das Transaktionsdatum darf nicht in der Zukunft liegen."
+msgstr "Das Datum des Geschäftsvorgangs darf nicht in der Zukunft liegen."
 
 msgid "There are no transactions yet."
-msgstr "Es gibt noch keine Transaktionen."
+msgstr "Es gibt noch keine Geschäftsvorgänge."
 
 msgid "This device already has a purchase."
-msgstr "Diesem Gerät ist bereits ein Kauf zugeordnet."
+msgstr "Diesem Gerät ist bereits ein Einkauf zugeordnet."
 
 msgid "This purchase may be used by several devices. Your changes apply to all of them."
-msgstr "Dieser Kauf wird möglicherweise von mehreren Geräten verwendet. Deine Änderungen gelten für alle."
+msgstr "Dieser Einkauf wird möglicherweise von mehreren Geräten verwendet. Deine Änderungen gelten für alle."
 
 msgid "This transaction and all its documents ({n}) will be deleted."
-msgstr "Diese Transaktion und alle ihre Dokumente ({n}) werden gelöscht."
+msgstr "Dieser Geschäftsvorgang und alle seine Dokumente ({n}) werden gelöscht."
 
 msgid "Transaction"
-msgstr "Transaktion"
+msgstr "Geschäftsvorgang"
 
 msgid "Transactions"
-msgstr "Transaktionen"
+msgstr "Geschäftsvorgänge"
 
 msgid "Type"
 msgstr "Typ"
@@ -375,6 +417,9 @@ msgstr "Unbekannter Typ"
 
 msgid "Upload new file"
 msgstr "Neue Datei hochladen"
+
+msgid "User"
+msgstr "Mitarbeiter"
 
 msgid "e.g. Invoice 2026-0042"
 msgstr "z. B. Rechnung 2026-0042"
