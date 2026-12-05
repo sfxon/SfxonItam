@@ -1,18 +1,7 @@
 <script setup lang="ts">
 
 import * as DeviceService from '@/services/DeviceService'
-import * as DeviceStatusService from '@/services/DeviceStatusService'
-import * as DeviceTypeService from '@/services/DeviceTypeService'
-import * as ItamUserService from '@/services/ItamUserService'
-import * as LocationService from '@/services/LocationService'
-import * as ManufacturerService from '@/services/ManufacturerService'
-import * as MerchantService from '@/services/MerchantService'
-import * as PositionService from '@/services/PositionService'
-import * as PurchaseService from '@/services/PurchaseService'
-import * as QuantityUnitService from '@/services/QuantityUnitService'
-import * as TransactionDocumentService from '@/services/TransactionDocumentService'
-import * as TransactionService from '@/services/TransactionService'
-import * as TransactionTypeService from '@/services/TransactionTypeService'
+import * as services from '@/services/EntityServices'
 import { computed, onMounted, reactive, ref } from 'vue'
 import NcAppContent from '@nextcloud/vue/components/NcAppContent'
 import NcAppNavigation from '@nextcloud/vue/components/NcAppNavigation'
@@ -44,22 +33,8 @@ import { useRelatedEntities } from '@/composables/useRelatedEntities'
 import type { RelationMeta } from '@/composables/useRelatedEntities'
 import { useSfxonFileUploadField } from '@/composables/useSfxonFileUploadField'
 import { useSaveBadge } from '@/composables/useSaveBadge'
+import { buildRelations } from '@/utils/buildRelations'
 
-const services = {
-    DeviceService,
-    DeviceStatusService,
-    DeviceTypeService,
-    ItamUserService,
-    ManufacturerService,
-    MerchantService,
-    LocationService,
-    PositionService,
-    PurchaseService,
-    QuantityUnitService,
-    TransactionDocumentService,
-    TransactionService,
-    TransactionTypeService,
-}
 const addEntityEntryDialogEntityName = ref('')
 const assetNumber = ref('')
 const description = ref('')
@@ -186,53 +161,6 @@ const foreignEntitySearchConfig = reactive({
 
 function addItem() {
     window.location.href = generateUrl('/apps/sfxonitam/device/detail')
-}
-
-function buildRelations(entityDefinitions, dropdownBindings = {}) {
-    let retval = {};
-
-    for(const [entityName, entityDefinition] of Object.entries(entityDefinitions)) {
-        const fields = []
-
-        for(const fieldDefinition of entityDefinition) {
-            if(!fieldDefinition.requiredOnCreate && !fieldDefinition.foreignEntity) {
-                continue;
-            }
-
-            const field = {
-                fieldName: fieldDefinition.propertyName,
-                label: t('sfxonitam', fieldDefinition.label) + ':',
-                sfxonType: fieldDefinition.type,
-                type: fieldDefinition.foreignEntity ? null : fieldDefinition.type,
-                value: fieldDefinition.foreignEntity ? null : '',
-                foreignEntity: fieldDefinition.foreignEntity || null,
-            }
-
-            fields.push(field);
-        }
-
-        const capitalizedEntityName = entityName.charAt(0).toUpperCase() + entityName.slice(1)
-        const entry = {
-            heading: t('sfxonitam', 'Add ' + entityName),
-            fields: fields,
-            saveFunction: services[`${capitalizedEntityName}Service`][`create${capitalizedEntityName}`]
-        }
-
-        retval[entityName] = {
-            addRecordModal: entry
-        }
-
-        const binding = dropdownBindings[entityName] ?? {}
-
-        retval[entityName] = {
-            addRecordModal: entry,
-            selectTarget: binding.selectTarget ?? null,
-            optionsTarget: binding.optionsTarget ?? null,
-            labelFields: binding.labelFields ?? { fields: ['name'] },
-        }
-    }
-
-    return retval;
 }
 
 async function loadDevice(id: number): Promise<void> {

@@ -10,20 +10,50 @@ msgstr "Ein Geschäftsvorgang-Typ mit diesem Namen existiert bereits."
 msgid "Action"
 msgstr "Aktion"
 
+msgid "Add Device"
+msgstr "Gerät hinzufügen"
+
+msgid "Add Device Status"
+msgstr "Geräte-Status hinzufügen"
+
+msgid "Add Device Type"
+msgstr "Geräte-Typ hinzufügen"
+
 msgid "Add document"
 msgstr "Dokument hinzufügen"
 
 msgid "Add Field"
 msgstr "Feld hinzufügen"
 
+msgid "Add Location"
+msgstr "Standort hinzufügen"
+
+msgid "Add Manufacturer"
+msgstr "Hersteller hinzufügen"
+
+msgid "Add Merchant"
+msgstr "Händler hinzufügen"
+
+msgid "Add Position"
+msgstr "Position hinzufügen"
+
+msgid "Add Quantity Unit"
+msgstr "Mengeneinheit hinzufügen"
+
 msgid "Add Text"
 msgstr "Text hinzufügen"
+
+msgid "Add User"
+msgstr "Mitarbeiter hinzufügen"
 
 msgid "Add first transaction"
 msgstr "Ersten Geschäftsvorgang hinzufügen"
 
 msgid "Add transaction"
 msgstr "Geschäftsvorgang hinzufügen"
+
+msgid "Asset Number"
+msgstr "Anlagennummer"
 
 msgid "Assigned purchase"
 msgstr "Zugeordneter Einkauf"
@@ -49,6 +79,9 @@ msgstr "Aus Nextcloud wählen"
 msgid "Comment"
 msgstr "Kommentar"
 
+msgid "Could not load device."
+msgstr "Das Gerät konnte nicht geladen werden."
+
 msgid "Could not load custom field."
 msgstr "Das benutzerdefinierte Feld konnte nicht geladen werden."
 
@@ -63,6 +96,9 @@ msgstr "Geschäftsvorgang-Typen konnten nicht geladen werden."
 
 msgid "Could not save the changes."
 msgstr "Die Änderungen konnten nicht gespeichert werden."
+
+msgid "Create"
+msgstr "Erstellen"
 
 msgid "Create Custom Field"
 msgstr "Custom Field erstellen"
@@ -100,8 +136,23 @@ msgstr "Geschäftsvorgang löschen"
 msgid "Delivery"
 msgstr "Lieferung"
 
+msgid "Description"
+msgstr "Beschreibung"
+
+msgid "Description/Comment"
+msgstr "Beschreibung/Kommentar"
+
 msgid "Device"
 msgstr "Gerät"
+
+msgid "Device Identifier"
+msgstr "Geräte-Kennung"
+
+msgid "Device Image"
+msgstr "Geräte-Bild"
+
+msgid "Device Management"
+msgstr "Geräteverwaltung"
 
 msgid "Device Status"
 msgstr "Geräte-Status"
@@ -166,6 +217,9 @@ msgstr "Garantie bis"
 msgid "Image File"
 msgstr "Bilddatei"
 
+msgid "Image upload failed."
+msgstr "Hochladen des Bildes fehlgeschlagen."
+
 msgid "Int"
 msgstr "Ganzzahl"
 
@@ -180,6 +234,9 @@ msgstr "Interne Nr."
 
 msgid "Label composition"
 msgstr "Zusammensetzung der Bezeichnung"
+
+msgid "Lifecycle"
+msgstr "Lebenszyklus"
 
 msgid "Location"
 msgstr "Standort"
@@ -244,6 +301,9 @@ msgstr "Bitte speichere zuerst das Gerät, um Kaufdaten und Geschäftsvorgänge 
 msgid "Position"
 msgstr "Position"
 
+msgid "Position could not be loaded."
+msgstr "Die Position konnte nicht geladen werden."
+
 msgid "Preview"
 msgstr "Vorschau"
 
@@ -261,6 +321,9 @@ msgstr "Beleg zum Geschäftsvorgang"
 
 msgid "Purchase Transaction Type"
 msgstr "Geschäftsvorgang-Typ"
+
+msgid "Quantity"
+msgstr "Menge"
 
 msgid "Quantity Unit"
 msgstr "Mengeneinheit"
@@ -301,8 +364,20 @@ msgstr "Speichern & Neu"
 msgid "Select a field..."
 msgstr "Feld auswählen..."
 
+msgid "Select device image"
+msgstr "Geräte-Bild auswählen"
+
 msgid "Select document"
 msgstr "Dokument auswählen"
+
+msgid "Select existing file"
+msgstr "Bestehende Datei auswählen"
+
+msgid "Serial Number"
+msgstr "Seriennummer"
+
+msgid "Serial Number 2"
+msgstr "Seriennummer 2"
 
 msgid "String"
 msgstr "Zeichenkette"
@@ -421,8 +496,17 @@ msgstr "Neue Datei hochladen"
 msgid "User"
 msgstr "Mitarbeiter"
 
+msgid "device"
+msgstr "Gerät"
+
 msgid "e.g. Invoice 2026-0042"
 msgstr "z. B. Rechnung 2026-0042"
+
+msgid "e.g. JP001"
+msgstr "z. B. JP001"
+
+msgid "e.g. Laptop"
+msgstr "z. B. Laptop"
 
 msgid "e.g. Order 2026-0042"
 msgstr "z. B. Bestellung 2026-0042"

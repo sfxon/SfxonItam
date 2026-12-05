@@ -28,6 +28,25 @@ export interface DropdownBinding {
 export type DropdownBindings = Record<string, DropdownBinding>
 
 /**
+ * Headings of the add-record modals, keyed by entity name.
+ *
+ * t() has to be called with a string literal, otherwise the translationtool cannot find the text.
+ * The functions make sure t() is evaluated when the modal is built and not at import time.
+ * Entities that are not listed here fall back to the untranslated "Add <entityName>".
+ */
+const addEntityHeadings: Record<string, () => string> = {
+    device: () => t('sfxonitam', 'Add Device'),
+    deviceStatus: () => t('sfxonitam', 'Add Device Status'),
+    deviceType: () => t('sfxonitam', 'Add Device Type'),
+    itamUser: () => t('sfxonitam', 'Add User'),
+    location: () => t('sfxonitam', 'Add Location'),
+    manufacturer: () => t('sfxonitam', 'Add Manufacturer'),
+    merchant: () => t('sfxonitam', 'Add Merchant'),
+    position: () => t('sfxonitam', 'Add Position'),
+    quantityUnit: () => t('sfxonitam', 'Add Quantity Unit'),
+}
+
+/**
  * Builds the relation configuration (add-record modal + dropdown binding) for every
  * entity in the given definitions.
  *
@@ -62,6 +81,8 @@ export function buildRelations(
 
             fields.push({
                 fieldName: fieldDefinition.propertyName ?? fieldDefinition.name,
+                // The label comes from the backend, so the translationtool cannot extract it.
+                // It is only translated if the same text exists in the .po file (e.g. "Name").
                 label: t('sfxonitam', fieldDefinition.label) + ':',
                 sfxonType: fieldDefinition.type,
                 type: fieldDefinition.foreignEntity ? null : fieldDefinition.type,
@@ -74,7 +95,7 @@ export function buildRelations(
 
         retval[entityName] = {
             addRecordModal: {
-                heading: t('sfxonitam', 'Add ' + entityName),
+                heading: addEntityHeadings[entityName]?.() ?? ('Add ' + entityName),
                 fields,
                 saveFunction: service[`create${capitalizedEntityName}`],
             },
