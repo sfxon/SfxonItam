@@ -10,6 +10,9 @@ msgstr "Ein Geschäftsvorgang-Typ mit diesem Namen existiert bereits."
 msgid "Action"
 msgstr "Aktion"
 
+msgid "Active columns"
+msgstr "Aktivierte Spalten"
+
 msgid "Add Device"
 msgstr "Gerät hinzufügen"
 
@@ -57,6 +60,12 @@ msgstr "Anlagennummer"
 
 msgid "Assigned purchase"
 msgstr "Zugeordneter Einkauf"
+
+msgid "Available columns"
+msgstr "Verfügbare Spalten"
+
+msgid "Barcode"
+msgstr "Barcode"
 
 msgid "Bonus"
 msgstr "Bonus"
@@ -130,6 +139,12 @@ msgstr "Custom Field löschen"
 msgid "Delete custom field „{name}\"?"
 msgstr "Custom Field „{name}“ löschen?"
 
+msgid "Delete device"
+msgstr "Gerät löschen"
+
+msgid "Delete entry „{name}\"?"
+msgstr "Eintrag „{name}“ löschen?"
+
 msgid "Delete transaction"
 msgstr "Geschäftsvorgang löschen"
 
@@ -172,6 +187,9 @@ msgstr "Zum Umsortieren ziehen"
 msgid "Edit"
 msgstr "Bearbeiten"
 
+msgid "Edit columns"
+msgstr "Spalten bearbeiten"
+
 msgid "Edit document"
 msgstr "Dokument bearbeiten"
 
@@ -186,6 +204,9 @@ msgstr "Kann bearbeitet werden"
 
 msgid "Error on loading custom fields."
 msgstr "Fehler beim Laden der Custom Fields."
+
+msgid "Error on loading devices."
+msgstr "Fehler beim Laden der Geräte."
 
 msgid "External document number"
 msgstr "Externe Dokumentnummer"
@@ -213,6 +234,9 @@ msgstr "Nachkommastellen"
 
 msgid "Guarantee until"
 msgstr "Garantie bis"
+
+msgid "Image"
+msgstr "Bild"
 
 msgid "Image File"
 msgstr "Bilddatei"
@@ -280,6 +304,9 @@ msgstr "Noch keine Elemente hinzugefügt. Felder oder Text hinzufügen, um die B
 msgid "No purchase is assigned to this device yet. Choose an existing purchase above or add the first transaction."
 msgstr "Diesem Gerät ist noch kein Einkauf zugeordnet. Wähle oben einen vorhandenen Einkauf aus oder füge den ersten Geschäftsvorgang hinzu."
 
+msgid "No image"
+msgstr "Kein Bild"
+
 msgid "Not enough storage space available."
 msgstr "Nicht genügend Speicherplatz verfügbar."
 
@@ -313,6 +340,12 @@ msgstr "Einkauf"
 msgid "Purchase Date"
 msgstr "Kaufdatum"
 
+msgid "Purchase Date from"
+msgstr "Kaufdatum von"
+
+msgid "Purchase Date to"
+msgstr "Kaufdatum bis"
+
 msgid "Purchase Transaction"
 msgstr "Geschäftsvorgang"
 
@@ -322,8 +355,17 @@ msgstr "Beleg zum Geschäftsvorgang"
 msgid "Purchase Transaction Type"
 msgstr "Geschäftsvorgang-Typ"
 
+msgid "QR-Code"
+msgstr "QR-Code"
+
 msgid "Quantity"
 msgstr "Menge"
+
+msgid "Quantity from"
+msgstr "Menge von"
+
+msgid "Quantity to"
+msgstr "Menge bis"
 
 msgid "Quantity Unit"
 msgstr "Mengeneinheit"
@@ -349,6 +391,9 @@ msgstr "Eintrag „{name}“ entfernen? Die Datei in Nextcloud wird nicht gelös
 msgid "Repair"
 msgstr "Reparatur"
 
+msgid "Reset to default"
+msgstr "Auf Standard zurücksetzen"
+
 msgid "Sale"
 msgstr "Verkauf"
 
@@ -360,6 +405,9 @@ msgstr "Speichern & Zurück"
 
 msgid "Save & New"
 msgstr "Speichern & Neu"
+
+msgid "Search/Filter"
+msgstr "Suchen/Filtern"
 
 msgid "Select a field..."
 msgstr "Feld auswählen..."
@@ -378,6 +426,9 @@ msgstr "Seriennummer"
 
 msgid "Serial Number 2"
 msgstr "Seriennummer 2"
+
+msgid "Set column order"
+msgstr "Spaltenreihenfolge einstellen"
 
 msgid "String"
 msgstr "Zeichenkette"
@@ -489,6 +540,9 @@ msgstr "Unbekannter Fehler beim Speichern."
 
 msgid "Unknown type"
 msgstr "Unbekannter Typ"
+
+msgid "Update"
+msgstr "Aktualisieren"
 
 msgid "Upload new file"
 msgstr "Neue Datei hochladen"

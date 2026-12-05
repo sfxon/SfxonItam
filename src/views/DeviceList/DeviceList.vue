@@ -75,7 +75,7 @@ const col = createListColumns({
     rowUrl: deviceUrl,
     cellMounted: defaultCellMounted,
 })
-const deviceTypeColumn = col.relation('deviceTypeId', t('sfxonitam', 'DeviceType'))
+const deviceTypeColumn = col.relation('deviceTypeId', t('sfxonitam', 'Device Type'))
 const deviceTypeVisual = (row: Device) => {
     const deviceType = relatedEntityData[deviceTypeColumn.relatedEntityName]?.find((item) => item.id === row.deviceTypeId)
     return deviceType?.row
@@ -88,7 +88,7 @@ const staticColumns = [
     col.media('barcode', '#barcode', t('sfxonitam', 'Barcode'), barcodeCellMounted, { valueKey: 'name', prefix: BARCODE_PREFIX }),
     col.text('name', t('sfxonitam', 'Name')),
     col.quantityWithUnit('quantity', 'quantityUnitId', t('sfxonitam', 'Quantity')),
-    col.relation('deviceStatusId', t('sfxonitam', 'DeviceStatus')),
+    col.relation('deviceStatusId', t('sfxonitam', 'Device Status')),
     col.relation('positionId', t('sfxonitam', 'Position')),
     deviceTypeColumn,
     col.relation('itamUserId', t('sfxonitam', 'User')),
@@ -108,11 +108,11 @@ registerCustomFieldFilterOptions(props.customFields ?? [], relatedEntityData, re
 const filterFields = computed(() => [
     col.textFilter('name', t('sfxonitam', 'Name')),
     col.numericRangeFilter('quantity', t('sfxonitam', 'Quantity from'), t('sfxonitam', 'Quantity to')),
-    col.relationFilter('quantityUnitId', t('sfxonitam', 'QuantityUnit')),
-    col.relationFilter('deviceStatusId', t('sfxonitam', 'DeviceStatus')),
+    col.relationFilter('quantityUnitId', t('sfxonitam', 'Quantity Unit')),
+    col.relationFilter('deviceStatusId', t('sfxonitam', 'Device Status')),
     col.relationFilter('positionId', t('sfxonitam', 'Position')),
     col.relationFilter('locationId', t('sfxonitam', 'Location')),
-    col.relationFilter('deviceTypeId', t('sfxonitam', 'DeviceType')),
+    col.relationFilter('deviceTypeId', t('sfxonitam', 'Device Type')),
     col.relationFilter('manufacturerId', t('sfxonitam', 'Manufacturer')),
     col.relationFilter('itamUserId', t('sfxonitam', 'User')),
     col.textFilter('serialNumber', t('sfxonitam', 'Serial Number')),
@@ -137,7 +137,7 @@ function onEditDevice(device: Device) {
         v-model:filterSidebarOpen="filterSidebarOpen"
         :breadcrumbs="breadcrumbs"
         current-page="devices"
-        :add-label="t('sfxonitam', 'Add device')"
+        :add-label="t('sfxonitam', 'Add Device')"
         :loading="loading"
         :error="error"
         @add="addItem"
