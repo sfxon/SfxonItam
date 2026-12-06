@@ -1,6 +1,5 @@
 import { generateUrl } from '@nextcloud/router'
 import axios from '@nextcloud/axios'
-import { translate as t } from '@nextcloud/l10n'
 
 export interface DeviceType {
     id: number
@@ -62,10 +61,10 @@ export async function findDeviceTypes(params: ListParams, signal: AbortSignal) {
         return data
     } catch (error) {
         if (axios.isCancel(error)) {
-            // Veraltete Anfrage – einfach ignorieren
+            // The request is old. Decline it silently.
             return null
         }
-        console.error('Suche fehlgeschlagen:', error)
+        console.error('Search failed:', error)
     }
 
     return null
