@@ -88,6 +88,9 @@ msgstr "Aus Nextcloud wählen"
 msgid "Comment"
 msgstr "Kommentar"
 
+msgid "Computers"
+msgstr "Computer"
+
 msgid "Could not load device."
 msgstr "Das Gerät konnte nicht geladen werden."
 
@@ -180,6 +183,9 @@ msgstr "Beschreibung"
 
 msgid "Description/Comment"
 msgstr "Beschreibung/Kommentar"
+
+msgid "Desktop PC"
+msgstr "Desktop-PC"
 
 msgid "Device"
 msgstr "Gerät"
@@ -295,6 +301,9 @@ msgstr "Nachkommastellen"
 msgid "Guarantee until"
 msgstr "Garantie bis"
 
+msgid "Headset"
+msgstr "Headset"
+
 msgid "Icon"
 msgstr "Symbol"
 
@@ -306,6 +315,9 @@ msgstr "Bilddatei"
 
 msgid "Image upload failed."
 msgstr "Hochladen des Bildes fehlgeschlagen."
+
+msgid "Infrastructure"
+msgstr "Infrastruktur"
 
 msgid "Int"
 msgstr "Ganzzahl"
@@ -325,8 +337,14 @@ msgstr "Der Mitarbeiter konnten nicht geladen werden."
 msgid "Itam Users could not be loaded."
 msgstr "Die Mitarbeiter konnten nicht geladen werden."
 
+msgid "Keyboard"
+msgstr "Tastatur"
+
 msgid "Label composition"
 msgstr "Zusammensetzung der Bezeichnung"
+
+msgid "Laptop"
+msgstr "Laptop"
 
 msgid "Lastname"
 msgstr "Nachname"
@@ -367,6 +385,15 @@ msgstr "Händler"
 msgid "Min length"
 msgstr "Minimale Länge"
 
+msgid "Mobile"
+msgstr "Mobilgeräte"
+
+msgid "Monitor"
+msgstr "Monitor"
+
+msgid "Mouse"
+msgstr "Maus"
+
 msgid "Move down"
 msgstr "Nach unten verschieben"
 
@@ -375,6 +402,9 @@ msgstr "Nach oben verschieben"
 
 msgid "Name"
 msgstr "Name"
+
+msgid "Network device"
+msgstr "Netzwerkgerät"
 
 msgid "No date"
 msgstr "Kein Datum"
@@ -406,8 +436,20 @@ msgstr "Es wird nur der diesem Gerät zugeordnete Einkauf geändert. Der bisheri
 msgid "Order"
 msgstr "Bestellung"
 
+msgid "Other"
+msgstr "Sonstiges"
+
+msgid "Other device"
+msgstr "Sonstiges Gerät"
+
 msgid "Own image"
 msgstr "Eigenes Bild"
+
+msgid "Peripherals"
+msgstr "Peripheriegeräte"
+
+msgid "Phone"
+msgstr "Telefon"
 
 msgid "Please check your input."
 msgstr "Bitte die Eingaben prüfen."
@@ -426,6 +468,9 @@ msgstr "Die Position konnte nicht geladen werden."
 
 msgid "Preview"
 msgstr "Vorschau"
+
+msgid "Printer"
+msgstr "Drucker"
 
 msgid "Purchase"
 msgstr "Einkauf"
@@ -526,17 +571,29 @@ msgstr "Seriennummer"
 msgid "Serial Number 2"
 msgstr "Seriennummer 2"
 
+msgid "Server"
+msgstr "Server"
+
 msgid "Set column order"
 msgstr "Spaltenreihenfolge einstellen"
 
+msgid "Smartphone"
+msgstr "Smartphone"
+
 msgid "Standard icon"
 msgstr "Standard-Symbol"
+
+msgid "Storage"
+msgstr "Speicher"
 
 msgid "String"
 msgstr "Zeichenkette"
 
 msgid "System transaction types cannot be edited or deleted."
 msgstr "Systemtypen für Geschäftsvorgänge können nicht bearbeitet oder gelöscht werden."
+
+msgid "Tablet"
+msgstr "Tablet"
 
 msgid "Target Entity"
 msgstr "Zielentität"
@@ -654,6 +711,9 @@ msgstr "Mitarbeiter"
 
 msgid "Users"
 msgstr "Mitarbeiter"
+
+msgid "Workstation"
+msgstr "Workstation"
 
 msgid "device"
 msgstr "Gerät"

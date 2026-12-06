@@ -4,8 +4,7 @@
  */
 import SfxonDeviceTypeIcon from '@/components/SfxonDeviceTypeIcon'
 import SfxonEditorStyles from '@/components/SfxonEditor/SfxonEditor.module.css'
-import { deviceTypeIcons } from '@/utils/deviceTypeIcons'
-import { translate as t } from '@nextcloud/l10n'
+import { deviceTypeIcons, deviceTypeIconLabel } from '@/utils/deviceTypeIcons'
 
 const props = withDefaults(defineProps<{
     field: string,
@@ -52,11 +51,11 @@ function select(key: string) {
                         type="button"
                         :class="[$style.item, modelValue === icon.key ? $style.itemSelected : '']"
                         :aria-pressed="modelValue === icon.key"
-                        :title="t('sfxonitam', icon.label)"
+                        :title="deviceTypeIconLabel(icon)"
                         @click="select(icon.key)"
                     >
                         <SfxonDeviceTypeIcon :icon-key="icon.key" :size="28" />
-                        <span class="hidden-visually">{{ t('sfxonitam', icon.label) }}</span>
+                        <span class="hidden-visually">{{ deviceTypeIconLabel(icon) }}</span>
                     </button>
                 </div>
             </div>
