@@ -58,6 +58,9 @@ msgstr "Geschäftsvorgang hinzufügen"
 msgid "Asset Number"
 msgstr "Anlagennummer"
 
+msgid "An error occurred."
+msgstr "Ein Fehler ist aufgetreten."
+
 msgid "Assigned purchase"
 msgstr "Zugeordneter Einkauf"
 
@@ -289,6 +292,9 @@ msgstr "Datei nicht mehr verfügbar"
 msgid "File upload failed."
 msgstr "Hochladen der Datei fehlgeschlagen."
 
+msgid "File was not found."
+msgstr "Die Datei wurde nicht gefunden."
+
 msgid "Firstname"
 msgstr "Vorname"
 
@@ -406,6 +412,9 @@ msgstr "Name"
 msgid "Network device"
 msgstr "Netzwerkgerät"
 
+msgid "No"
+msgstr "Nein"
+
 msgid "No date"
 msgstr "Kein Datum"
 
@@ -468,6 +477,9 @@ msgstr "Die Position konnte nicht geladen werden."
 
 msgid "Preview"
 msgstr "Vorschau"
+
+msgid "Preview could not be loaded."
+msgstr "Die Vorschau konnte nicht geladen werden."
 
 msgid "Printer"
 msgstr "Drucker"
@@ -676,6 +688,9 @@ msgstr "Es gibt noch keine Geschäftsvorgänge."
 msgid "This device already has a purchase."
 msgstr "Diesem Gerät ist bereits ein Einkauf zugeordnet."
 
+msgid "This file type is not allowed."
+msgstr "Dieser Dateityp ist nicht erlaubt."
+
 msgid "This purchase may be used by several devices. Your changes apply to all of them."
 msgstr "Dieser Einkauf wird möglicherweise von mehreren Geräten verwendet. Deine Änderungen gelten für alle."
 
@@ -714,6 +729,9 @@ msgstr "Mitarbeiter"
 
 msgid "Workstation"
 msgstr "Workstation"
+
+msgid "Yes"
+msgstr "Ja"
 
 msgid "device"
 msgstr "Gerät"
@@ -756,3 +774,9 @@ msgstr "z. B. Arbeitsplatz EG03"
 
 msgid "e.g. Your IT supplier"
 msgstr "z. B. Dein IT-Lieferant"
+
+msgid "{label} from"
+msgstr "{label} von"
+
+msgid "{label} to"
+msgstr "{label} bis"

@@ -17,6 +17,7 @@
     "Add first transaction" : "Ersten Geschäftsvorgang hinzufügen",
     "Add transaction" : "Geschäftsvorgang hinzufügen",
     "Asset Number" : "Anlagennummer",
+    "An error occurred." : "Ein Fehler ist aufgetreten.",
     "Assigned purchase" : "Zugeordneter Einkauf",
     "Available columns" : "Verfügbare Spalten",
     "Barcode" : "Barcode",
@@ -94,6 +95,7 @@
     "File name" : "Dateiname",
     "File no longer available" : "Datei nicht mehr verfügbar",
     "File upload failed." : "Hochladen der Datei fehlgeschlagen.",
+    "File was not found." : "Die Datei wurde nicht gefunden.",
     "Firstname" : "Vorname",
     "Foreign Key" : "Fremdschlüssel",
     "Fraction Digits" : "Nachkommastellen",
@@ -133,6 +135,7 @@
     "Move up" : "Nach oben verschieben",
     "Name" : "Name",
     "Network device" : "Netzwerkgerät",
+    "No" : "Nein",
     "No date" : "Kein Datum",
     "No file selected" : "Keine Datei ausgewählt",
     "No file was uploaded." : "Es wurde keine Datei hochgeladen.",
@@ -154,6 +157,7 @@
     "Position" : "Position",
     "Position could not be loaded." : "Die Position konnte nicht geladen werden.",
     "Preview" : "Vorschau",
+    "Preview could not be loaded." : "Die Vorschau konnte nicht geladen werden.",
     "Printer" : "Drucker",
     "Purchase" : "Einkauf",
     "Purchase Date" : "Kaufdatum",
@@ -223,6 +227,7 @@
     "The transaction date must not be in the future." : "Das Datum des Geschäftsvorgangs darf nicht in der Zukunft liegen.",
     "There are no transactions yet." : "Es gibt noch keine Geschäftsvorgänge.",
     "This device already has a purchase." : "Diesem Gerät ist bereits ein Einkauf zugeordnet.",
+    "This file type is not allowed." : "Dieser Dateityp ist nicht erlaubt.",
     "This purchase may be used by several devices. Your changes apply to all of them." : "Dieser Einkauf wird möglicherweise von mehreren Geräten verwendet. Deine Änderungen gelten für alle.",
     "This transaction and all its documents ({n}) will be deleted." : "Dieser Geschäftsvorgang und alle seine Dokumente ({n}) werden gelöscht.",
     "Transaction" : "Geschäftsvorgang",
@@ -236,6 +241,7 @@
     "User" : "Mitarbeiter",
     "Users" : "Mitarbeiter",
     "Workstation" : "Workstation",
+    "Yes" : "Ja",
     "device" : "Gerät",
     "e.g. Bloggs" : "z. B. Mustermann",
     "e.g. City of Mindelheim" : "z. B. Stadt Mindelheim",
@@ -249,6 +255,8 @@
     "e.g. Order 2026-0042" : "z. B. Bestellung 2026-0042",
     "e.g. Oishii Desu" : "z. B. Oishii Desu",
     "e.g. Workstation GF03" : "z. B. Arbeitsplatz EG03",
-    "e.g. Your IT supplier" : "z. B. Dein IT-Lieferant"
+    "e.g. Your IT supplier" : "z. B. Dein IT-Lieferant",
+    "{label} from" : "{label} von",
+    "{label} to" : "{label} bis"
 },"pluralForm" :"nplurals=2; plural=(n != 1);"
 }

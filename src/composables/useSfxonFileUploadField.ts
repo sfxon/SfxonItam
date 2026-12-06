@@ -151,7 +151,7 @@ export function useSfxonFileUploadField(options: SfxonFileUploadFieldOptions = {
                     const mime = meta?.mimetype ?? guessMimeTypeFromExtension(fallbackName)
 
                     if (!matchesAccept(mime, accept)) {
-                        validationError.value = t('sfxonitam', 'Dieser Dateityp ist nicht erlaubt.')
+                        validationError.value = t('sfxonitam', 'This file type is not allowed.')
                         resolve()
                         return
                     }

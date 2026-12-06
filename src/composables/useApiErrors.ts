@@ -1,4 +1,5 @@
 import { ref } from 'vue'
+import { translate as t } from '@nextcloud/l10n'
 
 export interface ApiErrorResponse {
     status: 'error' | 'success'
@@ -9,7 +10,7 @@ export function useApiErrors() {
     const fieldErrors = ref<Record<string, string>>({})
     const generalError = ref<string | null>(null)
 
-    function handleApiError(response: ApiErrorResponse, fallback = 'Ein Fehler ist aufgetreten.') {
+    function handleApiError(response: ApiErrorResponse, fallback = t('sfxonitam', 'An error occurred.')) {
         fieldErrors.value = response.errors ?? {}
         generalError.value = Object.keys(fieldErrors.value).length > 0
             ? fallback
