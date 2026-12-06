@@ -137,7 +137,7 @@ async function save() {
                     </h3>
                     <div :class="$style.panelList">
                         <div v-if="localInactiveColumns.length === 0" :class="$style.emptyState">
-                            {{ t('sfxonitam', 'Alle Spalten sind aktiv') }}
+                            {{ t('sfxonitam', 'All columns are active') }}
                         </div>
                         <div
                             v-for="(column, index) in localInactiveColumns"
@@ -169,7 +169,7 @@ async function save() {
                     </h3>
                     <div :class="$style.panelList">
                         <div v-if="localActiveColumns.length === 0" :class="$style.emptyState">
-                            {{ t('sfxonitam', 'Keine Spalten aktiv') }}
+                            {{ t('sfxonitam', 'No columns are active') }}
                         </div>
                         <div
                             v-for="(column, index) in localActiveColumns"

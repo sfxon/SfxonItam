@@ -91,9 +91,9 @@ async function onSave() {
 
         if (responseData?.status === 'error' && responseData?.errors) {
             fieldErrors.value[entityName] = responseData.errors
-            dialogError.value = t('sfxon', 'Please check your input.')
+            dialogError.value = t('sfxonitam', 'Please check your input.')
         } else {
-            dialogError.value = t('sfxon', 'An error occurred. Please try again. For further details, check the logs. For professional support, the Oishi Team is happy to help.')
+            dialogError.value = t('sfxonitam', 'An error occurred. Please try again. For further details, check the logs.')
             console.error(error?.stack)
             throw error
         }

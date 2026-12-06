@@ -46,6 +46,11 @@ const addEntityHeadings: Record<string, () => string> = {
     quantityUnit: () => t('sfxonitam', 'Add Quantity Unit'),
 }
 
+/** Heading of the add-record modal of an entity. Entities without an entry fall back to the untranslated "Add <entityName>". */
+export function addEntityHeading(entityName: string): string {
+    return addEntityHeadings[entityName]?.() ?? ('Add ' + entityName)
+}
+
 /**
  * Builds the relation configuration (add-record modal + dropdown binding) for every
  * entity in the given definitions.
@@ -95,7 +100,7 @@ export function buildRelations(
 
         retval[entityName] = {
             addRecordModal: {
-                heading: addEntityHeadings[entityName]?.() ?? ('Add ' + entityName),
+                heading: addEntityHeading(entityName),
                 fields,
                 saveFunction: service[`create${capitalizedEntityName}`],
             },

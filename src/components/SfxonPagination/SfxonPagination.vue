@@ -1,5 +1,6 @@
 <script setup lang="ts" generic="T">
 
+import { computed } from 'vue'
 import { translate as t } from '@nextcloud/l10n'
 
 const props = defineProps<{
@@ -12,6 +13,12 @@ const emit = defineEmits<{
 }>()
 
 const entriesPerPageOptions = [ 10, 25, 50, 100, 500, 1000 ];
+
+const rangeLabel = computed(() => t('sfxonitam', '{from}–{to} of {total}', {
+    from: (props.page - 1) * props.listState.limit + 1,
+    to: Math.min(props.page * props.listState.limit, props.listState.total),
+    total: props.listState.total,
+}))
 
 </script>
 <template>
@@ -29,15 +36,14 @@ const entriesPerPageOptions = [ 10, 25, 50, 100, 500, 1000 ];
         <button :disabled="page >= listState.totalPages" @click="emit('update:page', page + 1)">›</button>
 
         <span :class="$style.deviceListInfo" v-if="listState.total > 0">
-            {{ (page - 1) * listState.limit + 1 }}–{{ Math.min(page * listState.limit, listState.total) }}
-            {{ t('sfxonitam', 'von') }} {{ listState.total }}
+            {{ rangeLabel }}
         </span>
         <span :class="$style.deviceListInfo" v-else>
-            Keine Ergebnisse gefunden
+            {{ t('sfxonitam', 'No results found.') }}
         </span>
 
         <span :class="$style.paginationEntriesPerPageContainer">
-            <span>Einträge pro Seite: </span>
+            <span>{{ t('sfxonitam', 'Entries per page:') }} </span>
             <select
                 :value="listState.limit"
                 @change="listState.setLimit(Number($event.target.value))">

@@ -35,7 +35,7 @@ const emit = defineEmits<{ 'update:filterSidebarOpen': [value: boolean] }>()
             v-if="filterSidebarOpen"
             :name="t('sfxonitam', 'Search/Filter')"
             @close="emit('update:filterSidebarOpen', false)">
-            <NcAppSidebarTab name="Settings" id="settings-tab">
+            <NcAppSidebarTab :name="t('sfxonitam', 'Settings')" id="settings-tab">
                 <template
                     v-for="filterField in filterFields"
                     :key="filterField.key"

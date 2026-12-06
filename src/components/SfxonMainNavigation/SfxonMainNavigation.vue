@@ -53,23 +53,23 @@ function navigateToPage(pageName: String) {
 
 </script>
 <template>
-    <NcAppNavigationCaption heading-id="bereiche-heading" is-heading name="Bereiche" />
+    <NcAppNavigationCaption heading-id="bereiche-heading" is-heading :name="t('sfxonitam', 'Areas')" />
     <NcAppNavigationList aria-labelledby="bereiche-heading">
-        <NcAppNavigationItem name="Geräte Verwaltung" @click="navigateToPage('devices')" :active="currentPage == 'devices'" />
+        <NcAppNavigationItem :name="t('sfxonitam', 'Device Management')" @click="navigateToPage('devices')" :active="currentPage == 'devices'" />
     </NcAppNavigationList>
 
-    <NcAppNavigationCaption heading-id="stammdaten-heading" is-heading name="Stammdaten" />
+    <NcAppNavigationCaption heading-id="stammdaten-heading" is-heading :name="t('sfxonitam', 'Master Data')" />
     <NcAppNavigationList aria-labelledby="stammdaten-heading">
-        <NcAppNavigationItem name="Geräte-Status" @click="navigateToPage('deviceStatis')" :active="currentPage == 'deviceStatis'" />
-        <NcAppNavigationItem name="Geräte-Typen" @click="navigateToPage('deviceTypes')" :active="currentPage == 'deviceTypes'" />
-        <NcAppNavigationItem name="Händler" @click="navigateToPage('merchants')" :active="currentPage == 'merchants'" />
-        <NcAppNavigationItem name="Hersteller" @click="navigateToPage('manufacturers')" :active="currentPage == 'manufacturers'" />
-        <NcAppNavigationItem name="Mengeneinheiten" @click="navigateToPage('quantityUnits')" :active="currentPage == 'quantityUnits'" />
-        <NcAppNavigationItem name="Mitarbeiter" @click="navigateToPage('itamUsers')" :active="currentPage == 'itamUsers'" />
-        <NcAppNavigationItem name="Positionen" @click="navigateToPage('positions')" :active="currentPage == 'positions'" />
-        <NcAppNavigationItem name="Standorte" @click="navigateToPage('locations')" :active="currentPage == 'locations'" />
+        <NcAppNavigationItem :name="t('sfxonitam', 'Device Status')" @click="navigateToPage('deviceStatis')" :active="currentPage == 'deviceStatis'" />
+        <NcAppNavigationItem :name="t('sfxonitam', 'Device Types')" @click="navigateToPage('deviceTypes')" :active="currentPage == 'deviceTypes'" />
+        <NcAppNavigationItem :name="t('sfxonitam', 'Merchants')" @click="navigateToPage('merchants')" :active="currentPage == 'merchants'" />
+        <NcAppNavigationItem :name="t('sfxonitam', 'Manufacturers')" @click="navigateToPage('manufacturers')" :active="currentPage == 'manufacturers'" />
+        <NcAppNavigationItem :name="t('sfxonitam', 'Quantity Units')" @click="navigateToPage('quantityUnits')" :active="currentPage == 'quantityUnits'" />
+        <NcAppNavigationItem :name="t('sfxonitam', 'Users')" @click="navigateToPage('itamUsers')" :active="currentPage == 'itamUsers'" />
+        <NcAppNavigationItem :name="t('sfxonitam', 'Positions')" @click="navigateToPage('positions')" :active="currentPage == 'positions'" />
+        <NcAppNavigationItem :name="t('sfxonitam', 'Locations')" @click="navigateToPage('locations')" :active="currentPage == 'locations'" />
         <NcAppNavigationItem
-            name="Custom Fields"
+            :name="t('sfxonitam', 'Custom Fields')"
             @click="navigateToPage('customFieldGroups')"
             :active="currentPage == 'customFieldGroups' || currentPage == 'customFields'" />
     </NcAppNavigationList>

@@ -10,6 +10,7 @@ import SfxonEditorFormTextareaLabeled from '@/components/SfxonEditorFormTextarea
 import SfxonEditorFormEntitySelect from '@/components/SfxonEditorFormEntitySelect'
 import SfxonEditorFormImageSelector from '@/components/SfxonEditorFormImageSelector'
 import SfxonEntityDialog from '@/components/SfxonEntityDialog'
+import { addEntityHeading } from '@/utils/buildRelations'
 import { useRelatedEntities } from '@/composables/useRelatedEntities'
 import { useSfxonFileUploadField } from '@/composables/useSfxonFileUploadField'
 import type { RelationMeta } from '@/composables/useRelatedEntities'
@@ -263,7 +264,7 @@ function buildAddRelation(entityName: string): void {
 
     addRelations[entityName] = {
         addRecordModal: {
-            heading: t('sfxonitam', 'Add ' + entityName),
+            heading: addEntityHeading(entityName),
             fields,
             saveFunction,
         },

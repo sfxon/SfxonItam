@@ -4,15 +4,18 @@ namespace OCA\SfxonItam\Controller;
 
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Db\DoesNotExistException;
+use OCP\AppFramework\Db\Entity;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\FrontpageRoute;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\AppFramework\Http\Attribute\OpenAPI;
 use OCP\AppFramework\Http\DataResponse;
+use OCP\AppFramework\Http\NotFoundResponse;
 use OCP\AppFramework\Http\TemplateResponse;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\Services\IInitialState;
 use OCP\IRequest;
+use Psr\Log\LoggerInterface;
 use OCA\SfxonItam\AppInfo\Application;
 use OCA\SfxonItam\Db\CustomFieldGroupMapper;
 use OCA\SfxonItam\Db\CustomFieldMapper;
@@ -56,7 +59,8 @@ class CustomFieldController extends Controller {
         private CustomFieldMapper $customFieldMapper,
         private readonly CustomFieldService $customFieldService,
         private readonly IInitialState $initialState,
-        private readonly ListViewSettingsService $listViewSettingsService,)
+        private readonly ListViewSettingsService $listViewSettingsService,
+        private readonly LoggerInterface $logger,)
     {
         parent::__construct($appName, $request);
     }
@@ -72,7 +76,9 @@ class CustomFieldController extends Controller {
         } catch (\InvalidArgumentException $e) {
             return $this->jsonError($e->getMessage(), Http::STATUS_BAD_REQUEST);
         } catch (\Exception $e) {
-            return $this->jsonError('Unexpected error: ' . $e->getMessage(), Http::STATUS_INTERNAL_SERVER_ERROR);
+            $this->logUnexpected($e);
+
+            return $this->jsonError('Unexpected error.', Http::STATUS_INTERNAL_SERVER_ERROR);
         }
 
         return new JSONResponse(['status' => 'ok']);
@@ -81,15 +87,26 @@ class CustomFieldController extends Controller {
     #[NoCSRFRequired]
     #[OpenAPI(OpenAPI::SCOPE_IGNORE)]
     #[FrontpageRoute(verb: 'GET', url: '/custom-field/detail')]
-    public function detail(): TemplateResponse
+    public function detail(): TemplateResponse|NotFoundResponse
     {
         $customFieldId = (int)$this->request->getParam('customFieldId');
 
-        $customFieldGroupId = $customFieldId === 0
-            ? (int)$this->request->getParam('customFieldGroupId')
-            : (int)$this->customFieldMapper->findById($customFieldId)->getCustomFieldGroupId();
+        if ($customFieldId === 0) {
+            $customFieldGroupId = (int)$this->request->getParam('customFieldGroupId');
+        } else {
+            try {
+                $customFieldGroupId = (int)$this->customFieldMapper->findById($customFieldId)->getCustomFieldGroupId();
+            } catch (DoesNotExistException) {
+                return new NotFoundResponse();
+            }
+        }
 
-        $customFieldGroup = $this->requireGroup($customFieldGroupId);
+        $customFieldGroup = $this->findGroup($customFieldGroupId);
+
+        if ($customFieldGroup === null) {
+            return new NotFoundResponse();
+        }
+
         $foreignKeyTargets = [];
 
         foreach (ForeignKeyRegistry::getTargets() as $key => $target) {
@@ -114,10 +131,14 @@ class CustomFieldController extends Controller {
     #[NoCSRFRequired]
     #[OpenAPI(OpenAPI::SCOPE_IGNORE)]
     #[FrontpageRoute(verb: 'GET', url: '/custom-field/')]
-    public function index(): TemplateResponse
+    public function index(): TemplateResponse|NotFoundResponse
     {
         $customFieldGroupId = (int)$this->request->getParam('customFieldGroupId');
-        $customFieldGroup = $this->requireGroup($customFieldGroupId);
+        $customFieldGroup = $this->findGroup($customFieldGroupId);
+
+        if ($customFieldGroup === null) {
+            return new NotFoundResponse();
+        }
 
         $this->initialState->provideInitialState(
             'listViewColumnOrder-' . self::LIST_ID,
@@ -146,7 +167,10 @@ class CustomFieldController extends Controller {
         ?array $filters = null): JSONResponse
     {
         $customFieldGroupId = (int)$this->request->getParam('customFieldGroupId');
-        $this->requireGroup($customFieldGroupId);
+
+        if ($this->findGroup($customFieldGroupId) === null) {
+            return $this->jsonError('Custom field group not found', Http::STATUS_NOT_FOUND);
+        }
 
         if (!in_array($limit, self::ALLOWED_LIMITS, true)) {
             $limit = self::DEFAULT_LIMIT;
@@ -244,7 +268,9 @@ class CustomFieldController extends Controller {
         } catch (\InvalidArgumentException $e) {
             return $this->dataError($e->getMessage(), Http::STATUS_BAD_REQUEST);
         } catch (\Exception $e) {
-            return $this->dataError('Unexpected error: ' . $e->getMessage(), Http::STATUS_INTERNAL_SERVER_ERROR);
+            $this->logUnexpected($e);
+
+            return $this->dataError('Unexpected error.', Http::STATUS_INTERNAL_SERVER_ERROR);
         }
 
         return new DataResponse([
@@ -254,17 +280,23 @@ class CustomFieldController extends Controller {
     }
 
     /**
-     * @return \OCP\AppFramework\Db\Entity
+     * The custom field group or null if it does not exist (the callers answer with 404).
      */
-    private function requireGroup(int $customFieldGroupId)
+    private function findGroup(int $customFieldGroupId): ?Entity
     {
-        $customFieldGroup = $this->customFieldGroupMapper->findById($customFieldGroupId);
-
-        if ($customFieldGroup === null) {
-            throw new \Exception('Custom field group not found.');
+        try {
+            return $this->customFieldGroupMapper->findById($customFieldGroupId);
+        } catch (DoesNotExistException) {
+            return null;
         }
+    }
 
-        return $customFieldGroup;
+    /**
+     * Unexpected errors are logged with all details. The client only gets a generic message.
+     */
+    private function logUnexpected(\Throwable $e): void
+    {
+        $this->logger->error($e->getMessage(), ['app' => Application::APP_ID, 'exception' => $e]);
     }
 
     private function validationError(array $errors): DataResponse

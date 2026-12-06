@@ -1,6 +1,7 @@
 <script setup lang="ts" generic="T">
 
 import { generateUrl } from '@nextcloud/router'
+import { translate as t } from '@nextcloud/l10n'
 import { mdiDelete, mdiPencil, mdiOpenInNew } from '@mdi/js'
 import NcActions from '@nextcloud/vue/components/NcActions'
 import NcActionButton from '@nextcloud/vue/components/NcActionButton'
@@ -184,7 +185,7 @@ function getRelatedEntityData(col: any) {
                     <template #icon>
                         <NcIconSvgWrapper :path="mdiPencil" :size="20" />
                     </template>
-                    Bearbeiten
+                    {{ t('sfxonitam', 'Edit') }}
                 </NcActionButton>
                 <NcActionButton
                     @click="props.deleteCallback && props.deleteCallback(props.dataRow)"
@@ -193,7 +194,7 @@ function getRelatedEntityData(col: any) {
                     <template #icon>
                         <NcIconSvgWrapper :path="mdiDelete" :size="20" />
                     </template>
-                    Löschen
+                    {{ t('sfxonitam', 'Delete') }}
                 </NcActionButton>
             </NcActions>
         </span>

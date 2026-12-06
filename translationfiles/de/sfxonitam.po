@@ -4,6 +4,9 @@ msgstr ""
 "Language: de\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
+msgid "A document could not be uploaded."
+msgstr "Ein Dokument konnte nicht hochgeladen werden."
+
 msgid "A transaction type with this name already exists."
 msgstr "Ein Geschäftsvorgang-Typ mit diesem Namen existiert bereits."
 
@@ -12,6 +15,9 @@ msgstr "Aktion"
 
 msgid "Active columns"
 msgstr "Aktivierte Spalten"
+
+msgid "Add column"
+msgstr "Spalte hinzufügen"
 
 msgid "Add Device"
 msgstr "Gerät hinzufügen"
@@ -37,6 +43,9 @@ msgstr "Hersteller hinzufügen"
 msgid "Add Merchant"
 msgstr "Händler hinzufügen"
 
+msgid "Add new entry (Alt+N)"
+msgstr "Neuen Eintrag hinzufügen (Alt+N)"
+
 msgid "Add Position"
 msgstr "Position hinzufügen"
 
@@ -55,17 +64,35 @@ msgstr "Ersten Geschäftsvorgang hinzufügen"
 msgid "Add transaction"
 msgstr "Geschäftsvorgang hinzufügen"
 
+msgid "All columns are active"
+msgstr "Alle Spalten sind aktiv"
+
+msgid "Areas"
+msgstr "Bereiche"
+
 msgid "Asset Number"
 msgstr "Anlagennummer"
 
+msgid "Assign"
+msgstr "Zuordnen"
+
+msgid "Assign purchase"
+msgstr "Einkauf zuordnen"
+
 msgid "An error occurred."
 msgstr "Ein Fehler ist aufgetreten."
+
+msgid "An error occurred. Please try again. For further details, check the logs."
+msgstr "Ein Fehler ist aufgetreten. Bitte versuche es erneut. Weitere Details findest du in den Logs."
 
 msgid "Assigned purchase"
 msgstr "Zugeordneter Einkauf"
 
 msgid "Available columns"
 msgstr "Verfügbare Spalten"
+
+msgid "Back to selection"
+msgstr "Zurück zur Auswahl"
 
 msgid "Barcode"
 msgstr "Barcode"
@@ -84,6 +111,12 @@ msgstr "Ändern"
 
 msgid "Change purchase"
 msgstr "Einkauf ändern"
+
+msgid "Clear date"
+msgstr "Datum löschen"
+
+msgid "Choose another purchase or create new"
+msgstr "Anderen Einkauf wählen oder neu anlegen"
 
 msgid "Choose from Nextcloud"
 msgstr "Aus Nextcloud wählen"
@@ -106,6 +139,9 @@ msgstr "Einkaufdaten konnten nicht geladen werden."
 msgid "Could not load purchase."
 msgstr "Einkauf konnte nicht geladen werden."
 
+msgid "Could not load purchases."
+msgstr "Einkäufe konnten nicht geladen werden."
+
 msgid "Could not load quantity unit."
 msgstr "Die Mengeneinheit konnte nicht geladen werden."
 
@@ -118,14 +154,23 @@ msgstr "Die Änderungen konnten nicht gespeichert werden."
 msgid "Create"
 msgstr "Erstellen"
 
+msgid "Create and assign"
+msgstr "Anlegen und zuordnen"
+
 msgid "Create Custom Field"
 msgstr "Custom Field erstellen"
+
+msgid "Create new purchase"
+msgstr "Neuen Einkauf anlegen"
 
 msgid "Custom Field Detail Information"
 msgstr "Detailinformationen zum benutzerdefinierten Feld"
 
 msgid "Custom Field Sets"
 msgstr "Custom Field Sets"
+
+msgid "Custom Fields"
+msgstr "Custom Fields"
 
 msgid "Custom Fields for {name}"
 msgstr "Custom Fields für {name}"
@@ -223,8 +268,17 @@ msgstr "Entsorgung"
 msgid "Document date"
 msgstr "Dokumentdatum"
 
+msgid "Documents for the purchase"
+msgstr "Dokumente zum Einkauf"
+
+msgid "Download file"
+msgstr "Datei herunterladen"
+
 msgid "Drag to reorder"
 msgstr "Zum Umsortieren ziehen"
+
+msgid "Drop invoice, delivery note or other documents here or select them"
+msgstr "Rechnung, Lieferschein oder andere Dokumente hier ablegen oder auswählen"
 
 msgid "Edit"
 msgstr "Bearbeiten"
@@ -246,6 +300,9 @@ msgstr "Kann bearbeitet werden"
 
 msgid "Email"
 msgstr "E-Mail"
+
+msgid "Entries per page:"
+msgstr "Einträge pro Seite:"
 
 msgid "Error on loading custom fields."
 msgstr "Fehler beim Laden der Custom Fields."
@@ -303,6 +360,9 @@ msgstr "Fremdschlüssel"
 
 msgid "Fraction Digits"
 msgstr "Nachkommastellen"
+
+msgid "From Nextcloud"
+msgstr "Aus Nextcloud"
 
 msgid "Guarantee until"
 msgstr "Garantie bis"
@@ -376,6 +436,9 @@ msgstr "Der Hersteller konnte nicht geladen werden."
 msgid "Manufacturers"
 msgstr "Hersteller"
 
+msgid "Master Data"
+msgstr "Stammdaten"
+
 msgid "Max length"
 msgstr "Maximale Länge"
 
@@ -415,6 +478,9 @@ msgstr "Netzwerkgerät"
 msgid "No"
 msgstr "Nein"
 
+msgid "No columns are active"
+msgstr "Keine Spalten aktiv"
+
 msgid "No date"
 msgstr "Kein Datum"
 
@@ -436,11 +502,26 @@ msgstr "Diesem Gerät ist noch kein Einkauf zugeordnet. Wähle oben einen vorhan
 msgid "No image"
 msgstr "Kein Bild"
 
+msgid "No lifecycle entries yet."
+msgstr "Noch keine Lebenszyklus-Einträge."
+
+msgid "No purchases found."
+msgstr "Keine Einkäufe gefunden."
+
+msgid "No results found."
+msgstr "Keine Ergebnisse gefunden."
+
 msgid "Not enough storage space available."
 msgstr "Nicht genügend Speicherplatz verfügbar."
 
+msgid "Number"
+msgstr "Nummer"
+
 msgid "Only the purchase assigned to this device is changed. The previous purchase and its transactions stay as they are."
 msgstr "Es wird nur der diesem Gerät zugeordnete Einkauf geändert. Der bisherige Einkauf und seine Geschäftsvorgänge bleiben unverändert."
+
+msgid "Only this device is assigned to another purchase. The previous purchase and its transactions stay as they are."
+msgstr "Nur dieses Gerät wird einem anderen Einkauf zugeordnet. Der bisherige Einkauf und seine Geschäftsvorgänge bleiben unverändert."
 
 msgid "Order"
 msgstr "Bestellung"
@@ -474,6 +555,9 @@ msgstr "Position"
 
 msgid "Position could not be loaded."
 msgstr "Die Position konnte nicht geladen werden."
+
+msgid "Positions"
+msgstr "Positionen"
 
 msgid "Preview"
 msgstr "Vorschau"
@@ -529,6 +613,12 @@ msgstr "Erstattung"
 msgid "Remove"
 msgstr "Entfernen"
 
+msgid "Remove assignment for this device"
+msgstr "Zuordnung für dieses Gerät aufheben"
+
+msgid "Remove column"
+msgstr "Spalte entfernen"
+
 msgid "Remove document"
 msgstr "Dokument entfernen"
 
@@ -559,11 +649,19 @@ msgstr "Speichern & Zurück"
 msgid "Save & New"
 msgstr "Speichern & Neu"
 
+msgid "Save for %n device"
+msgid_plural "Save for %n devices"
+msgstr[0] "Für %n Gerät speichern"
+msgstr[1] "Für %n Geräte speichern"
+
 msgid "Search/Filter"
 msgstr "Suchen/Filtern"
 
 msgid "Select a field..."
 msgstr "Feld auswählen..."
+
+msgid "Search by number"
+msgstr "Nach Nummer suchen"
 
 msgid "Select device image"
 msgstr "Geräte-Bild auswählen"
@@ -577,6 +675,9 @@ msgstr "Dokument auswählen"
 msgid "Select existing file"
 msgstr "Bestehende Datei auswählen"
 
+msgid "Select files"
+msgstr "Dateien auswählen"
+
 msgid "Serial Number"
 msgstr "Seriennummer"
 
@@ -588,6 +689,9 @@ msgstr "Server"
 
 msgid "Set column order"
 msgstr "Spaltenreihenfolge einstellen"
+
+msgid "Settings"
+msgstr "Einstellungen"
 
 msgid "Smartphone"
 msgstr "Smartphone"
@@ -721,6 +825,9 @@ msgstr "Aktualisieren"
 msgid "Upload new file"
 msgstr "Neue Datei hochladen"
 
+msgid "Use this section to add seller, purchase date, guarantee information and documents"
+msgstr "Hier kannst du Verkäufer, Kaufdatum, Garantieangaben und Dokumente hinzufügen"
+
 msgid "User"
 msgstr "Mitarbeiter"
 
@@ -732,6 +839,9 @@ msgstr "Workstation"
 
 msgid "Yes"
 msgstr "Ja"
+
+msgid "current"
+msgstr "aktuell"
 
 msgid "device"
 msgstr "Gerät"
@@ -775,8 +885,22 @@ msgstr "z. B. Arbeitsplatz EG03"
 msgid "e.g. Your IT supplier"
 msgstr "z. B. Dein IT-Lieferant"
 
+msgid "file preview"
+msgstr "Dateivorschau"
+
+msgid "{from}–{to} of {total}"
+msgstr "{from}–{to} von {total}"
+
 msgid "{label} from"
 msgstr "{label} von"
 
 msgid "{label} to"
 msgstr "{label} bis"
+
+msgid "%n device"
+msgid_plural "%n devices"
+msgstr[0] "%n Gerät"
+msgstr[1] "%n Geräte"
+
+msgid "+ New purchase"
+msgstr "+ Neuer Einkauf"
