@@ -27,7 +27,7 @@ const props = defineProps<{
 const VIEW_ID = 'device-type-list'
 const deviceTypeUrl = (deviceType: Pick<DeviceType, 'id'>) => generateUrl(`/apps/sfxonitam/device-type/detail?deviceTypeId=${deviceType.id}`)
 const breadcrumbs = computed<BreadcrumbItem[]>(() => [{
-    label: t('sfxonitam', 'Device Type'),
+    label: t('sfxonitam', 'Device Types'),
     link: generateUrl('/apps/sfxonitam/device-type'),
     forceIconText: true,
     disableDrop: true,

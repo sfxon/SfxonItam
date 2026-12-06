@@ -27,7 +27,7 @@ const props = defineProps<{
 const VIEW_ID = 'quantity-unit-list'
 const quantityUnitUrl = (quantityUnit: Pick<QuantityUnit, 'id'>) => generateUrl(`/apps/sfxonitam/quantity-unit/detail?quantityUnitId=${quantityUnit.id}`)
 const breadcrumbs = computed<BreadcrumbItem[]>(() => [{
-    label: t('sfxonitam', 'Quantity Unit'),
+    label: t('sfxonitam', 'Quantity Units'),
     link: generateUrl('/apps/sfxonitam/quantity-unit'),
     forceIconText: true,
     disableDrop: true,

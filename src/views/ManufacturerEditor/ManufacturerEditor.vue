@@ -178,7 +178,7 @@ onMounted(async () => {
         <NcAppNavigation>
             <NcAppNavigationList>
                 <NcAppNavigationNew
-                :text="t('sfxonitam', 'Add manufacturer')"
+                :text="t('sfxonitam', 'Add Manufacturer')"
                 @click="addItem"
                 >
                     <template #icon>

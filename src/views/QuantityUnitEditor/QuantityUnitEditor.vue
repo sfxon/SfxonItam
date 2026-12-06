@@ -82,7 +82,7 @@ async function loadQuantityUnit(id: number): Promise<void> {
         comment.value = d.comment ? d.comment : ''
         customFieldInitialValues.value = d.customFields ?? {}
     } catch (e: any) {
-        generalError.value = t('sfxonitam', 'Could not load Quantity Unit.')
+        generalError.value = t('sfxonitam', 'Could not load quantity unit.')
         console.error('Could not load quantity unit:', e)
     } finally {
         quantityUnitLoading.value = false

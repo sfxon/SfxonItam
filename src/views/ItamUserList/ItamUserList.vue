@@ -27,7 +27,7 @@ const props = defineProps<{
 const VIEW_ID = 'itam-user-list'
 const itamUserUrl = (itamUser: Pick<ItamUser, 'id'>) => generateUrl(`/apps/sfxonitam/itam-user/detail?itamUserId=${itamUser.id}`)
 const breadcrumbs = computed<BreadcrumbItem[]>(() => [{
-    label: t('sfxonitam', 'User'),
+    label: t('sfxonitam', 'Users'),
     link: generateUrl('/apps/sfxonitam/itam-user'),
     forceIconText: true,
     disableDrop: true,

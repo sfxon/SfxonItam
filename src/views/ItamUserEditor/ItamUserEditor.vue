@@ -50,7 +50,7 @@ const itamUserId = ref<number | undefined>(
 const isEditMode = computed(() => !!itamUserId.value)
 const breadcrumbs = computed<BreadcrumbItem[]>(() => [
     {
-        label: t('sfxonitam', 'User'),
+        label: t('sfxonitam', 'Users'),
         link: generateUrl('/apps/sfxonitam/itam-user/'),
         forceIconText: true,
         disableDrop: true,
@@ -88,7 +88,7 @@ async function loadItamUser(id: number): Promise<void> {
         comment.value = d.comment ? d.comment : ''
         customFieldInitialValues.value = d.customFields ?? {}
     } catch (e: any) {
-        generalError.value = t('sfxonitam', 'Itam Users could not be loaded.')
+        generalError.value = t('sfxonitam', 'Itam User could not be loaded.')
         console.error('Error while loading ItamUser: ', e)
     } finally {
         itamUserLoading.value = false

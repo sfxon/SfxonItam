@@ -60,7 +60,7 @@ const deviceTypeId = ref<number | undefined>(
 const isEditMode = computed(() => !!deviceTypeId.value)
 const breadcrumbs = computed<BreadcrumbItem[]>(() => [
     {
-        label: t('sfxonitam', 'Device Type'),
+        label: t('sfxonitam', 'Device Types'),
         link: generateUrl('/apps/sfxonitam/device-type/'),
         forceIconText: true,
         disableDrop: true,
@@ -273,7 +273,7 @@ onMounted(async () => {
         <NcAppNavigation>
             <NcAppNavigationList>
                 <NcAppNavigationNew
-                :text="t('sfxonitam', 'Add device type')"
+                :text="t('sfxonitam', 'Add Device Type')"
                 @click="addItem"
                 >
                     <template #icon>

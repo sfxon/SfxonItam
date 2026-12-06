@@ -100,6 +100,9 @@ msgstr "Einkaufdaten konnten nicht geladen werden."
 msgid "Could not load purchase."
 msgstr "Einkauf konnte nicht geladen werden."
 
+msgid "Could not load quantity unit."
+msgstr "Die Mengeneinheit konnte nicht geladen werden."
+
 msgid "Could not load transaction types."
 msgstr "Geschäftsvorgang-Typen konnten nicht geladen werden."
 
@@ -142,11 +145,32 @@ msgstr "Custom Field „{name}“ löschen?"
 msgid "Delete device"
 msgstr "Gerät löschen"
 
+msgid "Delete device type"
+msgstr "Geräte-Typ löschen"
+
 msgid "Delete entry „{name}\"?"
 msgstr "Eintrag „{name}“ löschen?"
 
+msgid "Delete location"
+msgstr "Standort löschen"
+
+msgid "Delete manufacturer"
+msgstr "Hersteller löschen"
+
+msgid "Delete merchant"
+msgstr "Händler löschen"
+
+msgid "Delete position"
+msgstr "Position löschen"
+
+msgid "Delete quantity unit"
+msgstr "Mengeneinheit löschen"
+
 msgid "Delete transaction"
 msgstr "Geschäftsvorgang löschen"
+
+msgid "Delete user"
+msgstr "Mitarbeiter löschen"
 
 msgid "Delivery"
 msgstr "Lieferung"
@@ -172,8 +196,17 @@ msgstr "Geräteverwaltung"
 msgid "Device Status"
 msgstr "Geräte-Status"
 
+msgid "Device Status could not be loaded."
+msgstr "Die Geräte-Stati konnten nicht geladen werden."
+
 msgid "Device Type"
 msgstr "Geräte-Typ"
+
+msgid "Device Types"
+msgstr "Geräte-Typen"
+
+msgid "Device Type could not be loaded."
+msgstr "Der Geräte-Typ konnte nicht geladen werden."
 
 msgid "Disposal"
 msgstr "Entsorgung"
@@ -202,11 +235,35 @@ msgstr "Geschäftsvorgang bearbeiten"
 msgid "Editable"
 msgstr "Kann bearbeitet werden"
 
+msgid "Email"
+msgstr "E-Mail"
+
 msgid "Error on loading custom fields."
 msgstr "Fehler beim Laden der Custom Fields."
 
+msgid "Error on loading device types."
+msgstr "Fehler beim Laden der Geräte-Typen."
+
 msgid "Error on loading devices."
 msgstr "Fehler beim Laden der Geräte."
+
+msgid "Error on loading locations."
+msgstr "Fehler beim Laden der Standorte."
+
+msgid "Error on loading manufacturers."
+msgstr "Fehler beim Laden der Hersteller."
+
+msgid "Error on loading merchants."
+msgstr "Fehler beim Laden der Händler."
+
+msgid "Error on loading positions."
+msgstr "Fehler beim Laden der Positionen."
+
+msgid "Error on loading quantity units."
+msgstr "Fehler beim Laden der Mengeneinheiten."
+
+msgid "Error on loading users."
+msgstr "Fehler beim Laden der Mitarbeiter."
 
 msgid "External document number"
 msgstr "Externe Dokumentnummer"
@@ -226,6 +283,9 @@ msgstr "Datei nicht mehr verfügbar"
 msgid "File upload failed."
 msgstr "Hochladen der Datei fehlgeschlagen."
 
+msgid "Firstname"
+msgstr "Vorname"
+
 msgid "Foreign Key"
 msgstr "Fremdschlüssel"
 
@@ -234,6 +294,9 @@ msgstr "Nachkommastellen"
 
 msgid "Guarantee until"
 msgstr "Garantie bis"
+
+msgid "Icon"
+msgstr "Symbol"
 
 msgid "Image"
 msgstr "Bild"
@@ -256,8 +319,17 @@ msgstr "Interne Dokumentnummer"
 msgid "Internal no."
 msgstr "Interne Nr."
 
+msgid "Itam User could not be loaded."
+msgstr "Der Mitarbeiter konnten nicht geladen werden."
+
+msgid "Itam Users could not be loaded."
+msgstr "Die Mitarbeiter konnten nicht geladen werden."
+
 msgid "Label composition"
 msgstr "Zusammensetzung der Bezeichnung"
+
+msgid "Lastname"
+msgstr "Nachname"
 
 msgid "Lifecycle"
 msgstr "Lebenszyklus"
@@ -265,13 +337,31 @@ msgstr "Lebenszyklus"
 msgid "Location"
 msgstr "Standort"
 
+msgid "Locations"
+msgstr "Standorte"
+
+msgid "Location could not be loaded."
+msgstr "Der Standort konnte nicht geladen werden."
+
 msgid "Manufacturer"
+msgstr "Hersteller"
+
+msgid "Manufacturer could not be loaded."
+msgstr "Der Hersteller konnte nicht geladen werden."
+
+msgid "Manufacturers"
 msgstr "Hersteller"
 
 msgid "Max length"
 msgstr "Maximale Länge"
 
 msgid "Merchant"
+msgstr "Händler"
+
+msgid "Merchant could not be loaded."
+msgstr "Der Händler konnte nicht geladen werden."
+
+msgid "Merchants"
 msgstr "Händler"
 
 msgid "Min length"
@@ -315,6 +405,9 @@ msgstr "Es wird nur der diesem Gerät zugeordnete Einkauf geändert. Der bisheri
 
 msgid "Order"
 msgstr "Bestellung"
+
+msgid "Own image"
+msgstr "Eigenes Bild"
 
 msgid "Please check your input."
 msgstr "Bitte die Eingaben prüfen."
@@ -370,6 +463,9 @@ msgstr "Menge bis"
 msgid "Quantity Unit"
 msgstr "Mengeneinheit"
 
+msgid "Quantity Units"
+msgstr "Mengeneinheiten"
+
 msgid "Refund"
 msgstr "Erstattung"
 
@@ -415,6 +511,9 @@ msgstr "Feld auswählen..."
 msgid "Select device image"
 msgstr "Geräte-Bild auswählen"
 
+msgid "Select device type image"
+msgstr "Geräte-Typ-Bild auswählen"
+
 msgid "Select document"
 msgstr "Dokument auswählen"
 
@@ -429,6 +528,9 @@ msgstr "Seriennummer 2"
 
 msgid "Set column order"
 msgstr "Spaltenreihenfolge einstellen"
+
+msgid "Standard icon"
+msgstr "Standard-Symbol"
 
 msgid "String"
 msgstr "Zeichenkette"
@@ -550,8 +652,20 @@ msgstr "Neue Datei hochladen"
 msgid "User"
 msgstr "Mitarbeiter"
 
+msgid "Users"
+msgstr "Mitarbeiter"
+
 msgid "device"
 msgstr "Gerät"
+
+msgid "e.g. Bloggs"
+msgstr "z. B. Mustermann"
+
+msgid "e.g. City of Mindelheim"
+msgstr "z. B. Stadt Mindelheim"
+
+msgid "e.g. In use"
+msgstr "z. B. In Benutzung"
 
 msgid "e.g. Invoice 2026-0042"
 msgstr "z. B. Rechnung 2026-0042"
@@ -559,8 +673,26 @@ msgstr "z. B. Rechnung 2026-0042"
 msgid "e.g. JP001"
 msgstr "z. B. JP001"
 
+msgid "e.g. Joe"
+msgstr "z. B. Max"
+
+msgid "e.g. joe.bloggs@example.com"
+msgstr "z. B. max.mustermann@example.com"
+
 msgid "e.g. Laptop"
 msgstr "z. B. Laptop"
 
+msgid "e.g. Liter"
+msgstr "z. B. Liter"
+
 msgid "e.g. Order 2026-0042"
 msgstr "z. B. Bestellung 2026-0042"
+
+msgid "e.g. Oishii Desu"
+msgstr "z. B. Oishii Desu"
+
+msgid "e.g. Workstation GF03"
+msgstr "z. B. Arbeitsplatz EG03"
+
+msgid "e.g. Your IT supplier"
+msgstr "z. B. Dein IT-Lieferant"

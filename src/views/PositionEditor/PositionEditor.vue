@@ -227,7 +227,7 @@ onMounted(async () => {
         <NcAppNavigation>
             <NcAppNavigationList>
                 <NcAppNavigationNew
-                :text="t('sfxonitam', 'Add position')"
+                :text="t('sfxonitam', 'Add Position')"
                 @click="addItem"
                 >
                     <template #icon>
@@ -268,7 +268,7 @@ onMounted(async () => {
                                 v-model="name"
                                 :label="t('sfxonitam', 'Name') + ':'"
                                 type="text"
-                                :placeholder="t('sfxonitam', 'e.g. Laptop')"
+                                :placeholder="t('sfxonitam', 'e.g. Workstation GF03')"
                                 @input="clearFieldError('name')"
                                 :fieldError="fieldErrors.name"
                             />

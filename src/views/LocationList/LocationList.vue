@@ -27,7 +27,7 @@ const props = defineProps<{
 const VIEW_ID = 'location-list'
 const locationUrl = (location: Pick<Location, 'id'>) => generateUrl(`/apps/sfxonitam/location/detail?locationId=${location.id}`)
 const breadcrumbs = computed<BreadcrumbItem[]>(() => [{
-    label: t('sfxonitam', 'Location'),
+    label: t('sfxonitam', 'Locations'),
     link: generateUrl('/apps/sfxonitam/location'),
     forceIconText: true,
     disableDrop: true,
