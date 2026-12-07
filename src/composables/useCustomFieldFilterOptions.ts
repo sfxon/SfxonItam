@@ -16,7 +16,7 @@ export function registerCustomFieldFilterOptions(
     const entityMeta = loadState<Record<string, RelationMeta>>('sfxonitam', 'entityMeta', {})
 
     for (const cf of usableCustomFields(customFields)) {
-        if (cf.type !== 'foreign_key') {
+        if (cf.type !== 'foreignKey') {
             continue
         }
 

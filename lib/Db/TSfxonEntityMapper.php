@@ -122,11 +122,11 @@ trait TSfxonEntityMapper
         $qualified = self::TABLE_ALIAS . '.' . $column;
 
         match ($custom['type']) {
-            'text', 'longtext' => $this->applyLikeFilter($qb, $qualified, $values),
-            'integer', 'decimal' => $this->applyNumericFromToFilter($qb, $qualified, $values),
+            'string', 'text' => $this->applyLikeFilter($qb, $qualified, $values),
+            'int', 'decimal' => $this->applyNumericFromToFilter($qb, $qualified, $values),
             'date' => $this->applyDateFromToFilter($qb, $qualified, $values),
             'datetime' => $this->applyDateFromToFilter($qb, $qualified, $values, ' 23:59:59'),
-            'foreign_key' => $this->applyInFilter($qb, $qualified, $values),
+            'foreignKey' => $this->applyInFilter($qb, $qualified, $values),
             default => null,
         };
     }
@@ -214,7 +214,7 @@ trait TSfxonEntityMapper
         } elseif ($customSort !== null) {
             $this->assertSqlIdentifier($orderBy);
             $column = self::TABLE_ALIAS . '.' . $orderBy;
-            $orderExpr = in_array($customSort['type'], ['text', 'longtext'], true) ? $qb->func()->lower($column) : $column;
+            $orderExpr = in_array($customSort['type'], ['string', 'text'], true) ? $qb->func()->lower($column) : $column;
 
             $qb->orderBy($orderExpr, $dir)
                 ->addOrderBy(self::TABLE_ALIAS . '.id', 'ASC');

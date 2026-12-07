@@ -6,6 +6,7 @@ use OCA\SfxonItam\Db\DeviceMapper;
 use OCA\SfxonItam\Db\QuantityUnit;
 use OCA\SfxonItam\Db\QuantityUnitMapper;
 use OCA\SfxonItam\Service\QuantityUnitService;
+use OCP\IL10N;
 
 final class QuantityUnitDefinition extends EntityDefinition
 {
@@ -26,7 +27,7 @@ final class QuantityUnitDefinition extends EntityDefinition
                 new DeleteGuard(
                     DeviceMapper::class,
                     'quantity_unit_id',
-                    'Cannot delete. There are still devices assigned to this quantity unit.'
+                    static fn (IL10N $l): string => $l->t('Cannot delete. There are still devices assigned to this quantity unit.')
                 ),
             ],
         );

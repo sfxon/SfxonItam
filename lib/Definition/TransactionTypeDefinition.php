@@ -6,6 +6,7 @@ use OCA\SfxonItam\Db\TransactionMapper;
 use OCA\SfxonItam\Db\TransactionType;
 use OCA\SfxonItam\Db\TransactionTypeMapper;
 use OCA\SfxonItam\Service\TransactionTypeService;
+use OCP\IL10N;
 
 final class TransactionTypeDefinition extends EntityDefinition
 {
@@ -31,7 +32,7 @@ final class TransactionTypeDefinition extends EntityDefinition
                 new DeleteGuard(
                     TransactionMapper::class,
                     'transaction_type_id',
-                    'This transaction type is still used by transactions and cannot be deleted.'
+                    static fn (IL10N $l): string => $l->t('This transaction type is still used by transactions and cannot be deleted.')
                 ),
             ],
         );

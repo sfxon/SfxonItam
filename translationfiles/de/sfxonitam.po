@@ -10,6 +10,12 @@ msgstr "Ein Dokument konnte nicht hochgeladen werden."
 msgid "A transaction type with this name already exists."
 msgstr "Ein Geschäftsvorgang-Typ mit diesem Namen existiert bereits."
 
+msgid "A valid date and time must be selected."
+msgstr "Es müssen ein gültiges Datum und eine gültige Uhrzeit ausgewählt werden."
+
+msgid "A valid date must be selected."
+msgstr "Es muss ein gültiges Datum ausgewählt werden."
+
 msgid "Action"
 msgstr "Aktion"
 
@@ -424,6 +430,12 @@ msgstr "Interne Dokumentnummer"
 msgid "Internal no."
 msgstr "Interne Nr."
 
+msgid "Invalid date."
+msgstr "Ungültiges Datum."
+
+msgid "Invalid date/time."
+msgstr "Ungültiges Datum bzw. ungültige Uhrzeit."
+
 msgid "Itam User"
 msgstr "Mitarbeiter"
 
@@ -502,6 +514,15 @@ msgstr "Nach unten verschieben"
 msgid "Move up"
 msgstr "Nach oben verschieben"
 
+msgid "Must be a text."
+msgstr "Muss ein Text sein."
+
+msgid "Must be a valid decimal number."
+msgstr "Muss eine gültige Dezimalzahl sein."
+
+msgid "Must be a valid integer."
+msgstr "Muss eine gültige Ganzzahl sein."
+
 msgid "Name"
 msgstr "Name"
 
@@ -549,6 +570,9 @@ msgstr "Nicht genügend Speicherplatz verfügbar."
 
 msgid "Number"
 msgstr "Nummer"
+
+msgid "Only one decimal separator (\".\" or \",\") is allowed."
+msgstr "Es ist nur ein Dezimaltrennzeichen („.“ oder „,“) erlaubt."
 
 msgid "Only the purchase assigned to this device is changed. The previous purchase and its transactions stay as they are."
 msgstr "Es wird nur der diesem Gerät zugeordnete Einkauf geändert. Der bisherige Einkauf und seine Geschäftsvorgänge bleiben unverändert."
@@ -774,6 +798,9 @@ msgstr "Das Gerät existiert nicht."
 msgid "The document could not be removed."
 msgstr "Das Dokument konnte nicht entfernt werden."
 
+msgid "The document data is invalid."
+msgstr "Die Dokumentdaten sind ungültig."
+
 msgid "The field \"%1$s\" must not be longer than %2$d characters."
 msgstr "Das Feld „%1$s“ darf nicht länger als %2$d Zeichen sein."
 
@@ -801,14 +828,29 @@ msgstr "Der Dateiname ist zu lang (höchstens {max} Zeichen inklusive Dateiendun
 msgid "The file name must not contain any of these characters: / \\ : * ? \" < > |"
 msgstr "Der Dateiname darf keines dieser Zeichen enthalten: / \\ : * ? \" < > |"
 
+msgid "The fraction part must not exceed %d digits."
+msgstr "Der Nachkommateil darf höchstens %d Stellen haben."
+
+msgid "The integer part must not exceed %d digits."
+msgstr "Der ganzzahlige Teil darf höchstens %d Stellen haben."
+
 msgid "The last day of guarantee must not be before the purchase date."
 msgstr "Das Garantieende darf nicht vor dem Kaufdatum liegen."
 
 msgid "The purchase date must not be in the future."
 msgstr "Das Kaufdatum darf nicht in der Zukunft liegen."
 
+msgid "The selected entry is no longer available. It may have been changed or removed by someone else in the meantime. Please reload the page and select again."
+msgstr "Der ausgewählte Eintrag ist nicht mehr verfügbar. Er wurde möglicherweise zwischenzeitlich von jemand anderem geändert oder entfernt. Bitte lade die Seite neu und wähle erneut aus."
+
 msgid "The selected file does not exist or is not accessible."
 msgstr "Die gewählte Datei existiert nicht oder ist nicht zugänglich."
+
+msgid "The selected file is invalid."
+msgstr "Die ausgewählte Datei ist ungültig."
+
+msgid "The selected file is no longer available. It may have been changed or removed by someone else in the meantime. Please reload the page and select again."
+msgstr "Die ausgewählte Datei ist nicht mehr verfügbar. Sie wurde möglicherweise zwischenzeitlich von jemand anderem geändert oder entfernt. Bitte lade die Seite neu und wähle erneut aus."
 
 msgid "The selected merchant does not exist."
 msgstr "Der gewählte Händler existiert nicht."
@@ -822,6 +864,9 @@ msgstr "Der gewählte Geschäftsvorgang existiert nicht."
 msgid "The selected transaction type does not exist."
 msgstr "Der gewählte Geschäftsvorgangs-Typ existiert nicht."
 
+msgid "The text must not be longer than %d characters."
+msgstr "Der Text darf nicht länger als %d Zeichen sein."
+
 msgid "The transaction could not be deleted."
 msgstr "Der Geschäftsvorgang konnte nicht gelöscht werden."
 
@@ -833,6 +878,9 @@ msgstr "Es gibt noch keine Geschäftsvorgänge."
 
 msgid "This device already has a purchase."
 msgstr "Diesem Gerät ist bereits ein Einkauf zugeordnet."
+
+msgid "This field is required."
+msgstr "Dieses Feld ist erforderlich."
 
 msgid "This file type is not allowed."
 msgstr "Dieser Dateityp ist nicht erlaubt."
@@ -899,6 +947,9 @@ msgstr "Workstation"
 
 msgid "Yes"
 msgstr "Ja"
+
+msgid "You should enter at least %d characters."
+msgstr "Bitte gib mindestens %d Zeichen ein."
 
 msgid "current"
 msgstr "aktuell"

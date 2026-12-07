@@ -2,6 +2,7 @@
 
 namespace OCA\SfxonItam\Validator;
 
+use OCA\SfxonItam\Db\CustomFieldMapper;
 use OCA\SfxonItam\Db\EntityMapperAbstract;
 use OCA\SfxonItam\Definition\EntityRegistry;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -28,7 +29,7 @@ class CustomFieldDataValidator {
         if (
             $validation === null ||
             !isset($validation['bool']) ||
-            $validation['bool']['enabled'] === false
+            ($validation['bool']['enabled'] ?? null) === false
         ) {
             return [];
         }
@@ -43,7 +44,7 @@ class CustomFieldDataValidator {
         // Not required: null value is allowed.
         if ($value === null) {
             if ($required) {
-                $errors['customFields.' . $fieldName] = $this->l->t('This field is required.', [$fieldName]);
+                $errors['customFields.' . $fieldName] = $this->l->t('This field is required.');
             }
         }
 
@@ -57,7 +58,7 @@ class CustomFieldDataValidator {
         if (
             $validation === null ||
             !isset($validation['date']) ||
-            $validation['date']['enabled'] === false
+            ($validation['date']['enabled'] ?? null) === false
         ) {
             return [];
         }
@@ -72,14 +73,14 @@ class CustomFieldDataValidator {
         // Not required: null/empty value is allowed.
         if ($value === null || $value === '') {
             if ($required) {
-                $errors['customFields.' . $fieldName] = $this->l->t('This field is required.', [$fieldName]);
+                $errors['customFields.' . $fieldName] = $this->l->t('This field is required.');
             }
 
             return $errors;
         }
 
         if (!is_string($value)) {
-            $errors['customFields.' . $fieldName] = $this->l->t('Invalid date.', [$fieldName]);
+            $errors['customFields.' . $fieldName] = $this->l->t('Invalid date.');
             return $errors;
         }
 
@@ -101,7 +102,7 @@ class CustomFieldDataValidator {
             $dateHasErrors ||
             $date->format($format) !== $value
         ) {
-            $errors['customFields.' . $fieldName] = $this->l->t('A valid date must be selected.', [$fieldName]);
+            $errors['customFields.' . $fieldName] = $this->l->t('A valid date must be selected.');
         }
 
         return $errors;
@@ -114,7 +115,7 @@ class CustomFieldDataValidator {
         if (
             $validation === null ||
             !isset($validation['datetime']) ||
-            $validation['datetime']['enabled'] === false
+            ($validation['datetime']['enabled'] ?? null) === false
         ) {
             return [];
         }
@@ -129,14 +130,14 @@ class CustomFieldDataValidator {
         // Not required: null/empty value is allowed.
         if ($value === null || $value === '') {
             if ($required) {
-                $errors['customFields.' . $fieldName] = $this->l->t('This field is required.', [$fieldName]);
+                $errors['customFields.' . $fieldName] = $this->l->t('This field is required.');
             }
 
             return $errors;
         }
 
         if (!is_string($value)) {
-            $errors['customFields.' . $fieldName] = $this->l->t('Invalid date/time.', [$fieldName]);
+            $errors['customFields.' . $fieldName] = $this->l->t('Invalid date/time.');
             return $errors;
         }
 
@@ -158,7 +159,7 @@ class CustomFieldDataValidator {
             $datetimeHasErrors ||
             $dateTime->format($format) !== $value
         ) {
-            $errors['customFields.' . $fieldName] = $this->l->t('A valid date and time must be selected.', [$fieldName]);
+            $errors['customFields.' . $fieldName] = $this->l->t('A valid date and time must be selected.');
         }
 
         return $errors;
@@ -171,7 +172,7 @@ class CustomFieldDataValidator {
         if (
             $validation === null ||
             !isset($validation['decimal']) ||
-            $validation['decimal']['enabled'] === false
+            ($validation['decimal']['enabled'] ?? null) === false
         ) {
             return [];
         }
@@ -186,7 +187,7 @@ class CustomFieldDataValidator {
         // Not required: null/empty value is allowed.
         if ($value === null || $value === '') {
             if ($required) {
-                $errors['customFields.' . $fieldName] = $this->l->t('This field is required.', [$fieldName]);
+                $errors['customFields.' . $fieldName] = $this->l->t('This field is required.');
             }
 
             return $errors;
@@ -200,7 +201,7 @@ class CustomFieldDataValidator {
         $separatorCount = substr_count($rawValue, '.') + substr_count($rawValue, ',');
 
         if ($separatorCount > 1) {
-            $errors['customFields.' . $fieldName] = $this->l->t('Only one decimal separator ("." or ",") is allowed.', [$fieldName]);
+            $errors['customFields.' . $fieldName] = $this->l->t('Only one decimal separator ("." or ",") is allowed.');
 
             return $errors;
         }
@@ -213,7 +214,7 @@ class CustomFieldDataValidator {
         $isValidDecimal = is_numeric($normalizedValue) && (bool)preg_match('/^-?(\d+(\.\d*)?|\.\d+)$/', $normalizedValue);
 
         if (!$isValidDecimal) {
-            $errors['customFields.' . $fieldName] = $this->l->t('Must be a valid decimal number.', [$fieldName]);
+            $errors['customFields.' . $fieldName] = $this->l->t('Must be a valid decimal number.');
 
             return $errors;
         }
@@ -234,6 +235,8 @@ class CustomFieldDataValidator {
 
         if ($integerDigitsLength !== null && mb_strlen($integerPart) > $integerDigitsLength) {
             $errors['customFields.' . $fieldName] = $this->l->t('The integer part must not exceed %d digits.', [$integerDigitsLength]);
+
+            return $errors;
         }
 
         if ($fractionDigitsLength !== null && mb_strlen($fractionPart) > $fractionDigitsLength) {
@@ -250,7 +253,7 @@ class CustomFieldDataValidator {
         if (
             $validation === null ||
             !isset($validation['imageFile']) ||
-            $validation['imageFile']['enabled'] === false
+            ($validation['imageFile']['enabled'] ?? null) === false
         ) {
             return [];
         }
@@ -265,7 +268,7 @@ class CustomFieldDataValidator {
         // Not required: null/empty value is allowed.
         if ($value === null || $value === '') {
             if ($required) {
-                $errors['customFields.' . $fieldName] = $this->l->t('This field is required.', [$fieldName]);
+                $errors['customFields.' . $fieldName] = $this->l->t('This field is required.');
             }
 
             return $errors;
@@ -275,7 +278,7 @@ class CustomFieldDataValidator {
         $fileId = filter_var($value, FILTER_VALIDATE_INT);
 
         if ($fileId === false) {
-            $errors['customFields.' . $fieldName] = $this->l->t('The selected file is invalid.', [$fieldName]);
+            $errors['customFields.' . $fieldName] = $this->l->t('The selected file is invalid.');
             return $errors;
         }
 
@@ -308,7 +311,7 @@ class CustomFieldDataValidator {
         if (
             $validation === null ||
             !isset($validation['foreignKey']) ||
-            $validation['foreignKey']['enabled'] === false
+            ($validation['foreignKey']['enabled'] ?? null) === false
         ) {
             return [];
         }
@@ -321,7 +324,7 @@ class CustomFieldDataValidator {
         }
 
         if ($required && ($value === null || $value === '')) {
-            $errors['customFields.' . $fieldName] = $this->l->t('This field is required.', [$fieldName]);
+            $errors['customFields.' . $fieldName] = $this->l->t('This field is required.');
             return $errors;
         }
 
@@ -370,7 +373,7 @@ class CustomFieldDataValidator {
         if (
             $validation === null ||
             !isset($validation['int']) ||
-            $validation['int']['enabled'] === false
+            ($validation['int']['enabled'] ?? null) === false
         ) {
             return [];
         }
@@ -385,17 +388,17 @@ class CustomFieldDataValidator {
         // Not required: null/empty value is allowed.
         if ($value === null || $value === '') {
             if ($required) {
-                $errors['customFields.' . $fieldName] = $this->l->t('This field is required.', [$fieldName]);
+                $errors['customFields.' . $fieldName] = $this->l->t('This field is required.');
             }
 
             return $errors;
         }
 
-        // Required: value must be 0 or a valid number.
-        $isValidInteger = is_int($value) || (is_string($value) && $value !== '-' && ctype_digit(ltrim($value, '-')));
+        // Required: value must be 0 or a valid number (one optional minus sign, then digits only).
+        $isValidInteger = is_int($value) || (is_string($value) && preg_match('/^-?\d+$/', $value) === 1);
 
         if (!$isValidInteger) {
-            $errors['customFields.' . $fieldName] = $this->l->t('Must be a valid integer.', [$fieldName]);
+            $errors['customFields.' . $fieldName] = $this->l->t('Must be a valid integer.');
         }
 
         return $errors;
@@ -458,7 +461,7 @@ class CustomFieldDataValidator {
         $minLength = $validation[$type]['minLength'] ?? null;
 
         if (is_numeric($minLength) && mb_strlen(trim($value ?? '')) < (int)$minLength) {
-            return [$key => $this->l->t('You should enter at least %d signs.', [(int)$minLength])];
+            return [$key => $this->l->t('You should enter at least %d characters.', [(int)$minLength])];
         }
 
         return [];

@@ -6,6 +6,7 @@ use OCA\SfxonItam\Db\Merchant;
 use OCA\SfxonItam\Db\MerchantMapper;
 use OCA\SfxonItam\Db\PurchaseMapper;
 use OCA\SfxonItam\Service\MerchantService;
+use OCP\IL10N;
 
 final class MerchantDefinition extends EntityDefinition
 {
@@ -26,7 +27,7 @@ final class MerchantDefinition extends EntityDefinition
                 new DeleteGuard(
                     PurchaseMapper::class,
                     'merchant_id',
-                    'This merchant is referenced by purchases and cannot be deleted.'
+                    static fn (IL10N $l): string => $l->t('This merchant is referenced by purchases and cannot be deleted.')
                 ),
             ],
         );

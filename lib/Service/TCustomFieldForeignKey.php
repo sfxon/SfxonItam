@@ -78,7 +78,7 @@ trait TCustomFieldForeignKey
         foreach ($customFieldDefinitions as $definition) {
             $technicalName = $definition['technicalName'] ?? null;
 
-            if (($definition['type'] ?? null) !== 'foreign_key' || !is_string($technicalName)) {
+            if (($definition['type'] ?? null) !== 'foreignKey' || !is_string($technicalName)) {
                 continue;
             }
 

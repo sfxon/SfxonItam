@@ -3,11 +3,14 @@
 namespace OCA\SfxonItam\Service;
 
 use OCA\SfxonItam\Definition\EntityDefinition;
+use OCP\IL10N;
 use Psr\Container\ContainerInterface;
 
 class DeleteGuardService
 {
-    public function __construct(private ContainerInterface $container)
+    public function __construct(
+        private ContainerInterface $container,
+        private IL10N $l,)
     {
     }
 
@@ -17,7 +20,7 @@ class DeleteGuardService
             $mapper = $this->container->get($guard->mapperClass);
 
             if ($mapper->isEntityValueInUse($guard->column, $id)) {
-                return $guard->message;
+                return ($guard->message)($this->l);
             }
         }
 

@@ -6,6 +6,7 @@ use OCA\SfxonItam\Db\DeviceMapper;
 use OCA\SfxonItam\Db\DeviceStatus;
 use OCA\SfxonItam\Db\DeviceStatusMapper;
 use OCA\SfxonItam\Service\DeviceStatusService;
+use OCP\IL10N;
 
 final class DeviceStatusDefinition extends EntityDefinition
 {
@@ -27,7 +28,7 @@ final class DeviceStatusDefinition extends EntityDefinition
                 new DeleteGuard(
                     DeviceMapper::class,
                     'device_status_id',
-                    'Cannot delete. There are still devices assigned to this status.'
+                    static fn (IL10N $l): string => $l->t('Cannot delete. There are still devices assigned to this status.')
                 ),
             ],
         );

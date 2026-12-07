@@ -5,6 +5,7 @@ namespace OCA\SfxonItam\Validator;
 use OCA\SfxonItam\Db\CustomFieldGroupMapper;
 use OCA\SfxonItam\Db\CustomFieldMapper;
 use OCA\SfxonItam\ForeignKey\ForeignKeyRegistry;
+use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IL10N;
 
 class CustomFieldValidator {
@@ -14,6 +15,7 @@ class CustomFieldValidator {
     private const STRING_MAX_LENGTH = 4096;
     private const TEXT_MIN_LENGTH = 1;
     private const TEXT_MAX_LENGTH = 65535;
+    private const TECHNICAL_NAME_MAX_LENGTH = 32;
     
 
     public function __construct(
@@ -28,32 +30,35 @@ class CustomFieldValidator {
         $errors = $this->validateName($data, $excludeId, []);
 
         // c) Technical Name
-        if (empty($data['technicalName'])) {
-            $errors['technicalName'] = $this->l->t('The field technical name is required.');
-        } elseif (mb_strlen(trim($data['name'])) < 1) {
+        $technicalNameRaw = (string)($data['technicalName'] ?? '');
+        $technicalName = trim($technicalNameRaw);
+
+        if ($technicalNameRaw === '') {
+            $errors['technicalName'] = $this->l->t('The technical name is required.');
+        } elseif (mb_strlen($technicalName) < 1) {
             $errors['technicalName'] = $this->l->t('The technical name must be at least 1 character long.');
-        }  elseif (mb_strlen(trim($data['name'])) > 32) {
+        } elseif (mb_strlen($technicalName) > self::TECHNICAL_NAME_MAX_LENGTH) {
             $errors['technicalName'] = $this->l->t('The technical name must not be more than 32 characters long.');
-        } elseif (!preg_match('/^[a-z_][a-z0-9_]*$/', trim($data['technicalName']))) {
+        } elseif (!preg_match('/^[a-z_][a-z0-9_]*$/', $technicalName)) {
             $errors['technicalName'] = $this->l->t('The technical name must only contain lowercase letters, underscores, and numbers (not at the beginning).');
         } else {
-            // d) name: must be unique.
-            $existing = $this->customFieldMapper->findByTechnicalNameAndCustomFieldGroupId(trim($data['technicalName']), intval($data['customFieldGroupId']));
+            // d) technical name: must be unique.
+            $existing = $this->customFieldMapper->findByTechnicalNameAndCustomFieldGroupId($technicalName, intval($data['customFieldGroupId'] ?? 0));
 
             if ($existing !== null && $existing->getId() !== $excludeId) {
-                $errors['technicalName'] = $this->l->t('A custom field with this technical name already exists in this custom field group.');
+                $errors['technicalName'] = $this->l->t('A custom field with this technical name already exists in this custom field set.');
             }
         }
 
-        // e) Check, if custom field group exists.
-        $existing = $this->customFieldGroupMapper->findById(intval($data['customFieldGroupId']));
-
-        if ($existing === null) {
-            $errors['customFieldGroupId'] = $this->l->t('CustomFieldGroupId not found.');
+        // e) Check, if custom field group exists (findById() throws if it does not).
+        try {
+            $this->customFieldGroupMapper->findById(intval($data['customFieldGroupId'] ?? 0));
+        } catch (DoesNotExistException) {
+            $errors['customFieldGroupId'] = $this->l->t('The custom field set was not found.');
         }
 
         // f) Check type
-        $type = $data['type'];
+        $type = (string)($data['type'] ?? '');
 
         if(trim($type) === '') {
             $errors['type'] = $this->l->t('A type must be selected.');
@@ -276,6 +281,15 @@ class CustomFieldValidator {
 
     public function validateUpdate(array $data, ?int $excludeId = null): array
     {
+        // An update request does not contain the custom field group id: take it from the stored custom field.
+        if ($excludeId !== null && !isset($data['customFieldGroupId'])) {
+            try {
+                $data['customFieldGroupId'] = $this->customFieldMapper->findById($excludeId)->getCustomFieldGroupId();
+            } catch (DoesNotExistException) {
+                // Unknown id: the controller answers with 404.
+            }
+        }
+
         $errors = $this->validateName($data, $excludeId, []);
 
         return [
@@ -284,7 +298,7 @@ class CustomFieldValidator {
         ];
     }
 
-    private function validateName(array $data, ?int $excluedId = null, $errors = []) : array
+    private function validateName(array $data, ?int $excludeId = null, $errors = []) : array
     {
         // a) name: at least 1 signs.
         if (empty($data['name'])) {
@@ -293,10 +307,10 @@ class CustomFieldValidator {
             $errors['name'] = $this->l->t('The name must be at least 1 character long.');
         } else {
             // b) name: must be unique in group.
-            $existing = $this->customFieldMapper->findByNameAndCustomFieldGroupId(trim($data['name']), intval($data['customFieldGroupId']));
+            $existing = $this->customFieldMapper->findByNameAndCustomFieldGroupId(trim($data['name']), intval($data['customFieldGroupId'] ?? 0));
 
             if ($existing !== null && $existing->getId() !== $excludeId) {
-                $errors['name'] = $this->l->t('A custom field with this name already exists in this custom field group.');
+                $errors['name'] = $this->l->t('A custom field with this name already exists in this custom field set.');
             }
         }
 

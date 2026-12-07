@@ -6,6 +6,7 @@ use OCA\SfxonItam\Db\Location;
 use OCA\SfxonItam\Db\LocationMapper;
 use OCA\SfxonItam\Db\PositionMapper;
 use OCA\SfxonItam\Service\LocationService;
+use OCP\IL10N;
 
 final class LocationDefinition extends EntityDefinition
 {
@@ -26,7 +27,7 @@ final class LocationDefinition extends EntityDefinition
                 new DeleteGuard(
                     PositionMapper::class,
                     'location_id',
-                    'Cannot delete. There are still positions assigned to this location.'
+                    static fn (IL10N $l): string => $l->t('Cannot delete. There are still positions assigned to this location.')
                 ),
             ],
         );

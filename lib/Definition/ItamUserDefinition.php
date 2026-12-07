@@ -6,6 +6,7 @@ use OCA\SfxonItam\Db\DeviceMapper;
 use OCA\SfxonItam\Db\ItamUser;
 use OCA\SfxonItam\Db\ItamUserMapper;
 use OCA\SfxonItam\Service\ItamUserService;
+use OCP\IL10N;
 
 final class ItamUserDefinition extends EntityDefinition
 {
@@ -28,7 +29,7 @@ final class ItamUserDefinition extends EntityDefinition
                 new DeleteGuard(
                     DeviceMapper::class,
                     'itam_user_id',
-                    'Cannot delete. There are still devices assigned to this user.'
+                    static fn (IL10N $l): string => $l->t('Cannot delete. There are still devices assigned to this user.')
                 ),
             ],
             labelFields: ['firstname', 'lastname'],

@@ -6,6 +6,7 @@ use OCA\SfxonItam\Db\DeviceMapper;
 use OCA\SfxonItam\Db\DeviceType;
 use OCA\SfxonItam\Db\DeviceTypeMapper;
 use OCA\SfxonItam\Service\DeviceTypeService;
+use OCP\IL10N;
 
 final class DeviceTypeDefinition extends EntityDefinition
 {
@@ -27,7 +28,7 @@ final class DeviceTypeDefinition extends EntityDefinition
                 new DeleteGuard(
                     DeviceMapper::class,
                     'device_type_id',
-                    'Cannot delete. There are still devices assigned to this device type.'
+                    static fn (IL10N $l): string => $l->t('Cannot delete. There are still devices assigned to this device type.')
                 ),
             ],
         );

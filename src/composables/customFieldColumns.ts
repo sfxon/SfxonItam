@@ -63,7 +63,7 @@ export function withCustomFieldValues<T extends Record<string, any>>(row: T, cus
     const labels = row.customFieldLabels && typeof row.customFieldLabels === 'object' ? row.customFieldLabels : {}
 
     for (const cf of usableCustomFields(customFields)) {
-        const label = cf.type === 'foreign_key' ? labels[cf.technicalName] : undefined
+        const label = cf.type === 'foreignKey' ? labels[cf.technicalName] : undefined
 
         result[customFieldColumnKey(cf.technicalName)] = typeof label === 'string'
             ? label
@@ -133,11 +133,11 @@ export function customFieldFilters(customFields: CustomField[], isKnownEntity: (
         const labelTo = t('sfxonitam', '{label} to', { label })
 
         switch (cf.type) {
+            case 'string':
             case 'text':
-            case 'longtext':
                 filters.push({ key, label })
                 break
-            case 'integer':
+            case 'int':
             case 'decimal':
                 filters.push({ type: 'numericFromTo', key, label, labelFrom, labelTo })
                 break
@@ -145,7 +145,7 @@ export function customFieldFilters(customFields: CustomField[], isKnownEntity: (
             case 'datetime':
                 filters.push({ type: 'date', key, label, labelFrom, labelTo })
                 break
-            case 'foreign_key': {
+            case 'foreignKey': {
                 const foreignKey = parseForeignKeyOptions(cf)
 
                 if (foreignKey !== null

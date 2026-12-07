@@ -6,6 +6,7 @@ use OCA\SfxonItam\Db\DeviceMapper;
 use OCA\SfxonItam\Db\Position;
 use OCA\SfxonItam\Db\PositionMapper;
 use OCA\SfxonItam\Service\PositionService;
+use OCP\IL10N;
 
 final class PositionDefinition extends EntityDefinition
 {
@@ -27,7 +28,7 @@ final class PositionDefinition extends EntityDefinition
                 new DeleteGuard(
                     DeviceMapper::class,
                     'position_id',
-                    'Cannot delete. There are still devices assigned to this position.'
+                    static fn (IL10N $l): string => $l->t('Cannot delete. There are still devices assigned to this position.')
                 ),
             ],
             labelParent: 'location',

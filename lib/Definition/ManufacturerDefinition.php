@@ -6,6 +6,7 @@ use OCA\SfxonItam\Db\DeviceTypeMapper;
 use OCA\SfxonItam\Db\Manufacturer;
 use OCA\SfxonItam\Db\ManufacturerMapper;
 use OCA\SfxonItam\Service\ManufacturerService;
+use OCP\IL10N;
 
 final class ManufacturerDefinition extends EntityDefinition
 {
@@ -26,7 +27,7 @@ final class ManufacturerDefinition extends EntityDefinition
                 new DeleteGuard(
                     DeviceTypeMapper::class,
                     'manufacturer_id',
-                    'Cannot delete. There are still device types assigned to this manufacturer.'
+                    static fn (IL10N $l): string => $l->t('Cannot delete. There are still device types assigned to this manufacturer.')
                 ),
             ],
         );

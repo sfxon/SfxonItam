@@ -6,6 +6,7 @@ use OCA\SfxonItam\Db\DeviceMapper;
 use OCA\SfxonItam\Db\Purchase;
 use OCA\SfxonItam\Db\PurchaseMapper;
 use OCA\SfxonItam\Service\PurchaseService;
+use OCP\IL10N;
 
 final class PurchaseDefinition extends EntityDefinition
 {
@@ -35,7 +36,7 @@ final class PurchaseDefinition extends EntityDefinition
                 new DeleteGuard(
                     DeviceMapper::class,
                     'purchase_id',
-                    'This purchase is still assigned to at least one device and cannot be deleted.'
+                    static fn (IL10N $l): string => $l->t('This purchase is still assigned to at least one device and cannot be deleted.')
                 ),
             ],
         );
