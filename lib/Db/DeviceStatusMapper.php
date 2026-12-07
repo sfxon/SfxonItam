@@ -11,7 +11,7 @@ class DeviceStatusMapper extends EntityMapperAbstract
 
     private const TABLE_NAME = 'sfxon_device_status';
     private const TABLE_ALIAS = 'ds';
-    private array $allowedEntityIdFields = ['manufacturer_id',];
+    private array $allowedEntityIdFields = [];
     private array $allowedSortColumns = [
         'name',
     ];

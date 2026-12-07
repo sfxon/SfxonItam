@@ -359,7 +359,7 @@ async function createAndAssign(): Promise<void> {
         <template #actions>
             <template v-if="mode === 'edit'">
                 <NcButton variant="tertiary" :disabled="saving" :class="$style.leftAction" @click="openSelect">
-                    {{ t('sfxonitam', 'Choose another purchase or create new') }}
+                    {{ t('sfxonitam', 'Choose another/Create new') }}
                 </NcButton>
                 <NcButton variant="tertiary" :disabled="saving" @click="emit('close')">
                     {{ t('sfxonitam', 'Cancel') }}

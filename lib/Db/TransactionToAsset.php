@@ -37,7 +37,7 @@ class TransactionToAsset extends Entity implements \JsonSerializable {
                 'filterType' => 'in',
                 'foreignEntity' => 'transaction',
                 'index' => true,
-                'label' => 'transaction',
+                'label' => 'Transaction',
                 'length' => null,
                 'name' => 'transaction_id',
                 'propertyName' => 'transactionId',

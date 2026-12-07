@@ -182,7 +182,7 @@ function onPurchaseAssigned(newId: number | null): void {
                         <strong>{{ purchase.name || '–' }}</strong>
                         <span v-if="purchaseSubline" :class="$style.muted">{{ purchaseSubline }}</span>
                         <span v-if="purchase.lastDayOfGuarantee" :class="$style.muted">
-                            {{ t('sfxonitam', 'Guarantee until') }} {{ formatDate(purchase.lastDayOfGuarantee) }}
+                            {{ t('sfxonitam', 'Last day of guarantee') }} {{ formatDate(purchase.lastDayOfGuarantee) }}
                         </span>
                         <span v-if="purchase.deviceCount !== null" :class="$style.muted">
                             {{ n('sfxonitam', '%n device', '%n devices', purchase.deviceCount) }}

@@ -15,7 +15,7 @@ final class ItamUserDefinition extends EntityDefinition
     {
         parent::__construct(
             key: self::KEY,
-            label: 'ItamUser',
+            label: 'User',
             route: 'itam-user',
             entityClass: ItamUser::class,
             mapperClass: ItamUserMapper::class,
@@ -28,7 +28,7 @@ final class ItamUserDefinition extends EntityDefinition
                 new DeleteGuard(
                     DeviceMapper::class,
                     'itam_user_id',
-                    'Cannot delete. There are still devices assigned to this itamUser.'
+                    'Cannot delete. There are still devices assigned to this user.'
                 ),
             ],
             labelFields: ['firstname', 'lastname'],

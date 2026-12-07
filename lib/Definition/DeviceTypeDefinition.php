@@ -15,7 +15,7 @@ final class DeviceTypeDefinition extends EntityDefinition
     {
         parent::__construct(
             key: self::KEY,
-            label: 'DeviceType',
+            label: 'Device Type',
             route: 'device-type',
             entityClass: DeviceType::class,
             mapperClass: DeviceTypeMapper::class,
@@ -27,7 +27,7 @@ final class DeviceTypeDefinition extends EntityDefinition
                 new DeleteGuard(
                     DeviceMapper::class,
                     'device_type_id',
-                    'Cannot delete. There are still devices assigned to this deviceType.'
+                    'Cannot delete. There are still devices assigned to this device type.'
                 ),
             ],
         );

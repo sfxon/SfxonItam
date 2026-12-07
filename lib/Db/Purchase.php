@@ -80,7 +80,7 @@ class Purchase extends Entity implements \JsonSerializable, ISortableEntity {
                 'filterType' => 'dateFromTo',
                 'foreignEntity' => false,
                 'index' => false,
-                'label' => 'Last Day Of Guarantee',
+                'label' => 'Last day of Guarantee',
                 'length' => null,
                 'name' => 'last_day_of_guarantee',
                 'propertyName' => 'lastDayOfGuarantee',

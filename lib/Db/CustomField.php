@@ -126,7 +126,7 @@ class CustomField extends Entity implements \JsonSerializable {
                 'filterType' => 'none',
                 'foreignEntity' => false,
                 'index' => false,
-                'label' => 'Optionen',
+                'label' => 'Options',
                 'length' => null,
                 'name' => 'options',
                  'propertyName' => 'options',

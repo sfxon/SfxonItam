@@ -15,7 +15,7 @@ final class QuantityUnitDefinition extends EntityDefinition
     {
         parent::__construct(
             key: self::KEY,
-            label: 'QuantityUnit',
+            label: 'Quantity Unit',
             route: 'quantity-unit',
             entityClass: QuantityUnit::class,
             mapperClass: QuantityUnitMapper::class,
@@ -26,7 +26,7 @@ final class QuantityUnitDefinition extends EntityDefinition
                 new DeleteGuard(
                     DeviceMapper::class,
                     'quantity_unit_id',
-                    'Cannot delete. There are still devices assigned to this quantityUnit.'
+                    'Cannot delete. There are still devices assigned to this quantity unit.'
                 ),
             ],
         );

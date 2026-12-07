@@ -26,7 +26,7 @@ final class ManufacturerDefinition extends EntityDefinition
                 new DeleteGuard(
                     DeviceTypeMapper::class,
                     'manufacturer_id',
-                    'Cannot delete. There are still deviceTypes assigned to this manufacturer.'
+                    'Cannot delete. There are still device types assigned to this manufacturer.'
                 ),
             ],
         );

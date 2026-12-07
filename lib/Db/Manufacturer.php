@@ -76,7 +76,7 @@ class Manufacturer extends Entity implements \JsonSerializable, ISortableEntity
     }
 
     public static function getSortDefinition(): array {
-        return ['table' => 'sfxon_device_manufacturer', 'columns' => ['name']];
+        return ['table' => 'sfxon_manufacturer', 'columns' => ['name']];
     }
 
     /**

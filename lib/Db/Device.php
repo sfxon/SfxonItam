@@ -88,7 +88,7 @@ class Device extends Entity implements \JsonSerializable {
                 'filterType' => 'like',
                 'foreignEntity' => false,
                 'index' => true,
-                'label' => 'assetNumber',
+                'label' => 'Asset Number',
                 'length' => 300,
                 'name' => 'asset_number',
                 'propertyName' => 'assetNumber',
@@ -173,7 +173,7 @@ class Device extends Entity implements \JsonSerializable {
                 'unique' => false,
             ],
             [
-                'dbtype' => 'VARCHAR',
+                'dbType' => 'VARCHAR',
                 'defaultValue' => NULL,
                 'filterType' => 'like',
                 'foreignEntity' => false,

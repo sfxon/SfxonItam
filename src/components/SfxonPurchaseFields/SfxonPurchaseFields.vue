@@ -78,7 +78,7 @@ onMounted(async () => {
             field="lastDayOfGuarantee"
             :id="`${idPrefix}-last-day-of-guarantee`"
             v-model="form.lastDayOfGuarantee"
-            :label="t('sfxonitam', 'Guarantee until') + ':'"
+            :label="t('sfxonitam', 'Last day of guarantee') + ':'"
             :fieldError="fieldErrors.lastDayOfGuarantee"
             @input="emit('clear-error', 'lastDayOfGuarantee')"
         />
