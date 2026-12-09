@@ -24,14 +24,11 @@ class TransactionTypeValidator {
         $name = $data['name'] ?? null;
 
         if ($this->isBlank($name)) {
-            $errors['name'] = $this->l->t('The field "%s" is required.', ['name']);
+            $errors['name'] = $this->l->t('The field "name" is required.');
         } elseif (!is_string($name)) {
-            $errors['name'] = $this->l->t('The field "%s" must be a string.', ['name']);
+            $errors['name'] = $this->l->t('Must be a text.');
         } elseif (mb_strlen(trim($name)) > self::NAME_MAX_LENGTH) {
-            $errors['name'] = $this->l->t(
-                'The field "%1$s" must not be longer than %2$d characters.',
-                ['name', self::NAME_MAX_LENGTH]
-            );
+            $errors['name'] = $this->l->t('The text must not be longer than %d characters.', [self::NAME_MAX_LENGTH]);
         } else {
             $existing = $this->mapper->findByName(trim($name));
 

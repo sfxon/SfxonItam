@@ -36,7 +36,7 @@ class TransactionDocumentValidator {
         );
 
         if ($this->isBlank($data['name'] ?? null)) {
-            $errors['name'] = $this->l->t('The field "%s" is required.', ['name']);
+            $errors['name'] = $this->l->t('The field "name" is required.');
         } else {
             $this->checkOptionalString($errors, 'name', $data['name'], self::TEXT_MAX_LENGTH);
         }
@@ -64,7 +64,7 @@ class TransactionDocumentValidator {
         $fileId = $this->toPositiveInt($value);
 
         if ($fileId === null) {
-            $errors['documentId'] = $this->l->t('The field "%s" must be a valid ID.', ['documentId']);
+            $errors['documentId'] = $this->l->t('The selected file is invalid.');
 
             return;
         }

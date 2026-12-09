@@ -35,6 +35,8 @@ class ItamUserValidator {
             $errors['email'] = $this->l->t('The field "email" is required.');
         } elseif (mb_strlen(trim($data['email'])) < 5) {
             $errors['email'] = $this->l->t('The email must be at least 5 characters long.');
+        } elseif (filter_var(trim($data['email']), FILTER_VALIDATE_EMAIL) === false) {
+            $errors['email'] = $this->l->t('The email address is not valid.');
         } else {
             // d) email: must be unique.
             $existing = $this->mapper->findByEmail(trim($data['email']));

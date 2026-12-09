@@ -23,7 +23,7 @@ class PurchaseValidator {
         $errors = [];
 
         if ($this->isBlank($data['name'] ?? null)) {
-            $errors['name'] = $this->l->t('The field "%s" is required.', ['name']);
+            $errors['name'] = $this->l->t('The field "name" is required.');
         } else {
             $this->checkOptionalString($errors, 'name', $data['name'], self::NAME_MAX_LENGTH);
         }

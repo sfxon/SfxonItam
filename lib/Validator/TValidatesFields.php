@@ -71,16 +71,13 @@ trait TValidatesFields {
         }
 
         if (!is_string($value)) {
-            $errors[$field] = $this->l->t('The field "%s" must be a string.', [$field]);
+            $errors[$field] = $this->l->t('Must be a text.');
 
             return;
         }
 
         if ($maxLength !== null && mb_strlen(trim($value)) > $maxLength) {
-            $errors[$field] = $this->l->t(
-                'The field "%1$s" must not be longer than %2$d characters.',
-                [$field, $maxLength]
-            );
+            $errors[$field] = $this->l->t('The text must not be longer than %d characters.', [$maxLength]);
         }
     }
 
@@ -123,7 +120,7 @@ trait TValidatesFields {
         }
 
         if ($this->toNonNegativeInt($value) === null) {
-            $errors[$field] = $this->l->t('The field "%s" must be a non-negative integer.', [$field]);
+            $errors[$field] = $this->l->t('Must be a whole number of 0 or more.');
         }
     }
 
@@ -142,7 +139,7 @@ trait TValidatesFields {
     ): void {
         if ($this->isBlankReference($value)) {
             if ($required) {
-                $errors[$field] = $this->l->t('The field "%s" is required.', [$field]);
+                $errors[$field] = $this->l->t('This field is required.');
             }
 
             return;
@@ -151,7 +148,7 @@ trait TValidatesFields {
         $id = $this->toPositiveInt($value);
 
         if ($id === null) {
-            $errors[$field] = $this->l->t('The field "%s" must be a valid ID.', [$field]);
+            $errors[$field] = $this->l->t('The selection is invalid.');
 
             return;
         }

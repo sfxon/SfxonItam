@@ -4,11 +4,38 @@ msgstr ""
 "Language: de\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
+msgid "A device status with this name already exists."
+msgstr "Ein Geräte-Status mit diesem Namen existiert bereits."
+
+msgid "A device type with this name already exists."
+msgstr "Ein Geräte-Typ mit diesem Namen existiert bereits."
+
+msgid "A device with this name already exists."
+msgstr "Ein Gerät mit diesem Namen existiert bereits."
+
 msgid "A document could not be uploaded."
 msgstr "Ein Dokument konnte nicht hochgeladen werden."
 
+msgid "A location with this name already exists."
+msgstr "Ein Standort mit diesem Namen existiert bereits."
+
+msgid "A manufacturer with this name already exists."
+msgstr "Ein Hersteller mit diesem Namen existiert bereits."
+
+msgid "A merchant with this name already exists."
+msgstr "Ein Händler mit diesem Namen existiert bereits."
+
+msgid "A position with this name already exists at this location."
+msgstr "An diesem Standort existiert bereits eine Position mit diesem Namen."
+
+msgid "A quantity unit with this name already exists."
+msgstr "Eine Mengeneinheit mit diesem Namen existiert bereits."
+
 msgid "A transaction type with this name already exists."
 msgstr "Ein Geschäftsvorgang-Typ mit diesem Namen existiert bereits."
+
+msgid "A user with this email address already exists."
+msgstr "Ein Mitarbeiter mit dieser E-Mail-Adresse existiert bereits."
 
 msgid "A valid date and time must be selected."
 msgstr "Es müssen ein gültiges Datum und eine gültige Uhrzeit ausgewählt werden."
@@ -523,6 +550,9 @@ msgstr "Muss eine gültige Dezimalzahl sein."
 msgid "Must be a valid integer."
 msgstr "Muss eine gültige Ganzzahl sein."
 
+msgid "Must be a whole number of 0 or more."
+msgstr "Muss eine ganze Zahl ab 0 sein."
+
 msgid "Name"
 msgstr "Name"
 
@@ -801,6 +831,15 @@ msgstr "Das Dokument konnte nicht entfernt werden."
 msgid "The document data is invalid."
 msgstr "Die Dokumentdaten sind ungültig."
 
+msgid "The email address is not valid."
+msgstr "Die E-Mail-Adresse ist ungültig."
+
+msgid "The email must be at least 5 characters long."
+msgstr "Die E-Mail-Adresse muss mindestens 5 Zeichen lang sein."
+
+msgid "The field \"%s\" must be a number."
+msgstr "Das Feld „%s“ muss eine Zahl sein."
+
 msgid "The field \"%1$s\" must not be longer than %2$d characters."
 msgstr "Das Feld „%1$s“ darf nicht länger als %2$d Zeichen sein."
 
@@ -816,6 +855,15 @@ msgstr "Das Feld „%s“ muss ein Text sein."
 msgid "The field \"%s\" must be a valid ID."
 msgstr "Das Feld „%s“ muss eine gültige ID sein."
 
+msgid "The field \"email\" is required."
+msgstr "Das Feld „E-Mail“ ist erforderlich."
+
+msgid "The field \"firstname\" is required."
+msgstr "Das Feld „Vorname“ ist erforderlich."
+
+msgid "The field \"lastname\" is required."
+msgstr "Das Feld „Nachname“ ist erforderlich."
+
 msgid "The file could not be saved."
 msgstr "Die Datei konnte nicht gespeichert werden."
 
@@ -828,6 +876,9 @@ msgstr "Der Dateiname ist zu lang (höchstens {max} Zeichen inklusive Dateiendun
 msgid "The file name must not contain any of these characters: / \\ : * ? \" < > |"
 msgstr "Der Dateiname darf keines dieser Zeichen enthalten: / \\ : * ? \" < > |"
 
+msgid "The firstname must be at least 1 character long."
+msgstr "Der Vorname muss mindestens 1 Zeichen lang sein."
+
 msgid "The fraction part must not exceed %d digits."
 msgstr "Der Nachkommateil darf höchstens %d Stellen haben."
 
@@ -837,8 +888,20 @@ msgstr "Der ganzzahlige Teil darf höchstens %d Stellen haben."
 msgid "The last day of guarantee must not be before the purchase date."
 msgstr "Das Garantieende darf nicht vor dem Kaufdatum liegen."
 
+msgid "The lastname must be at least 1 character long."
+msgstr "Der Nachname muss mindestens 1 Zeichen lang sein."
+
+msgid "The name must be at least %d characters long."
+msgstr "Der Name muss mindestens %d Zeichen lang sein."
+
 msgid "The purchase date must not be in the future."
 msgstr "Das Kaufdatum darf nicht in der Zukunft liegen."
+
+msgid "The selected device status does not exist."
+msgstr "Der gewählte Geräte-Status existiert nicht."
+
+msgid "The selected device type does not exist."
+msgstr "Der gewählte Geräte-Typ existiert nicht."
 
 msgid "The selected entry is no longer available. It may have been changed or removed by someone else in the meantime. Please reload the page and select again."
 msgstr "Der ausgewählte Eintrag ist nicht mehr verfügbar. Er wurde möglicherweise zwischenzeitlich von jemand anderem geändert oder entfernt. Bitte lade die Seite neu und wähle erneut aus."
@@ -855,14 +918,26 @@ msgstr "Die ausgewählte Datei ist nicht mehr verfügbar. Sie wurde möglicherwe
 msgid "The selected merchant does not exist."
 msgstr "Der gewählte Händler existiert nicht."
 
+msgid "The selected position does not exist."
+msgstr "Die gewählte Position existiert nicht."
+
 msgid "The selected purchase does not exist."
 msgstr "Der gewählte Einkauf existiert nicht."
+
+msgid "The selected quantity unit does not exist."
+msgstr "Die gewählte Mengeneinheit existiert nicht."
 
 msgid "The selected transaction does not exist."
 msgstr "Der gewählte Geschäftsvorgang existiert nicht."
 
 msgid "The selected transaction type does not exist."
 msgstr "Der gewählte Geschäftsvorgangs-Typ existiert nicht."
+
+msgid "The selected user does not exist."
+msgstr "Der gewählte Mitarbeiter existiert nicht."
+
+msgid "The selection is invalid."
+msgstr "Die Auswahl ist ungültig."
 
 msgid "The text must not be longer than %d characters."
 msgstr "Der Text darf nicht länger als %d Zeichen sein."
@@ -872,6 +947,12 @@ msgstr "Der Geschäftsvorgang konnte nicht gelöscht werden."
 
 msgid "The transaction date must not be in the future."
 msgstr "Das Datum des Geschäftsvorgangs darf nicht in der Zukunft liegen."
+
+msgid "The value is too large."
+msgstr "Der Wert ist zu groß."
+
+msgid "The value of \"%s\" is too large."
+msgstr "Der Wert von „%s“ ist zu groß."
 
 msgid "There are no transactions yet."
 msgstr "Es gibt noch keine Geschäftsvorgänge."

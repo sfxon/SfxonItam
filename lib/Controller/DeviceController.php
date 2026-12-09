@@ -107,4 +107,17 @@ class DeviceController extends AbstractItamController
     {
         return $this->doUpsert($id);
     }
+
+    /**
+     * Accepts a decimal comma for the quantity ("2,5"), so that the validator and the type cast see "2.5".
+     * Without this, castRequestValue() would silently turn "2,5" into null.
+     */
+    protected function preProcessParams(array $params, ?int $id): array
+    {
+        if (isset($params['quantity']) && is_string($params['quantity'])) {
+            $params['quantity'] = str_replace(',', '.', trim($params['quantity']));
+        }
+
+        return $params;
+    }
 }
