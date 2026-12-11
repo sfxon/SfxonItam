@@ -1,15 +1,17 @@
 <script setup lang="ts">
 
 import * as DeviceService from '@/services/DeviceService'
+import { fetchDeviceType } from '@/services/DeviceTypeService'
+import { previewNumber, type NumberPreview } from '@/services/NumberRangeService'
 import * as services from '@/services/EntityServices'
-import { computed, onMounted, reactive, ref } from 'vue'
+import { computed, onMounted, reactive, ref, watch } from 'vue'
 import NcAppContent from '@nextcloud/vue/components/NcAppContent'
 import NcAppNavigation from '@nextcloud/vue/components/NcAppNavigation'
 import NcAppNavigationList from '@nextcloud/vue/components/NcAppNavigationList'
 import NcAppNavigationNew from '@nextcloud/vue/components/NcAppNavigationNew'
 import NcButton from '@nextcloud/vue/components/NcButton'
 import NcContent from '@nextcloud/vue/components/NcContent'
-import { mdiPlus } from '@mdi/js'
+import { mdiAutorenew, mdiPencil, mdiPlus } from '@mdi/js'
 import { generateUrl } from '@nextcloud/router'
 import { loadState } from '@nextcloud/initial-state'
 import NcNoteCard from '@nextcloud/vue/components/NcNoteCard'
@@ -68,6 +70,66 @@ const deviceId = ref<number | undefined>(
     initialDeviceId ? parseInt(initialDeviceId, 10) : undefined
 )
 const isEditMode = computed(() => !!deviceId.value)
+
+/*
+ * Identifier (name) from the number range.
+ * 'auto':   the identifier is drawn on the server when saving; the editor only shows a preview.
+ * 'manual': the user types the identifier (always the case for saved devices).
+ */
+const numberMode = ref<'auto' | 'manual'>(isEditMode.value ? 'manual' : 'auto')
+const numberPreview = ref<NumberPreview | null>(null)
+const numberPreviewError = ref('')
+const numberPreviewLoading = ref(false)
+let previewRequest = 0
+
+async function refreshNumberPreview(): Promise<void> {
+    if (numberMode.value !== 'auto') {
+        return
+    }
+
+    const requestId = ++previewRequest
+    numberPreviewLoading.value = true
+    numberPreviewError.value = ''
+
+    try {
+        const preview = await previewNumber(selectedDeviceType.value?.id ?? null)
+        if (requestId !== previewRequest) {
+            return // a newer request (type changed again) is on its way
+        }
+        numberPreview.value = preview
+        if (!preview) {
+            numberPreviewError.value = t('sfxonitam', 'No number range is available. Please enter the identifier manually or set up a default number range.')
+        }
+    } catch (e) {
+        if (requestId === previewRequest) {
+            numberPreview.value = null
+            numberPreviewError.value = t('sfxonitam', 'The next number could not be determined.')
+        }
+        console.error('Number preview failed:', e)
+    } finally {
+        if (requestId === previewRequest) {
+            numberPreviewLoading.value = false
+        }
+    }
+}
+
+/** Switch to manual input; the preview is taken over as a starting point. */
+function enterNumberManually(): void {
+    if (numberMode.value === 'auto' && numberPreview.value && !name.value) {
+        name.value = numberPreview.value.number
+    }
+    numberMode.value = 'manual'
+    clearFieldError('name')
+}
+
+function useAutomaticNumber(): void {
+    numberMode.value = 'auto'
+    clearFieldError('name')
+    refreshNumberPreview()
+}
+
+/** Saved devices without identifier (e.g. old data) can still get one from the number range. */
+const canAssignNumber = computed(() => isEditMode.value && numberMode.value === 'manual' && !name.value.trim())
 const breadcrumbs = computed<BreadcrumbItem[]>(() => [
     {
         label: t('sfxonitam', 'Device Management'),
@@ -151,6 +213,9 @@ const entityConfig = {
 const relations = reactive(buildRelations(props.entityDefinitions, entityConfig))
 /* End: relation definition */
 
+// Changing the device type changes the number range, so the preview follows. Manual input is never overwritten.
+watch(() => selectedDeviceType.value?.id, () => refreshNumberPreview())
+
 const foreignEntitySearchConfig = reactive({
     location: {
         searchFn: relatedEntitySearchFns.location,
@@ -187,6 +252,7 @@ async function loadDevice(id: number): Promise<void> {
         serialNumber2.value = d.serialNumber2 ?? ''
         deviceImage.setFromExisting(d.imageFileId ?? null)
         customFieldInitialValues.value = d.customFields ?? {}
+        numberMode.value = 'manual'
     } catch (e: any) {
         generalError.value = t('sfxonitam', 'Could not load device.')
         console.error('Error while loading device:', e)
@@ -222,14 +288,25 @@ function onPurchaseChanged(newPurchaseId: number | null) {
 }
 
 async function save() {
+    const usedAutoNumber = numberMode.value === 'auto'
     const id = await submitForm()
 
-    if (id !== false && !isEditMode.value) {
+    if (id === false) {
+        return
+    }
+
+    if (!isEditMode.value) {
         deviceId.value = id
 
         const url = new URL(window.location.href)
         url.searchParams.set('deviceId', String(id))
+        url.searchParams.delete('deviceTypeId')
         window.history.replaceState(window.history.state, '', url)
+    }
+
+    // Reload, so the identifier generated on the server is shown (and barcode/QR code appear).
+    if (usedAutoNumber) {
+        await loadDevice(id)
     }
 }
 
@@ -245,7 +322,10 @@ async function saveAndNew() {
     const submitSuccess = await submitForm()
     
     if (submitSuccess !== false) {
+        // Keep the device type, so a series of devices (e.g. 10 laptops) can be entered quickly.
+        const typeId = selectedDeviceType.value?.id
         window.location.href = generateUrl('/apps/sfxonitam/device/detail')
+            + (typeId ? `?deviceTypeId=${encodeURIComponent(String(typeId))}` : '')
     }
 }
 
@@ -274,7 +354,9 @@ async function submitForm() {
         description: description.value,
         imageFileId: deviceImage.fileId,
         itamUserId: selectedItamUser.value?.id ?? null,
-        name: name.value,
+        // In auto mode the server draws the identifier from the device type's number range.
+        autoNumber: numberMode.value === 'auto',
+        name: numberMode.value === 'auto' ? null : name.value,
         positionId: selectedPosition.value?.id ?? null,
         quantity: quantity.value,
         quantityUnitId: selectedQuantityUnit.value?.id ?? null,
@@ -314,9 +396,33 @@ async function submitForm() {
     return false
 }
 
+/** "Save & New" passes the previous device type along. */
+async function preselectDeviceTypeFromUrl(): Promise<void> {
+    const typeId = new URLSearchParams(window.location.search).get('deviceTypeId')
+    if (!typeId) {
+        return
+    }
+    try {
+        const data = await fetchDeviceType(parseInt(typeId, 10))
+        selectedDeviceType.value = {
+            id: data.mainData.id ?? typeId,
+            label: data.mainData.name ?? '',
+        }
+    } catch (e) {
+        console.error('Could not preselect device type:', e)
+    }
+}
+
 onMounted(async () => {
     if (deviceId.value) {
         await loadDevice(deviceId.value)
+        return
+    }
+
+    await preselectDeviceTypeFromUrl()
+    // The watcher handles the preview when a type was preselected; otherwise show the default range.
+    if (!selectedDeviceType.value) {
+        await refreshNumberPreview()
     }
 })
 </script>
@@ -369,16 +475,71 @@ onMounted(async () => {
 
                                 <!-- General device fields -->
                                 <div :class="$style.sfxonFormSection1Fields">
-                                    <SfxonEditorFormInput
-                                        field="name"
-                                        id="name"
-                                        v-model="name"
-                                        :label="t('sfxonitam', 'Device Identifier') + ':'"
-                                        type="text"
-                                        :placeholder="t('sfxonitam', 'e.g. JP001')"
-                                        @input="clearFieldError('name')"
-                                        :fieldError="fieldErrors.name"
+                                    <!-- Device type first: it determines the number range for the identifier. -->
+                                    <SfxonEditorFormEntitySelect
+                                        :addRecordFn="() => openAddEntityDialog({ entity: 'deviceType' })"
+                                        field="deviceTypeId"
+                                        :fieldError="fieldErrors.deviceTypeId"
+                                        id="device-type-select"
+                                        @input="clearFieldError('deviceTypeId')"
+                                        :label="t('sfxonitam', 'Device Type') + ':'"
+                                        :options="relatedEntityData.deviceType"
+                                        :searchFn="relatedEntitySearchFns.deviceType"
+                                        trackBy="id"
+                                        v-model="selectedDeviceType"
                                     />
+
+                                    <!-- Identifier: automatic (preview) or manual -->
+                                    <div v-if="numberMode === 'auto'" :class="$style.autoNumber">
+                                        <span :class="$style.autoNumberLabel">
+                                            {{ t('sfxonitam', 'Device Identifier') }}:
+                                        </span>
+                                        <div
+                                            :class="[$style.autoNumberBox, { [$style.autoNumberBoxError]: numberPreviewError || fieldErrors.name }]"
+                                            aria-live="polite"
+                                        >
+                                            <div :class="$style.autoNumberText">
+                                                <span :class="[$style.autoNumberValue, { [$style.autoNumberLoading]: numberPreviewLoading }]">
+                                                    {{ numberPreview?.number ?? '–' }}
+                                                </span>
+                                                <span v-if="numberPreview" :class="$style.autoNumberMeta">
+                                                    {{ t('sfxonitam', 'Assigned when saving from number range "{range}"', { range: numberPreview.rangeName }) }}
+                                                </span>
+                                            </div>
+                                            <NcButton variant="tertiary" @click="enterNumberManually">
+                                                <template #icon>
+                                                    <NcIconSvgWrapper :path="mdiPencil" :size="20" />
+                                                </template>
+                                                {{ t('sfxonitam', 'Enter manually') }}
+                                            </NcButton>
+                                        </div>
+                                        <p v-if="numberPreviewError || fieldErrors.name" :class="$style.autoNumberError">
+                                            {{ numberPreviewError || fieldErrors.name }}
+                                        </p>
+                                    </div>
+
+                                    <template v-else>
+                                        <SfxonEditorFormInput
+                                            field="name"
+                                            id="name"
+                                            v-model="name"
+                                            :label="t('sfxonitam', 'Device Identifier') + ':'"
+                                            type="text"
+                                            :placeholder="t('sfxonitam', 'e.g. JP001')"
+                                            @input="clearFieldError('name')"
+                                            :fieldError="fieldErrors.name"
+                                        />
+                                        <div v-if="!isEditMode || canAssignNumber" :class="$style.autoNumberSwitch">
+                                            <NcButton variant="tertiary" @click="useAutomaticNumber">
+                                                <template #icon>
+                                                    <NcIconSvgWrapper :path="mdiAutorenew" :size="20" />
+                                                </template>
+                                                {{ isEditMode
+                                                    ? t('sfxonitam', 'Assign number from number range')
+                                                    : t('sfxonitam', 'Use automatic number') }}
+                                            </NcButton>
+                                        </div>
+                                    </template>
 
                                     <SfxonEditorFormInput
                                         field="quantity"
@@ -511,19 +672,6 @@ onMounted(async () => {
                                 :searchFn="relatedEntitySearchFns.deviceStatus"
                                 trackBy="id"
                                 v-model="selectedDeviceStatus"
-                            />
-
-                            <SfxonEditorFormEntitySelect
-                                :addRecordFn="() => openAddEntityDialog({ entity: 'deviceType' })"
-                                field="deviceTypeId"
-                                :fieldError="fieldErrors.deviceTypeId"
-                                id="device-type-select"
-                                @input="clearFieldError('deviceTypeId')"
-                                :label="t('sfxonitam', 'Device Type') + ':'"
-                                :options="relatedEntityData.deviceType"
-                                :searchFn="relatedEntitySearchFns.deviceType"
-                                trackBy="id"
-                                v-model="selectedDeviceType"
                             />
 
                             <div :class="$style.sfxonFormColumnDescription">
@@ -790,5 +938,71 @@ onMounted(async () => {
 .sfxonModalDialogErrorMsg :global(span.icon-vue) {
     align-self: start;
     padding-top: 3px;
+}
+
+/* Identifier from number range */
+.autoNumber {
+    margin-bottom: 1rem;
+}
+
+.autoNumberLabel {
+    display: block;
+    margin-bottom: 0.25rem;
+}
+
+.autoNumberBox {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.5rem 0.5rem 0.5rem 0.75rem;
+    border: 2px dashed var(--color-border-maxcontrast);
+    border-radius: var(--border-radius-large);
+    background: var(--color-background-hover);
+}
+
+.autoNumberBoxError {
+    border-color: var(--color-error);
+}
+
+.autoNumberText {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.autoNumberValue {
+    font-size: 1.25em;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-text-maxcontrast);
+    transition: opacity 0.15s ease;
+}
+
+.autoNumberLoading {
+    opacity: 0.4;
+}
+
+.autoNumberMeta {
+    font-size: 0.85em;
+    color: var(--color-text-maxcontrast);
+}
+
+.autoNumberError {
+    margin-top: 0.25rem;
+    color: var(--color-error-text);
+    font-size: 0.9em;
+}
+
+.autoNumberSwitch {
+    margin: -0.5rem 0 1rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .autoNumberValue {
+        transition: none;
+    }
 }
 </style>

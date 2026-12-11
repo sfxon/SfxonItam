@@ -39,6 +39,9 @@ function navigateToPage(pageName: String) {
         case 'manufacturers':
             window.location.href = generateUrl(`/apps/sfxonitam/manufacturer`)
             break
+        case 'numberRanges':
+            window.location.href = generateUrl(`/apps/sfxonitam/number-range`)
+            break
         case 'merchants':
             window.location.href = generateUrl(`/apps/sfxonitam/merchant`)
             break
@@ -62,6 +65,7 @@ function navigateToPage(pageName: String) {
     <NcAppNavigationList aria-labelledby="stammdaten-heading">
         <NcAppNavigationItem :name="t('sfxonitam', 'Device Status')" @click="navigateToPage('deviceStatis')" :active="currentPage == 'deviceStatis'" />
         <NcAppNavigationItem :name="t('sfxonitam', 'Device Types')" @click="navigateToPage('deviceTypes')" :active="currentPage == 'deviceTypes'" />
+        <NcAppNavigationItem :name="t('sfxonitam', 'Number Ranges')" @click="navigateToPage('numberRanges')" :active="currentPage == 'numberRanges'" />
         <NcAppNavigationItem :name="t('sfxonitam', 'Merchants')" @click="navigateToPage('merchants')" :active="currentPage == 'merchants'" />
         <NcAppNavigationItem :name="t('sfxonitam', 'Manufacturers')" @click="navigateToPage('manufacturers')" :active="currentPage == 'manufacturers'" />
         <NcAppNavigationItem :name="t('sfxonitam', 'Quantity Units')" @click="navigateToPage('quantityUnits')" :active="currentPage == 'quantityUnits'" />

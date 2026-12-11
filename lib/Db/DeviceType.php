@@ -10,6 +10,8 @@ use OCP\AppFramework\Db\Entity;
  * @method void setName(string|null $name)
  * @method int|null getManufacturerId()
  * @method void setManufacturerId(int|null $manufacturerId)
+ * @method int|null getNumberRangeId()
+ * @method void setNumberRangeId(int|null $numberRangeId)
  * @method string|null getComment()
  * @method void setComment(string|null $comment)
  * @method int|null getImageFileId()
@@ -21,6 +23,7 @@ class DeviceType extends Entity implements \JsonSerializable, ISortableEntity {
 
     protected ?string $name = null;
     protected ?int $manufacturerId = null;
+    protected ?int $numberRangeId = null;
     protected ?string $comment = null;
     protected ?int $imageFileId = null;
     protected ?string $iconKey = null;
@@ -28,6 +31,7 @@ class DeviceType extends Entity implements \JsonSerializable, ISortableEntity {
     public function __construct() {
         $this->addType('id', 'integer');
         $this->addType('imageFileId', 'integer');
+        $this->addType('numberRangeId', 'integer');
     }
 
     /**
@@ -83,6 +87,21 @@ class DeviceType extends Entity implements \JsonSerializable, ISortableEntity {
                 'length' => null,
                 'name' => 'manufacturer_id',
                 'propertyName' => 'manufacturerId',
+                'type' => 'foreignKey',
+                'requiredOnCreate' => false,
+                'requiredOnUpdate' => false,
+                'unique' => false,
+            ],
+            [
+                'dbType' => 'BIGINT',
+                'defaultValue' => NULL,
+                'filterType' => 'in',
+                'foreignEntity' => 'numberRange',
+                'index' => true,
+                'label' => 'Number Range',
+                'length' => null,
+                'name' => 'number_range_id',
+                'propertyName' => 'numberRangeId',
                 'type' => 'foreignKey',
                 'requiredOnCreate' => false,
                 'requiredOnUpdate' => false,

@@ -21,6 +21,8 @@ export default createAppConfig(
         manufacturerEditor: resolve(join('src', 'views', 'ManufacturerEditor', 'index.ts')),
         merchantList: resolve(join('src', 'views', 'MerchantList', 'index.ts')),
         merchantEditor: resolve(join('src', 'views', 'MerchantEditor', 'index.ts')),
+        numberRangeList: resolve(join('src', 'views', 'NumberRangeList', 'index.ts')),
+        numberRangeEditor: resolve(join('src', 'views', 'NumberRangeEditor', 'index.ts')),
         positionList: resolve(join('src', 'views', 'PositionList', 'index.ts')),
         positionEditor: resolve(join('src', 'views', 'PositionEditor', 'index.ts')),
         quantityUnitList: resolve(join('src', 'views', 'QuantityUnitList', 'index.ts')),

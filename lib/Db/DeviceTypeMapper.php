@@ -12,7 +12,8 @@ class DeviceTypeMapper extends EntityMapperAbstract
     private const TABLE_NAME = 'sfxon_device_type';
     private const TABLE_ALIAS = 'dt';
     private array $allowedEntityIdFields = [
-        'manufacturer_id'
+        'manufacturer_id',
+        'number_range_id',
     ];
     private array $allowedSortColumns = [
         'name',

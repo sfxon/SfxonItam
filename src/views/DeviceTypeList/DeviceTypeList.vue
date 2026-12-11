@@ -75,6 +75,7 @@ const staticColumns = [
     },
     col.text('name', t('sfxonitam', 'Name')),
     col.relation('manufacturerId', t('sfxonitam', 'Manufacturer')),
+    col.relation('numberRangeId', t('sfxonitam', 'Number Range'), { sortable: false }),
     col.text('comment', t('sfxonitam', 'Comment'), { sortable: false }),
     col.actions(t('sfxonitam', 'Action')),
 ]
@@ -82,12 +83,13 @@ const columns = computed(() => [
     ...staticColumns,
     ...customFieldColumns(props.customFields ?? [], noopCellMounted, deviceTypeUrl),
 ])
-const defaultColumns = ['icon', 'name', 'manufacturerId', '#actions']
+const defaultColumns = ['icon', 'name', 'manufacturerId', 'numberRangeId', '#actions']
 const { orderedColumns, showModal: columnOrderModalOpen, onSaved } = useColumnOrder(VIEW_ID, columns, defaultColumns)
 registerCustomFieldFilterOptions(props.customFields ?? [], relatedEntityData, relatedEntitySearchFns)
 const filterFields = computed(() => [
     col.textFilter('name', t('sfxonitam', 'Name')),
     col.relationFilter('manufacturerId', t('sfxonitam', 'Manufacturer')),
+    col.relationFilter('numberRangeId', t('sfxonitam', 'Number Range')),
     ...customFieldFilters(props.customFields ?? [], (entity) => entity in relatedEntityData),
 ])
 

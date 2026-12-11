@@ -12,6 +12,7 @@ final class EntityRegistry
         LocationDefinition::KEY => LocationDefinition::class,
         ManufacturerDefinition::KEY => ManufacturerDefinition::class,
         MerchantDefinition::KEY => MerchantDefinition::class,
+        NumberRangeDefinition::KEY => NumberRangeDefinition::class,
         PositionDefinition::KEY => PositionDefinition::class,
         PurchaseDefinition::KEY => PurchaseDefinition::class,
         QuantityUnitDefinition::KEY => QuantityUnitDefinition::class,

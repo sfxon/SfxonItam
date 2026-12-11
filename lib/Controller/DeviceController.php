@@ -9,6 +9,7 @@ use OCA\SfxonItam\Service\CustomFieldService;
 use OCA\SfxonItam\Service\DeleteGuardService;
 use OCA\SfxonItam\Service\DeviceService;
 use OCA\SfxonItam\Service\ListViewSettingsService;
+use OCA\SfxonItam\Service\NumberRangeService;
 use OCP\AppFramework\Http\Attribute\FrontpageRoute;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\AppFramework\Http\Attribute\OpenAPI;
@@ -23,6 +24,8 @@ use OCP\IRequest;
  */
 class DeviceController extends AbstractItamController
 {
+    private ?string $allocatedNumber = null;
+
     public function __construct(
         string $appName,
         IRequest $request,
@@ -33,7 +36,8 @@ class DeviceController extends AbstractItamController
         IInitialState $initialState,
         DeviceDefinition $definition,
         EntityRegistry $entityRegistry,
-        DeleteGuardService $deleteGuardService)
+        DeleteGuardService $deleteGuardService,
+        private NumberRangeService $numberRangeService)
     {
         parent::__construct(
             $appName,
@@ -90,7 +94,7 @@ class DeviceController extends AbstractItamController
     #[FrontpageRoute(verb: 'POST', url: '/device/save')]
     public function save(): DataResponse
     {
-        return $this->doUpsert();
+        return $this->upsertWithNumber(null);
     }
 
     #[NoCSRFRequired]
@@ -105,7 +109,50 @@ class DeviceController extends AbstractItamController
     #[FrontpageRoute(verb: 'PUT', url: '/device/{id}')]
     public function update(int $id): DataResponse
     {
-        return $this->doUpsert($id);
+        return $this->upsertWithNumber($id);
+    }
+
+    /**
+     * autoNumber = true:  the identifier (name) is drawn from the number range of the selected
+     *                     device type (or the default range) inside the save transaction.
+     *                     If validation or saving fails, the counter is rolled back.
+     * autoNumber = false: the identifier entered by the user is used; it only has to be unique.
+     *
+     * On update, autoNumber is used by the "Assign number" button for devices without an identifier.
+     */
+    private function upsertWithNumber(?int $id): DataResponse
+    {
+        $autoNumber = filter_var($this->request->getParam('autoNumber', false), FILTER_VALIDATE_BOOLEAN);
+
+        if (!$autoNumber) {
+            $name = trim((string)$this->request->getParam('name', ''));
+
+            if ($this->numberRangeService->isDeviceNameTaken($name, $id)) {
+                return $this->validationErrorResponse(['name' => $this->numberRangeService->deviceNameTakenMessage()]);
+            }
+
+            return $this->doUpsert($id);
+        }
+
+        $deviceTypeId = $this->request->getParam('deviceTypeId');
+        $deviceTypeId = ($deviceTypeId === null || $deviceTypeId === '') ? null : (int)$deviceTypeId;
+
+        try {
+            return $this->numberRangeService->runWithNumber(
+                $deviceTypeId,
+                function (string $number) use ($id): DataResponse {
+                    $this->allocatedNumber = $number;
+                    return $this->doUpsert($id);
+                },
+                static fn (DataResponse $response): bool =>
+                    $response->getStatus() < 400 && (($response->getData()['status'] ?? null) !== 'error'),
+            );
+        } catch (\RuntimeException $e) {
+            // e.g. no default number range: shown at the identifier field.
+            return $this->validationErrorResponse(['name' => $e->getMessage()]);
+        } finally {
+            $this->allocatedNumber = null;
+        }
     }
 
     /**
@@ -117,6 +164,17 @@ class DeviceController extends AbstractItamController
         if (isset($params['quantity']) && is_string($params['quantity'])) {
             $params['quantity'] = str_replace(',', '.', trim($params['quantity']));
         }
+
+        if ($this->allocatedNumber !== null) {
+            // Only in automatic mode (autoNumber = true): the number drawn from the number range replaces
+            // the empty name the client sent.
+            $params['name'] = $this->allocatedNumber;
+        } elseif (isset($params['name']) && is_string($params['name'])) {
+            // Manual mode: the identifier typed by the user is kept as entered, only surrounding spaces are removed,
+            // so that it matches what the duplicate check in upsertWithNumber() compared.
+            $params['name'] = trim($params['name']);
+        }
+        unset($params['autoNumber']);
 
         return $params;
     }

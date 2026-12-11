@@ -10,7 +10,7 @@ use OCP\DB\Types;
 use OCP\Migration\IOutput;
 use OCP\Migration\SimpleMigrationStep;
 
-class Version010100Date20260430074070 extends SimpleMigrationStep {
+class Version010100Date20260507161000 extends SimpleMigrationStep {
     /**
      * @param IOutput $output
      * @param Closure $schemaClosure The `\Closure` returns a `ISchemaWrapper`
@@ -29,8 +29,8 @@ class Version010100Date20260430074070 extends SimpleMigrationStep {
         /** @var ISchemaWrapper $schema */
         $schema = $schemaClosure();
 
-        if (!$schema->hasTable('sfxon_location')) {
-            $table = $schema->createTable('sfxon_location');
+        if (!$schema->hasTable('sfxon_device_type')) {
+            $table = $schema->createTable('sfxon_device_type');
             
             $table->addColumn('id', Types::BIGINT, [
                 'autoincrement' => true,
@@ -46,6 +46,18 @@ class Version010100Date20260430074070 extends SimpleMigrationStep {
 
             $table->addColumn('comment', Types::TEXT, [
                 'notnull' => false,
+            ]);
+
+            $table->addColumn('image_file_id', Types::BIGINT, [
+                'notnull' => false,
+                'default' => null,
+                'unsigned' => true,
+            ]);
+
+            $table->addColumn('icon_key', Types::STRING, [
+                    'notnull' => false,
+                    'default' => null,
+                    'length' => 100,
             ]);
 
             $table->setPrimaryKey(['id']);

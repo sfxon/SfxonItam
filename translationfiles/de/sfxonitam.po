@@ -4,6 +4,9 @@ msgstr ""
 "Language: de\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
+msgid "(via default)"
+msgstr "(über Standard)"
+
 msgid "A device status with this name already exists."
 msgstr "Ein Geräte-Status mit diesem Namen existiert bereits."
 
@@ -24,6 +27,9 @@ msgstr "Ein Hersteller mit diesem Namen existiert bereits."
 
 msgid "A merchant with this name already exists."
 msgstr "Ein Händler mit diesem Namen existiert bereits."
+
+msgid "A number range with this name already exists."
+msgstr "Ein Nummernkreis mit diesem Namen existiert bereits."
 
 msgid "A position with this name already exists at this location."
 msgstr "An diesem Standort existiert bereits eine Position mit diesem Namen."
@@ -79,6 +85,9 @@ msgstr "Händler hinzufügen"
 msgid "Add new entry (Alt+N)"
 msgstr "Neuen Eintrag hinzufügen (Alt+N)"
 
+msgid "Add Number Range"
+msgstr "Nummernkreis hinzufügen"
+
 msgid "Add Position"
 msgstr "Position hinzufügen"
 
@@ -109,6 +118,9 @@ msgstr "Anlagennummer"
 msgid "Assign"
 msgstr "Zuordnen"
 
+msgid "Assign number from number range"
+msgstr "Nummer aus Nummernkreis vergeben"
+
 msgid "Assign purchase"
 msgstr "Einkauf zuordnen"
 
@@ -120,6 +132,9 @@ msgstr "Ein Fehler ist aufgetreten. Bitte versuche es erneut. Weitere Details fi
 
 msgid "Assigned purchase"
 msgstr "Zugeordneter Einkauf"
+
+msgid "Assigned when saving from number range \"{range}\""
+msgstr "Wird beim Speichern aus Nummernkreis „{range}“ vergeben"
 
 msgid "Available columns"
 msgstr "Verfügbare Spalten"
@@ -141,6 +156,9 @@ msgstr "Abbrechen"
 
 msgid "Cannot delete. There are still device types assigned to this manufacturer."
 msgstr "Löschen nicht möglich. Diesem Hersteller sind noch Geräte-Typen zugeordnet."
+
+msgid "Cannot delete. There are still device types assigned to this number range."
+msgstr "Löschen nicht möglich. Diesem Nummernkreis sind noch Geräte-Typen zugeordnet."
 
 msgid "Cannot delete. There are still devices assigned to this device type."
 msgstr "Löschen nicht möglich. Diesem Geräte-Typ sind noch Geräte zugeordnet."
@@ -187,6 +205,9 @@ msgstr "Das Gerät konnte nicht geladen werden."
 msgid "Could not load custom field."
 msgstr "Das benutzerdefinierte Feld konnte nicht geladen werden."
 
+msgid "Could not load number range."
+msgstr "Nummernkreis konnte nicht geladen werden."
+
 msgid "Could not load purchase data."
 msgstr "Einkaufdaten konnten nicht geladen werden."
 
@@ -204,6 +225,9 @@ msgstr "Geschäftsvorgang-Typen konnten nicht geladen werden."
 
 msgid "Could not save the changes."
 msgstr "Die Änderungen konnten nicht gespeichert werden."
+
+msgid "Could not set the default number range."
+msgstr "Der Standard-Nummernkreis konnte nicht festgelegt werden."
 
 msgid "Create"
 msgstr "Erstellen"
@@ -238,6 +262,12 @@ msgstr "Datum & Uhrzeit"
 msgid "Decimal"
 msgstr "Dezimalzahl"
 
+msgid "Default"
+msgstr "Standard"
+
+msgid "Default number range"
+msgstr "Standard-Nummernkreis"
+
 msgid "Delete"
 msgstr "Löschen"
 
@@ -264,6 +294,9 @@ msgstr "Hersteller löschen"
 
 msgid "Delete merchant"
 msgstr "Händler löschen"
+
+msgid "Delete number range"
+msgstr "Nummernkreis löschen"
 
 msgid "Delete position"
 msgstr "Position löschen"
@@ -316,6 +349,18 @@ msgstr "Geräte-Typen"
 msgid "Device Type could not be loaded."
 msgstr "Der Geräte-Typ konnte nicht geladen werden."
 
+msgid "Device types without an assigned number range use the default range."
+msgstr "Geräte-Typen ohne zugeordneten Nummernkreis verwenden den Standard-Nummernkreis."
+
+msgid "Devices with this prefix already exist up to number {n}."
+msgstr "Es gibt bereits Geräte mit diesem Präfix bis zur Nummer {n}."
+
+msgid "Digits"
+msgstr "Stellen"
+
+msgid "Digits must be between %1$d and %2$d."
+msgstr "Die Stellenanzahl muss zwischen %1$d und %2$d liegen."
+
 msgid "Disposal"
 msgstr "Entsorgung"
 
@@ -355,6 +400,9 @@ msgstr "Kann bearbeitet werden"
 msgid "Email"
 msgstr "E-Mail"
 
+msgid "Enter manually"
+msgstr "Manuell eingeben"
+
 msgid "Entity Name"
 msgstr "Entitätsname"
 
@@ -381,6 +429,9 @@ msgstr "Fehler beim Laden der Hersteller."
 
 msgid "Error on loading merchants."
 msgstr "Fehler beim Laden der Händler."
+
+msgid "Error on loading number ranges."
+msgstr "Fehler beim Laden der Nummernkreise."
 
 msgid "Error on loading positions."
 msgstr "Fehler beim Laden der Positionen."
@@ -499,6 +550,12 @@ msgstr "Standorte"
 msgid "Location could not be loaded."
 msgstr "Der Standort konnte nicht geladen werden."
 
+msgid "Make default"
+msgstr "Als Standard festlegen"
+
+msgid "Manage number ranges"
+msgstr "Nummernkreise verwalten"
+
 msgid "Manufacturer"
 msgstr "Hersteller"
 
@@ -559,6 +616,12 @@ msgstr "Name"
 msgid "Network device"
 msgstr "Netzwerkgerät"
 
+msgid "New devices of this type get their identifier from this number range. Several device types can share one range."
+msgstr "Neue Geräte dieses Typs erhalten ihre Kennung aus diesem Nummernkreis. Mehrere Geräte-Typen können sich einen Nummernkreis teilen."
+
+msgid "Next number"
+msgstr "Nächste Nummer"
+
 msgid "No"
 msgstr "Nein"
 
@@ -567,6 +630,12 @@ msgstr "Keine Spalten aktiv"
 
 msgid "No date"
 msgstr "Kein Datum"
+
+msgid "No default number range is configured."
+msgstr "Es ist kein Standard-Nummernkreis eingerichtet."
+
+msgid "No device type uses this number range yet. Assign it in the device type editor."
+msgstr "Noch kein Geräte-Typ verwendet diesen Nummernkreis. Ordne ihn im Geräte-Typ zu."
 
 msgid "No file selected"
 msgstr "Keine Datei ausgewählt"
@@ -579,6 +648,12 @@ msgstr "Noch keine Elemente hinzugefügt"
 
 msgid "No elements added yet. Add fields or text to compose the label."
 msgstr "Noch keine Elemente hinzugefügt. Felder oder Text hinzufügen, um die Bezeichnung zusammenzusetzen."
+
+msgid "No number range is available. Please enter the identifier manually or set up a default number range."
+msgstr "Es ist kein Nummernkreis verfügbar. Bitte gib die Kennung manuell ein oder richte einen Standard-Nummernkreis ein."
+
+msgid "No number range selected: new devices of this type use the default number range."
+msgstr "Kein Nummernkreis ausgewählt: Neue Geräte dieses Typs verwenden den Standard-Nummernkreis."
 
 msgid "No purchase is assigned to this device yet. Choose an existing purchase above or add the first transaction."
 msgstr "Diesem Gerät ist noch kein Einkauf zugeordnet. Wähle oben einen vorhandenen Einkauf aus oder füge den ersten Geschäftsvorgang hinzu."
@@ -600,6 +675,21 @@ msgstr "Nicht genügend Speicherplatz verfügbar."
 
 msgid "Number"
 msgstr "Nummer"
+
+msgid "Number Range"
+msgstr "Nummernkreis"
+
+msgid "Number range not found."
+msgstr "Nummernkreis nicht gefunden."
+
+msgid "Number Ranges"
+msgstr "Nummernkreise"
+
+msgid "Numbers have already been issued from this range, so it cannot be deleted."
+msgstr "Aus diesem Nummernkreis wurden bereits Nummern vergeben, er kann daher nicht gelöscht werden."
+
+msgid "Numbers have already been issued from this range. Prefix, digits and start value can no longer be changed, so that existing numbers stay unique."
+msgstr "Aus diesem Nummernkreis wurden bereits Nummern vergeben. Präfix, Stellen und Startwert können nicht mehr geändert werden, damit vorhandene Nummern eindeutig bleiben."
 
 msgid "Only one decimal separator (\".\" or \",\") is allowed."
 msgstr "Es ist nur ein Dezimaltrennzeichen („.“ oder „,“) erlaubt."
@@ -648,6 +738,9 @@ msgstr "Die Position konnte nicht geladen werden."
 
 msgid "Positions"
 msgstr "Positionen"
+
+msgid "Prefix"
+msgstr "Präfix"
 
 msgid "Preview"
 msgstr "Vorschau"
@@ -792,6 +885,12 @@ msgstr "Reihenfolge"
 msgid "Standard icon"
 msgstr "Standard-Symbol"
 
+msgid "Start at {n}"
+msgstr "Bei {n} beginnen"
+
+msgid "Start value"
+msgstr "Startwert"
+
 msgid "Storage"
 msgstr "Speicher"
 
@@ -822,6 +921,9 @@ msgstr "Text (z. B. Leerzeichen, Klammer, Bindestrich)"
 msgid "The date must be in the format YYYY-MM-DD."
 msgstr "Das Datum muss das Format JJJJ-MM-TT haben."
 
+msgid "The default number range cannot be deleted. Make another range the default first."
+msgstr "Der Standard-Nummernkreis kann nicht gelöscht werden. Lege zuerst einen anderen Nummernkreis als Standard fest."
+
 msgid "The device does not exist."
 msgstr "Das Gerät existiert nicht."
 
@@ -836,6 +938,9 @@ msgstr "Die E-Mail-Adresse ist ungültig."
 
 msgid "The email must be at least 5 characters long."
 msgstr "Die E-Mail-Adresse muss mindestens 5 Zeichen lang sein."
+
+msgid "The field \"prefix\" is required."
+msgstr "Das Feld „Präfix“ ist erforderlich."
 
 msgid "The field \"%s\" must be a number."
 msgstr "Das Feld „%s“ muss eine Zahl sein."
@@ -894,6 +999,24 @@ msgstr "Der Nachname muss mindestens 1 Zeichen lang sein."
 msgid "The name must be at least %d characters long."
 msgstr "Der Name muss mindestens %d Zeichen lang sein."
 
+msgid "The next number could not be determined."
+msgstr "Die nächste Nummer konnte nicht ermittelt werden."
+
+msgid "The number of digits can no longer be changed because numbers have already been issued."
+msgstr "Die Stellenanzahl kann nicht mehr geändert werden, weil bereits Nummern vergeben wurden."
+
+msgid "The prefix can no longer be changed because numbers have already been issued."
+msgstr "Das Präfix kann nicht mehr geändert werden, weil bereits Nummern vergeben wurden."
+
+msgid "The prefix may have at most %d characters."
+msgstr "Das Präfix darf höchstens %d Zeichen lang sein."
+
+msgid "The prefix may only contain letters A–Z, digits, \"-\" and \"_\"."
+msgstr "Das Präfix darf nur Buchstaben von A–Z, Ziffern, „-“ und „_“ enthalten."
+
+msgid "The prefix must not start or end with a digit, otherwise numbers of different ranges could overlap."
+msgstr "Das Präfix darf nicht mit einer Ziffer beginnen oder enden, sonst könnten sich Nummern verschiedener Nummernkreise überschneiden."
+
 msgid "The purchase date must not be in the future."
 msgstr "Das Kaufdatum darf nicht in der Zukunft liegen."
 
@@ -918,6 +1041,9 @@ msgstr "Die ausgewählte Datei ist nicht mehr verfügbar. Sie wurde möglicherwe
 msgid "The selected merchant does not exist."
 msgstr "Der gewählte Händler existiert nicht."
 
+msgid "The selected number range does not exist."
+msgstr "Der ausgewählte Nummernkreis existiert nicht."
+
 msgid "The selected position does not exist."
 msgstr "Die gewählte Position existiert nicht."
 
@@ -938,6 +1064,12 @@ msgstr "Der gewählte Mitarbeiter existiert nicht."
 
 msgid "The selection is invalid."
 msgstr "Die Auswahl ist ungültig."
+
+msgid "The start value can no longer be changed because numbers have already been issued."
+msgstr "Der Startwert kann nicht mehr geändert werden, weil bereits Nummern vergeben wurden."
+
+msgid "The start value must be a whole number of 0 or more."
+msgstr "Der Startwert muss eine ganze Zahl ab 0 sein."
 
 msgid "The text must not be longer than %d characters."
 msgstr "Der Text darf nicht länger als %d Zeichen sein."
@@ -966,8 +1098,14 @@ msgstr "Dieses Feld ist erforderlich."
 msgid "This file type is not allowed."
 msgstr "Dieser Dateityp ist nicht erlaubt."
 
+msgid "This identifier is already used by another device."
+msgstr "Diese Kennung wird bereits von einem anderen Gerät verwendet."
+
 msgid "This merchant is referenced by purchases and cannot be deleted."
 msgstr "Dieser Händler wird von Einkäufen verwendet und kann nicht gelöscht werden."
+
+msgid "This prefix is already used by another number range."
+msgstr "Dieses Präfix wird bereits von einem anderen Nummernkreis verwendet."
 
 msgid "This purchase is still assigned to at least one device and cannot be deleted."
 msgstr "Dieser Einkauf ist noch mindestens einem Gerät zugeordnet und kann nicht gelöscht werden."
@@ -1011,8 +1149,14 @@ msgstr "Aktualisieren"
 msgid "Upload new file"
 msgstr "Neue Datei hochladen"
 
+msgid "Use automatic number"
+msgstr "Automatische Nummer verwenden"
+
 msgid "Use this section to add seller, purchase date, guarantee information and documents"
 msgstr "Hier kannst du Verkäufer, Kaufdatum, Garantieangaben und Dokumente hinzufügen"
+
+msgid "Used by device types"
+msgstr "Verwendet von Geräte-Typen"
 
 msgid "User"
 msgstr "Mitarbeiter"
@@ -1044,6 +1188,9 @@ msgstr "z. B. Mustermann"
 msgid "e.g. City of Mindelheim"
 msgstr "z. B. Stadt Mindelheim"
 
+msgid "e.g. Computers"
+msgstr "z. B. Computer"
+
 msgid "e.g. In use"
 msgstr "z. B. In Benutzung"
 
@@ -1070,6 +1217,9 @@ msgstr "z. B. Bestellung 2026-0042"
 
 msgid "e.g. Oishii Desu"
 msgstr "z. B. Oishii Desu"
+
+msgid "e.g. PC-"
+msgstr "z. B. PC-"
 
 msgid "e.g. Workstation GF03"
 msgstr "z. B. Arbeitsplatz EG03"

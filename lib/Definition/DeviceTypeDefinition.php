@@ -22,8 +22,12 @@ final class DeviceTypeDefinition extends EntityDefinition
             mapperClass: DeviceTypeMapper::class,
             serviceClass: DeviceTypeService::class,
             customFieldGroup: 'sfxon_device_type',
-            listIncludes: ['manufacturer' => []],
-            expectedFields: ['name', 'manufacturerId', 'comment', 'imageFileId', 'iconKey'],
+            listIncludes: [
+                'manufacturer' => [],
+                // Needed by the editor (preselects the number range) and for the label "name – prefix".
+                'numberRange' => ['fields' => ['id', 'name', 'prefix']],
+            ],
+            expectedFields: ['name', 'manufacturerId', 'numberRangeId', 'comment', 'imageFileId', 'iconKey'],
             deleteGuards: [
                 new DeleteGuard(
                     DeviceMapper::class,

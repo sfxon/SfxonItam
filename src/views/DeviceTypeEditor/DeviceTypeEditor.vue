@@ -46,6 +46,7 @@ const props = defineProps({
     },
 })
 const selectedManufacturer = ref<{ id: string; label: string } | null>(null)
+const selectedNumberRange = ref<{ id: string; label: string } | null>(null)
 const comment = ref('')
 const iconKey = ref<string | null>(null)
 const deviceTypeImage = reactive(useSfxonFileUploadField({ folder: 'ITAM-Images', accept: ['image/*'] }))
@@ -104,6 +105,11 @@ const entityConfig = {
         optionsTarget: computed(() => relatedEntityData.manufacturer),
         labelFields: { fields: ['name'] },
     },
+    numberRange: {
+        selectTarget: selectedNumberRange,
+        optionsTarget: computed(() => relatedEntityData.numberRange),
+        labelFields: { fields: ['name', 'prefix'], technique: 'concat', separator: ' – ' },
+    },
 }
 const relations = reactive(buildRelations(props.entityDefinitions, entityConfig))
 
@@ -132,6 +138,8 @@ function onIconSelected(key: string | null) {
     }
 }
 
+const numberRangeOverviewUrl = generateUrl('/apps/sfxonitam/number-range/')
+
 function addItem() {
     window.location.href = generateUrl('/apps/sfxonitam/device-type/detail')
 }
@@ -146,6 +154,7 @@ async function loadDeviceType(id: number): Promise<void> {
         const d = data.mainData
         name.value = d.name ?? ''
         selectedManufacturer.value = relatedEntityData.manufacturer.find(s => s.id == d.manufacturerId) ?? null
+        selectedNumberRange.value = relatedEntityData.numberRange.find(s => s.id == d.numberRangeId) ?? null
         comment.value = d.comment ? d.comment : ''
         iconKey.value = d.iconKey ?? null
         deviceTypeImage.setFromExisting(d.imageFileId ?? null)
@@ -225,6 +234,7 @@ async function submitForm() {
     const payload = {
         name: name.value,
         manufacturerId: selectedManufacturer.value?.id ?? null,
+        numberRangeId: selectedNumberRange.value?.id ?? null,
         comment: comment.value,
         imageFileId: deviceTypeImage.fileId,
         iconKey: deviceTypeImage.fileId ? null : iconKey.value,
@@ -332,6 +342,27 @@ onMounted(async () => {
                                 v-model="selectedManufacturer"
                             />
 
+                            <SfxonEditorFormEntitySelect
+                                field="numberRangeId"
+                                :fieldError="fieldErrors.numberRangeId"
+                                id="number-range-select"
+                                @input="clearFieldError('numberRangeId')"
+                                :label="t('sfxonitam', 'Number Range') + ':'"
+                                :options="relatedEntityData.numberRange"
+                                :searchFn="relatedEntitySearchFns.numberRange"
+                                trackBy="id"
+                                v-model="selectedNumberRange"
+                            />
+                            <p :class="$style.numberRangeHint">
+                                <template v-if="selectedNumberRange">
+                                    {{ t('sfxonitam', 'New devices of this type get their identifier from this number range. Several device types can share one range.') }}
+                                </template>
+                                <template v-else>
+                                    {{ t('sfxonitam', 'No number range selected: new devices of this type use the default number range.') }}
+                                </template>
+                                <a :href="numberRangeOverviewUrl">{{ t('sfxonitam', 'Manage number ranges') }}</a>
+                            </p>
+
                             <SfxonEditorFormIconSelector
                                 field="iconKey"
                                 id="device-type-icon"
@@ -437,5 +468,16 @@ onMounted(async () => {
 
 .commentField :deep(textarea) {
     min-height: 160px!important;
+}
+
+.numberRangeHint {
+    margin: -0.25rem 0 1rem;
+    color: var(--color-text-maxcontrast);
+    font-size: 0.9em;
+}
+
+.numberRangeHint a {
+    margin-left: 0.25rem;
+    text-decoration: underline;
 }
 </style>
