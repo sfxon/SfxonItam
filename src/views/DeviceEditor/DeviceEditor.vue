@@ -36,6 +36,8 @@ import type { RelationMeta } from '@/composables/useRelatedEntities'
 import { useSfxonFileUploadField } from '@/composables/useSfxonFileUploadField'
 import { useSaveBadge } from '@/composables/useSaveBadge'
 import { buildRelations } from '@/utils/buildRelations'
+import { usePermissionsByRoute } from '@/composables/usePermissions'
+import { provideEditorReadonly } from '@/composables/useEditorReadonly'
 
 const addEntityEntryDialogEntityName = ref('')
 const assetNumber = ref('')
@@ -70,6 +72,9 @@ const deviceId = ref<number | undefined>(
     initialDeviceId ? parseInt(initialDeviceId, 10) : undefined
 )
 const isEditMode = computed(() => !!deviceId.value)
+const { canWrite } = usePermissionsByRoute('device')
+// Locks all form components of this editor (inputs, selects, date, image, custom fields) without write right.
+provideEditorReadonly(!canWrite)
 
 /*
  * Identifier (name) from the number range.
@@ -138,7 +143,7 @@ const breadcrumbs = computed<BreadcrumbItem[]>(() => [
         disableDrop: true,
     },
     {
-        label: isEditMode.value ? t('sfxonitam', 'Edit') : t('sfxonitam', 'Create'),
+        label: isEditMode.value ? (canWrite ? t('sfxonitam', 'Edit') : t('sfxonitam', 'View')) : t('sfxonitam', 'Create'),
         clickable: false,
         forceIconText: true,
         disableDrop: true,
@@ -431,7 +436,7 @@ onMounted(async () => {
     <NcContent app-name="sfxonitamdeviceeditor">
         <NcAppNavigation>
             <NcAppNavigationList>
-                <NcAppNavigationNew
+                <NcAppNavigationNew v-if="canWrite"
                     :text="t('sfxonitam', 'Add Device')"
                     @click="addItem"
                 >
@@ -450,6 +455,9 @@ onMounted(async () => {
             />
 
             <div :class="SfxonEditorStyles.form">
+                <NcNoteCard v-if="!canWrite" type="info">
+                    {{ t('sfxonitam', 'You have read-only access. Changes cannot be saved.') }}
+                </NcNoteCard>
                 <div
                     v-if="generalError"
                     :class="SfxonEditorStyles.myfavNotificationContainer"
@@ -506,7 +514,7 @@ onMounted(async () => {
                                                     {{ t('sfxonitam', 'Assigned when saving from number range "{range}"', { range: numberPreview.rangeName }) }}
                                                 </span>
                                             </div>
-                                            <NcButton variant="tertiary" @click="enterNumberManually">
+                                            <NcButton v-if="canWrite" variant="tertiary" @click="enterNumberManually">
                                                 <template #icon>
                                                     <NcIconSvgWrapper :path="mdiPencil" :size="20" />
                                                 </template>
@@ -529,8 +537,8 @@ onMounted(async () => {
                                             @input="clearFieldError('name')"
                                             :fieldError="fieldErrors.name"
                                         />
-                                        <div v-if="!isEditMode || canAssignNumber" :class="$style.autoNumberSwitch">
-                                            <NcButton variant="tertiary" @click="useAutomaticNumber">
+                                        <div v-if="canWrite && (!isEditMode || canAssignNumber)" :class="$style.autoNumberSwitch">
+                                            <NcButton v-if="canWrite" variant="tertiary" @click="useAutomaticNumber">
                                                 <template #icon>
                                                     <NcIconSvgWrapper :path="mdiAutorenew" :size="20" />
                                                 </template>
@@ -715,7 +723,7 @@ onMounted(async () => {
                 </div>
 
                 <!-- Bottom Action Bar -->
-                <div
+                <div v-if="canWrite"
                     :class="[
                         SfxonEditorStyles.sfxonFormRow,
                         SfxonEditorStyles.sfxonFormRowActionBar,

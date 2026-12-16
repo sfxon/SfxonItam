@@ -4,6 +4,7 @@ import { mdiFileDocumentOutline } from '@mdi/js'
 import NcButton from '@nextcloud/vue/components/NcButton'
 import NcIconSvgWrapper from '@nextcloud/vue/components/NcIconSvgWrapper'
 import SfxonEditorStyles from '@/components/SfxonEditor/SfxonEditor.module.css'
+import { useEditorReadonly } from '@/composables/useEditorReadonly'
 import { translate as t } from '@nextcloud/l10n'
 
 const props = withDefaults(defineProps<{
@@ -32,6 +33,7 @@ const emit = defineEmits<{
     (e: 'input', field: string): void
     (e: 'previewError'): void
 }>()
+const editorLocked = useEditorReadonly()
 
 function onLocalFileChange(event: Event) {
     emit('localFileChange', event)
@@ -85,7 +87,7 @@ function onNextcloudFilePicker() {
                 <div v-if="selectedImageLabel && isImage" :class="$style.selectedFileLabel">
                     {{ selectedImageLabel }}
                 </div>
-                <div :class="$style.fileChooserRow">
+                <div v-if="!editorLocked" :class="$style.fileChooserRow">
                     <input
                         :id="id"
                         :accept="accept"

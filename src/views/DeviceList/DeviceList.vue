@@ -21,10 +21,12 @@ import { useColumnOrder } from '@/composables/useColumnOrder'
 import { useEntityList } from '@/composables/useEntityList'
 import { useListViewUiState } from '@/composables/useListViewUiState'
 import { useMediaPreview } from '@/composables/useMediaPreview'
+import { usePermissionsByRoute } from '@/composables/usePermissions'
 
 const props = defineProps<{
     customFields?: CustomField[]
 }>()
+const { canWrite, canDelete } = usePermissionsByRoute('device')
 const VIEW_ID = 'device-list'
 const BARCODE_PREFIX = 'DEV'
 const deviceUrl = (device: Pick<Device, 'id'>) => generateUrl(`/apps/sfxonitam/device/detail?deviceId=${device.id}`)
@@ -138,6 +140,7 @@ function onEditDevice(device: Device) {
         :breadcrumbs="breadcrumbs"
         current-page="devices"
         :add-label="t('sfxonitam', 'Add Device')"
+        :can-add="canWrite"
         :loading="loading"
         :error="error"
         @add="addItem"
@@ -155,8 +158,9 @@ function onEditDevice(device: Device) {
             :columns="orderedColumns"
             :dataArray="devices"
             :dataArrayKey="'id'"
-            :deleteCallback="requestDelete"
+            :deleteCallback="canDelete ? requestDelete : null"
             :editCallback="onEditDevice"
+            :editLabel="canWrite ? undefined : t('sfxonitam', 'View')"
             :listState="listState"
             :orderByCallback="listState.sortBy"
             :relatedEntityData="relatedEntityData"

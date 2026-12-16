@@ -15,6 +15,8 @@ import type { Purchase } from '@/services/PurchaseService'
 import type { Relations } from '@/types/EntityResponses'
 import { formatDate } from '@/utils/display'
 import { emptyPurchaseForm, merchantNameOf, purchaseFormFromPurchase, purchasePayloadFromForm } from '@/utils/purchaseForm'
+import { provideEditorReadonly } from '@/composables/useEditorReadonly'
+import { usePermissions, usePermissionsByRoute } from '@/composables/usePermissions'
 
 /**
  * Manages the purchase of a device in three states:
@@ -47,6 +49,16 @@ const emit = defineEmits<{
 }>()
 
 const { fieldErrors, generalError, handleApiError, clearErrors, clearFieldError } = useApiErrors()
+
+// Rights: the assignment is saved with the device (device write), the purchase fields belong to the purchase module,
+// a new purchase also creates its first transaction (and documents).
+const devicePerms = usePermissionsByRoute('device')
+const purchasePerms = usePermissions('purchase')
+const transactionPerms = usePermissions('transaction')
+const documentPerms = usePermissions('transaction_document')
+const canCreatePurchase = devicePerms.canWrite && purchasePerms.canWrite && transactionPerms.canWrite
+// The purchase fields follow the purchase right, not the lock of the surrounding device editor.
+provideEditorReadonly(!purchasePerms.canWrite)
 const form = reactive(emptyPurchaseForm())
 const mode = ref<Mode>('select')
 const loading = ref(false)
@@ -351,20 +363,22 @@ async function createAndAssign(): Promise<void> {
                 @clear-error="clearFieldError"
             />
 
-            <p :class="$style.documentsLabel">{{ t('sfxonitam', 'Documents for the purchase') }}:</p>
-            <SfxonPurchaseDocumentDrop ref="documentDrop" />
-            <p v-if="fieldErrors.documents" :class="$style.error">{{ fieldErrors.documents }}</p>
+            <template v-if="documentPerms.canWrite">
+                <p :class="$style.documentsLabel">{{ t('sfxonitam', 'Documents for the purchase') }}:</p>
+                <SfxonPurchaseDocumentDrop ref="documentDrop" />
+                <p v-if="fieldErrors.documents" :class="$style.error">{{ fieldErrors.documents }}</p>
+            </template>
         </template>
 
         <template #actions>
             <template v-if="mode === 'edit'">
-                <NcButton variant="tertiary" :disabled="saving" :class="$style.leftAction" @click="openSelect">
+                <NcButton v-if="devicePerms.canWrite" variant="tertiary" :disabled="saving" :class="$style.leftAction" @click="openSelect">
                     {{ t('sfxonitam', 'Choose another/Create new') }}
                 </NcButton>
                 <NcButton variant="tertiary" :disabled="saving" @click="emit('close')">
                     {{ t('sfxonitam', 'Cancel') }}
                 </NcButton>
-                <NcButton variant="primary" :disabled="saving || loading" @click="save">
+                <NcButton v-if="purchasePerms.canWrite" variant="primary" :disabled="saving || loading" @click="save">
                     {{ saveLabel }}
                 </NcButton>
             </template>
@@ -378,7 +392,7 @@ async function createAndAssign(): Promise<void> {
                 >
                     {{ t('sfxonitam', 'Remove assignment for this device') }}
                 </NcButton>
-                <NcButton variant="secondary" @click="openCreate">
+                <NcButton v-if="canCreatePurchase" variant="secondary" @click="openCreate">
                     {{ t('sfxonitam', '+ New purchase') }}
                 </NcButton>
                 <NcButton variant="tertiary" @click="emit('close')">

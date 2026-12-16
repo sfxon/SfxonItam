@@ -16,6 +16,7 @@ import type { Purchase } from '@/services/PurchaseService'
 import type { TransactionDocumentItem, TransactionItem } from '@/services/TransactionService'
 import { formatDate } from '@/utils/display'
 import { merchantNameOf } from '@/utils/purchaseForm'
+import { usePermissions, usePermissionsByRoute } from '@/composables/usePermissions'
 
 const props = defineProps<{
     deviceId?: number | null
@@ -25,6 +26,11 @@ const props = defineProps<{
 const emit = defineEmits<{
     (e: 'purchase-changed', purchaseId: number | null): void
 }>()
+
+// The panel touches several modules, each with its own rights. The assignment itself is saved with the device.
+const devicePerms = usePermissionsByRoute('device')
+const purchasePerms = usePermissions('purchase')
+const transactionPerms = usePermissions('transaction')
 
 interface PurchaseSummary extends Purchase {
     merchantName: string | null
@@ -65,7 +71,7 @@ async function load(): Promise<void> {
     const requestId = ++loadCounter
     const purchaseId = currentPurchaseId.value
 
-    if (!hasDevice.value || purchaseId === null) {
+    if (!hasDevice.value || purchaseId === null || !purchasePerms.canRead) {
         purchase.value = null
         transactions.value = []
         return
@@ -77,7 +83,7 @@ async function load(): Promise<void> {
     try {
         const [detail, list, counts] = await Promise.all([
             fetchPurchase(purchaseId),
-            fetchTransactionsForPurchase(purchaseId),
+            transactionPerms.canRead ? fetchTransactionsForPurchase(purchaseId) : Promise.resolve([] as TransactionItem[]),
             fetchDeviceCounts([purchaseId]).catch(() => ({} as Record<number, number>)),
         ])
 
@@ -150,7 +156,7 @@ function onPurchaseAssigned(newId: number | null): void {
 </script>
 
 <template>
-    <div :class="$style.panel">
+    <div v-if="purchasePerms.canRead" :class="$style.panel">
         <h3 :class="$style.title">{{ t('sfxonitam', 'Lifecycle') }}</h3>
 
         <NcNoteCard v-if="!hasDevice" type="info">
@@ -170,7 +176,7 @@ function onPurchaseAssigned(newId: number | null): void {
                     {{ t('sfxonitam', 'No lifecycle entries yet.') }}
                     {{ t('sfxonitam', 'Use this section to add seller, purchase date, guarantee information and documents') }}
                 </p>
-                <NcButton variant="primary" @click="purchaseDialogOpen = true">
+                <NcButton v-if="devicePerms.canWrite" variant="primary" @click="purchaseDialogOpen = true">
                     {{ t('sfxonitam', 'Assign purchase') }}
                 </NcButton>
             </div>
@@ -189,6 +195,7 @@ function onPurchaseAssigned(newId: number | null): void {
                         </span>
                     </div>
                     <NcButton
+                        v-if="purchasePerms.canWrite || devicePerms.canWrite"
                         variant="tertiary"
                         :aria-label="t('sfxonitam', 'Edit purchase')"
                         @click="purchaseDialogOpen = true"
@@ -200,6 +207,7 @@ function onPurchaseAssigned(newId: number | null): void {
                 </div>
 
                 <SfxonTransactionList
+                    v-if="transactionPerms.canRead"
                     :transactions="transactions"
                     :loading="loading"
                     @edit-transaction="openEditTransaction"
@@ -208,7 +216,7 @@ function onPurchaseAssigned(newId: number | null): void {
                     @changed="load"
                 />
 
-                <NcButton :class="$style.addTransaction" variant="secondary" @click="openAddTransaction">
+                <NcButton v-if="transactionPerms.canWrite" :class="$style.addTransaction" variant="secondary" @click="openAddTransaction">
                     <template #icon>
                         <NcIconSvgWrapper :path="mdiPlus" />
                     </template>

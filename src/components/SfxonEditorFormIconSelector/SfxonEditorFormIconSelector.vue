@@ -4,6 +4,7 @@
  */
 import SfxonDeviceTypeIcon from '@/components/SfxonDeviceTypeIcon'
 import SfxonEditorStyles from '@/components/SfxonEditor/SfxonEditor.module.css'
+import { useEditorReadonly } from '@/composables/useEditorReadonly'
 import { deviceTypeIcons, deviceTypeIconLabel } from '@/utils/deviceTypeIcons'
 
 const props = withDefaults(defineProps<{
@@ -22,8 +23,13 @@ const emit = defineEmits<{
     (e: 'update:modelValue', value: string | null): void
     (e: 'input', field: string): void
 }>()
+const editorLocked = useEditorReadonly()
 
 function select(key: string) {
+    if (editorLocked) {
+        return
+    }
+
     emit('update:modelValue', props.modelValue === key ? null : key)
     emit('input', props.field)
 }
@@ -49,6 +55,7 @@ function select(key: string) {
                         v-for="icon in deviceTypeIcons"
                         :key="icon.key"
                         type="button"
+                        :disabled="editorLocked"
                         :class="[$style.item, modelValue === icon.key ? $style.itemSelected : '']"
                         :aria-pressed="modelValue === icon.key"
                         :title="deviceTypeIconLabel(icon)"

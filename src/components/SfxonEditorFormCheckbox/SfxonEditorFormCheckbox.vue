@@ -1,8 +1,9 @@
 <script setup lang="ts">
 
-import { useAttrs, ref, watch } from 'vue'
+import { computed, useAttrs, ref, watch } from 'vue'
 import NcCheckboxRadioSwitch from '@nextcloud/vue/components/NcCheckboxRadioSwitch'
 import SfxonEditorStyles from '@/components/SfxonEditor/SfxonEditor.module.css'
+import { useEditorReadonly } from '@/composables/useEditorReadonly'
 
 defineOptions({
   inheritAttrs: false,
@@ -22,6 +23,8 @@ const emit = defineEmits<{
 }>()
 
 const attrs = useAttrs()
+const editorLocked = useEditorReadonly()
+const isDisabled = computed(() => editorLocked || ('disabled' in attrs && attrs.disabled !== false))
 
 const localValue = ref<boolean>(props.modelValue ?? false)
 
@@ -46,6 +49,7 @@ function onInput(value: boolean) {
                 <NcCheckboxRadioSwitch
                     v-bind="attrs"
                     :id="id"
+                    :disabled="isDisabled"
                     v-model="localValue"
                     type="switch"
                     :class="[$style.switchField, fieldError ? SfxonEditorStyles.fieldError : '']"

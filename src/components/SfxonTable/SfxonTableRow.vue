@@ -17,6 +17,7 @@ const props = defineProps<{
     dataRow: T[],
     deleteCallback: null,
     editCallback: null,
+    editLabel?: string,
     orderBy: "",
     orderByCallback: null
     orderDirection: "ASC",
@@ -181,11 +182,11 @@ function getRelatedEntityData(col: any) {
         </span>
         <span v-else-if="col.type === 'actions'">
             <NcActions>
-                <NcActionButton @click="props.editCallback && props.editCallback(props.dataRow)">
+                <NcActionButton v-if="props.editCallback" @click="props.editCallback(props.dataRow)">
                     <template #icon>
                         <NcIconSvgWrapper :path="mdiPencil" :size="20" />
                     </template>
-                    {{ t('sfxonitam', 'Edit') }}
+                    {{ props.editLabel ?? t('sfxonitam', 'Edit') }}
                 </NcActionButton>
                 <NcActionButton
                     @click="props.deleteCallback && props.deleteCallback(props.dataRow)"

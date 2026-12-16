@@ -16,11 +16,13 @@ withDefaults(defineProps<{
     breadcrumbs: BreadcrumbItem[]
     currentPage: string
     addLabel: string
+    canAdd?: boolean
     filterSidebarOpen: boolean
     loading?: boolean
     error?: string | null
     appName?: string
 }>(), {
+    canAdd: true,
     loading: false,
     error: null,
     appName: 'sfxonitam',
@@ -38,6 +40,7 @@ defineEmits<{
         <NcAppNavigation>
             <NcAppNavigationList :class="$style.navList">
                 <NcAppNavigationNew
+                    v-if="canAdd"
                     :text="addLabel"
                     @click="$emit('add')"
                 >

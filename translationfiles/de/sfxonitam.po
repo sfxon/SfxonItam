@@ -103,8 +103,17 @@ msgstr "Mitarbeiter hinzufügen"
 msgid "Add first transaction"
 msgstr "Ersten Geschäftsvorgang hinzufügen"
 
+msgid "Add superadmin"
+msgstr "Superadmin hinzufügen"
+
 msgid "Add transaction"
 msgstr "Geschäftsvorgang hinzufügen"
+
+msgid "Add user or group"
+msgstr "Benutzer oder Gruppe hinzufügen"
+
+msgid "Administration"
+msgstr "Verwaltung"
 
 msgid "All columns are active"
 msgstr "Alle Spalten sind aktiv"
@@ -240,6 +249,9 @@ msgstr "Custom Field erstellen"
 
 msgid "Create new purchase"
 msgstr "Neuen Einkauf anlegen"
+
+msgid "Create/Edit"
+msgstr "Erstellen/Bearbeiten"
 
 msgid "Custom Field Detail Information"
 msgstr "Detailinformationen zum benutzerdefinierten Feld"
@@ -439,8 +451,14 @@ msgstr "Fehler beim Laden der Positionen."
 msgid "Error on loading quantity units."
 msgstr "Fehler beim Laden der Mengeneinheiten."
 
+msgid "Error on loading the rights."
+msgstr "Fehler beim Laden der Rechte."
+
 msgid "Error on loading users."
 msgstr "Fehler beim Laden der Mitarbeiter."
+
+msgid "Error on saving the rights."
+msgstr "Fehler beim Speichern der Rechte."
 
 msgid "External document number"
 msgstr "Externe Dokumentnummer"
@@ -474,6 +492,9 @@ msgstr "Nachkommastellen"
 
 msgid "From Nextcloud"
 msgstr "Aus Nextcloud"
+
+msgid "Group"
+msgstr "Gruppe"
 
 msgid "Headset"
 msgstr "Headset"
@@ -586,6 +607,9 @@ msgstr "Minimale Länge"
 msgid "Mobile"
 msgstr "Mobilgeräte"
 
+msgid "Module"
+msgstr "Modul"
+
 msgid "Monitor"
 msgstr "Monitor"
 
@@ -670,6 +694,9 @@ msgstr "Keine Einkäufe gefunden."
 msgid "No results found."
 msgstr "Keine Ergebnisse gefunden."
 
+msgid "No users or groups have rights yet."
+msgstr "Es wurden noch keine Rechte an Benutzer oder Gruppen vergeben."
+
 msgid "Not enough storage space available."
 msgstr "Nicht genügend Speicherplatz verfügbar."
 
@@ -690,6 +717,9 @@ msgstr "Aus diesem Nummernkreis wurden bereits Nummern vergeben, er kann daher n
 
 msgid "Numbers have already been issued from this range. Prefix, digits and start value can no longer be changed, so that existing numbers stay unique."
 msgstr "Aus diesem Nummernkreis wurden bereits Nummern vergeben. Präfix, Stellen und Startwert können nicht mehr geändert werden, damit vorhandene Nummern eindeutig bleiben."
+
+msgid "Once the rights system is set up, Nextcloud administrators get no special treatment: they only have the rights granted to them or their groups."
+msgstr "Sobald das Rechtesystem eingerichtet ist, werden Nextcloud-Administratoren nicht bevorzugt: Sie haben nur die Rechte, die ihnen oder ihren Gruppen zugewiesen wurden."
 
 msgid "Only one decimal separator (\".\" or \",\") is allowed."
 msgstr "Es ist nur ein Dezimaltrennzeichen („.“ oder „,“) erlaubt."
@@ -729,6 +759,9 @@ msgstr "Bitte korrigiere die markierten Felder."
 
 msgid "Please save the device first to add purchase data and transactions."
 msgstr "Bitte speichere zuerst das Gerät, um Kaufdaten und Geschäftsvorgänge hinzuzufügen."
+
+msgid "Please select at least one superadmin."
+msgstr "Bitte wählen Sie mindestens einen Superadmin aus."
 
 msgid "Position"
 msgstr "Position"
@@ -790,6 +823,9 @@ msgstr "Mengeneinheit"
 msgid "Quantity Units"
 msgstr "Mengeneinheiten"
 
+msgid "Read"
+msgstr "Lesen"
+
 msgid "Refund"
 msgstr "Erstattung"
 
@@ -814,11 +850,23 @@ msgstr "Datei entfernen"
 msgid "Remove the entry '{name}'? The file in Nextcloud will not be deleted."
 msgstr "Eintrag „{name}“ entfernen? Die Datei in Nextcloud wird nicht gelöscht."
 
+msgid "Remove {name}"
+msgstr "{name} entfernen"
+
 msgid "Repair"
 msgstr "Reparatur"
 
 msgid "Reset to default"
 msgstr "Auf Standard zurücksetzen"
+
+msgid "Rights"
+msgstr "Rechte"
+
+msgid "Rights management"
+msgstr "Rechteverwaltung"
+
+msgid "Rights of {name}"
+msgstr "Rechte von {name}"
 
 msgid "Sale"
 msgstr "Verkauf"
@@ -896,6 +944,12 @@ msgstr "Speicher"
 
 msgid "String"
 msgstr "Zeichenkette"
+
+msgid "Superadmins"
+msgstr "Superadmins"
+
+msgid "Superadmins can use all functions and manage the rights. You cannot remove yourself."
+msgstr "Superadmins können alle Funktionen nutzen und die Rechte verwalten. Sie können sich nicht selbst entfernen."
 
 msgid "System transaction types cannot be edited or deleted."
 msgstr "Systemtypen für Geschäftsvorgänge können nicht bearbeitet oder gelöscht werden."
@@ -987,6 +1041,9 @@ msgstr "Der Vorname muss mindestens 1 Zeichen lang sein."
 msgid "The fraction part must not exceed %d digits."
 msgstr "Der Nachkommateil darf höchstens %d Stellen haben."
 
+msgid "The group "%s" does not exist."
+msgstr "Die Gruppe „%s“ existiert nicht."
+
 msgid "The integer part must not exceed %d digits."
 msgstr "Der ganzzahlige Teil darf höchstens %d Stellen haben."
 
@@ -995,6 +1052,9 @@ msgstr "Das Garantieende darf nicht vor dem Kaufdatum liegen."
 
 msgid "The lastname must be at least 1 character long."
 msgstr "Der Nachname muss mindestens 1 Zeichen lang sein."
+
+msgid "The module "%s" does not exist."
+msgstr "Das Modul „%s“ existiert nicht."
 
 msgid "The name must be at least %d characters long."
 msgstr "Der Name muss mindestens %d Zeichen lang sein."
@@ -1019,6 +1079,15 @@ msgstr "Das Präfix darf nicht mit einer Ziffer beginnen oder enden, sonst könn
 
 msgid "The purchase date must not be in the future."
 msgstr "Das Kaufdatum darf nicht in der Zukunft liegen."
+
+msgid "The rights are invalid."
+msgstr "Die Rechte sind ungültig."
+
+msgid "The rights have been saved."
+msgstr "Die Rechte wurden gespeichert."
+
+msgid "The rights system has not been set up yet. Until you save for the first time, only Nextcloud administrators can use IT Assets. Please define at least one superadmin; you are already suggested."
+msgstr "Das Rechtesystem ist noch nicht eingerichtet. Bis zum ersten Speichern können nur Nextcloud-Administratoren IT Assets verwenden. Bitte legen Sie mindestens einen Superadmin fest; Sie selbst sind bereits vorgeschlagen."
 
 msgid "The selected device status does not exist."
 msgstr "Der gewählte Geräte-Status existiert nicht."
@@ -1079,6 +1148,9 @@ msgstr "Der Geschäftsvorgang konnte nicht gelöscht werden."
 
 msgid "The transaction date must not be in the future."
 msgstr "Das Datum des Geschäftsvorgangs darf nicht in der Zukunft liegen."
+
+msgid "The user "%s" does not exist."
+msgstr "Der Benutzer „%s“ existiert nicht."
 
 msgid "The value is too large."
 msgstr "Der Wert ist zu groß."
@@ -1167,11 +1239,26 @@ msgstr "Mitarbeiter"
 msgid "Validation"
 msgstr "Validierung"
 
+msgid "View"
+msgstr "Anzeigen"
+
 msgid "Workstation"
 msgstr "Workstation"
 
 msgid "Yes"
 msgstr "Ja"
+
+msgid "You"
+msgstr "Sie"
+
+msgid "You cannot remove yourself from the superadmins."
+msgstr "Sie können sich nicht selbst aus den Superadmins entfernen."
+
+msgid "You do not have the permission to use this function. Please contact your administrator."
+msgstr "Sie haben keine Berechtigung für diese Funktion. Bitte wenden Sie sich an Ihren Administrator."
+
+msgid "You have read-only access. Changes cannot be saved."
+msgstr "Sie haben nur Lesezugriff. Änderungen können nicht gespeichert werden."
 
 msgid "You should enter at least %d characters."
 msgstr "Bitte gib mindestens %d Zeichen ein."

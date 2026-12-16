@@ -32,6 +32,11 @@ Manage deine Software-Lizenzen.]]></description>
 	<dependencies>
 		<nextcloud min-version="32" max-version="33"/>
 	</dependencies>
+	<commands>
+		<command>OCA\SfxonItam\Command\SuperadminAdd</command>
+		<command>OCA\SfxonItam\Command\SuperadminRemove</command>
+		<command>OCA\SfxonItam\Command\SuperadminList</command>
+	</commands>
 	<navigations>
 		<navigation>
 			<id>sfxonitam</id>

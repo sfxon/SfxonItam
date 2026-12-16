@@ -1,9 +1,11 @@
 <script setup lang="ts">
 
+import { computed } from 'vue'
 import { mdiPlus } from '@mdi/js'
 import NcIconSvgWrapper from '@nextcloud/vue/components/NcIconSvgWrapper'
 import NcSelect from '@nextcloud/vue/components/NcSelect'
 import SfxonEditorStyles from '@/components/SfxonEditor/SfxonEditor.module.css'
+import { useEditorReadonly } from '@/composables/useEditorReadonly'
 import { translate as t } from '@nextcloud/l10n'
 import { useSfxonEntitySearch } from '@/composables/useSfxonEntitySearch'
 
@@ -30,8 +32,12 @@ const emit = defineEmits<{
   (e: 'input', field: string): void
 }>()
 
+// Locked by the prop, or because the whole editor is read-only (no write right).
+const editorLocked = useEditorReadonly()
+const isLocked = computed(() => props.disabled || props.readonly || editorLocked)
+
 function onInput(value: Record<string, unknown> | null) {
-    if (props.disabled || props.readonly) {
+    if (isLocked.value) {
         return
     }
 
@@ -48,7 +54,7 @@ const {
 } = useSfxonEntitySearch(props.searchFn)
 
 async function onSearch(query: string) {
-    if (props.disabled || props.readonly) {
+    if (isLocked.value) {
         return
     }
 
@@ -56,7 +62,7 @@ async function onSearch(query: string) {
 }
 
 function onMouseEnter() {
-    if (props.disabled || props.readonly) {
+    if (isLocked.value) {
         return
     }
 
@@ -64,7 +70,7 @@ function onMouseEnter() {
 }
 
 function triggerPreload() {
-    if (props.disabled || props.readonly) {
+    if (isLocked.value) {
         return
     }
 
@@ -79,7 +85,7 @@ function triggerPreload() {
                 {{ label }}
 
                 <span
-                    v-if="addRecordFn !== null && typeof(addRecordFn) === 'function'"
+                    v-if="!isLocked && addRecordFn !== null && typeof(addRecordFn) === 'function'"
                     :class="$style.addNewEntityButton"
                     @click="addRecordFn?.()"
                 >
@@ -92,20 +98,20 @@ function triggerPreload() {
                 <NcSelect
                     :class="fieldError ? SfxonEditorStyles.fieldError : ''"
                     @focusin="triggerPreload"
-                    :clearable="!disabled && !readonly"
-                    :disabled="disabled"
+                    :clearable="!isLocked"
+                    :disabled="isLocked"
                     :id="id"
-                    @keydown.alt.n.prevent="!disabled && !readonly ? addRecordFn?.() : null"
+                    @keydown.alt.n.prevent="!isLocked ? addRecordFn?.() : null"
                     :loading="isSearching"
                     :min-input-length="2"
                     :model-value="modelValue"
                     @mouseenter="onMouseEnter"
                     @mouseleave="onMouseLeave"
-                    :open="readonly ? false : undefined"
+                    :open="readonly || editorLocked ? false : undefined"
                     :options="options"
                     :title="t('sfxonitam', 'Add new entry (Alt+N)')"
                     :track-by="trackBy"
-                    v-on="searchFn && !disabled && !readonly ? { search: onSearch } : {}"
+                    v-on="searchFn && !isLocked ? { search: onSearch } : {}"
                     @update:modelValue="onInput" />
             </div>
         </div>

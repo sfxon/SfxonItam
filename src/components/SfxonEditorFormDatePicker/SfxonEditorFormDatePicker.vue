@@ -6,6 +6,7 @@ import NcButton from '@nextcloud/vue/components/NcButton'
 import NcDateTimePickerNative from '@nextcloud/vue/components/NcDateTimePickerNative'
 import NcIconSvgWrapper from '@nextcloud/vue/components/NcIconSvgWrapper'
 import SfxonEditorStyles from '@/components/SfxonEditor/SfxonEditor.module.css'
+import { useEditorReadonly } from '@/composables/useEditorReadonly'
 import { translate as t } from '@nextcloud/l10n'
 
 const props = withDefaults(defineProps<{
@@ -24,6 +25,7 @@ const emit = defineEmits<{
     (e: 'update:modelValue', value: Date | null): void
     (e: 'input', field: string): void
 }>()
+const editorLocked = useEditorReadonly()
 
 const nativeType = computed(() => (props.type === 'datetime' ? 'datetime-local' : 'date'))
 
@@ -48,6 +50,7 @@ function onClear() {
                     <NcDateTimePickerNative
                         :class="[SfxonEditorStyles.sfxonEditorFormDatePicker, fieldError ? SfxonEditorStyles.fieldError : '']"
                         :id="id"
+                        :disabled="editorLocked"
                         :label="''"
                         :model-value="modelValue"
                         :placeholder="placeholder"
@@ -56,7 +59,7 @@ function onClear() {
                     />
                     <NcButton
                         :class="SfxonEditorStyles.sfxonEditorFormDatePickerBtn"
-                        :disabled="modelValue === null || modelValue === undefined"
+                        :disabled="editorLocked || modelValue === null || modelValue === undefined"
                         type="button"
                         :aria-label="t('sfxonitam', 'Clear date')"
                         @click="onClear"

@@ -9,6 +9,7 @@ const props = defineProps<{
     dataArrayKey: "id", // This is a column in the given data, that tells, which key to use.
     deleteCallback: null,
     editCallback: null,
+    editLabel?: string,
     listState: null
     orderByCallback: null,
     relatedEntityData: T[],
@@ -40,6 +41,7 @@ function handleTableLeave() {
                 :editCallback="props.editCallback"
                 :listState="props.listState"
                 :orderByCallback="props.orderByCallback"
+                :editLabel="props.editLabel"
                 :relatedEntityData="props.relatedEntityData"
             />
         </table>

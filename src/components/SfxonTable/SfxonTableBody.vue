@@ -8,6 +8,7 @@ const props = defineProps<{
     dataArrayKey: "id", // This is a column in the given data, that tells, which key to use.
     deleteCallback: null,
     editCallback: null,
+    editLabel?: string,
     orderBy: "",
     orderByCallback: null
     orderDirection: "ASC",
@@ -31,6 +32,7 @@ const props = defineProps<{
                 :orderBy="props.orderBy"
                 :orderByCallback="props.orderByCallback"
                 :orderDirection="props.orderDirection"
+                :editLabel="props.editLabel"
                 :relatedEntityData="props.relatedEntityData"
             />
         </tr>

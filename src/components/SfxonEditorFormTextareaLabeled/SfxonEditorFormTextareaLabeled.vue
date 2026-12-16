@@ -2,6 +2,7 @@
 
 import NcTextArea from '@nextcloud/vue/components/NcTextArea'
 import SfxonEditorStyles from '@/components/SfxonEditor/SfxonEditor.module.css'
+import { useEditorReadonly } from '@/composables/useEditorReadonly'
 
 const props = defineProps<{
     field: string,
@@ -16,6 +17,7 @@ const emit = defineEmits<{
   (e: 'update:modelValue', value: string): void
   (e: 'input', field: string): void
 }>()
+const editorLocked = useEditorReadonly()
 
 function onInput(value: string | Event) {
     const v =
@@ -38,6 +40,7 @@ function onInput(value: string | Event) {
                 <div :class="SfxonEditorStyles.field">
                     <NcTextArea
                         :id="id"
+                        :disabled="editorLocked"
                         :model-value="modelValue"
                         :label-outside="true"
                         :class="[fieldError ? SfxonEditorStyles.fieldError : '', SfxonEditorStyles.sfxonDescriptionInput, $style.myDescriptionInput]"

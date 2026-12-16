@@ -1,8 +1,9 @@
 <script setup lang="ts">
 
-import { useAttrs } from 'vue'
+import { computed, useAttrs } from 'vue'
 import NcTextField from '@nextcloud/vue/components/NcTextField'
 import SfxonEditorStyles from '@/components/SfxonEditor/SfxonEditor.module.css'
+import { useEditorReadonly } from '@/composables/useEditorReadonly'
 
 defineOptions({
   inheritAttrs: false,
@@ -24,6 +25,8 @@ const emit = defineEmits<{
 }>()
 
 const attrs = useAttrs()
+const editorLocked = useEditorReadonly()
+const isDisabled = computed(() => editorLocked || ('disabled' in attrs && attrs.disabled !== false))
 
 function onInput(value: string | number) {
     emit('update:modelValue', String(value))
@@ -42,6 +45,7 @@ function onInput(value: string | number) {
                 <NcTextField
                     v-bind="attrs"
                     :id="id"
+                    :disabled="isDisabled"
                     :model-value="modelValue"
                     :label-outside="true"
                     :placeholder="placeholder"

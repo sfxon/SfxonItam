@@ -258,16 +258,16 @@ Editor:
 * ✅ Integrate icons for device types
     - These should also be displayable within the device ListView, or shown by default in place of the device images.
 
-* Fix all texts and translations.
+* ✅ Fix all texts and translations.
 
-* Add number-range generator, for example used for the names of the devices.
+* ✅ Add number-range generator, for example used for the names of the devices.
     - The number-range generator will be assigned to the "device_type" entity (there you can select, which number generator you want to use).
       With that solution, some device types can share the same number-range. For example one might want to have the same number-range for laptops and desktop pcs. With this kind of generator, this is possible.
       The dialog to create a number-range should check, if one is using the same prefix. Numbers should not be allowed at the
       end or the beginning of a prefix, to not get in trouble with overlapping number ranges.
       For example DEKA0[001] might get in trouble with DEKA[0001] as a final number, because DEKA0001 === DEKA0001.
 
-* Rechte-Verwaltung integrieren. Die Bestandteile dürfen nur mit der notwendigen Berechtigung verwendet werden dürfen.
+* ✅ Rechte-Verwaltung integrieren. Die Bestandteile dürfen nur mit der notwendigen Berechtigung verwendet werden dürfen.
   Hierbei ist zu beachten, dass wir aktuell alles mit RequiresAdmin geflaggt haben. Das bedeutet, dass Backend User ohne Admin-Recht
   grundsätzlich nicht auf die Module zugreifen dürfen. Das ist ein Design Fehler und muss behoben werden.
 
