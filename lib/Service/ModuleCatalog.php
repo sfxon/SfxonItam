@@ -50,6 +50,10 @@ class ModuleCatalog
             $routes[$definition->route] = $key;
         }
 
+        // Custom fields are no registry entity; their pages (fields and field groups) share one module.
+        $routes['custom-field'] = self::CUSTOM_FIELD;
+        $routes['custom-field-group'] = self::CUSTOM_FIELD;
+
         return $routes;
     }
 

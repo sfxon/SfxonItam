@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, ref } from 'vue'
+import { loadState } from '@nextcloud/initial-state'
 import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'
 import { translate as t } from '@nextcloud/l10n'
@@ -45,7 +46,8 @@ const breadcrumbs = computed<BreadcrumbItem[]>(() => [{
     disableDrop: true,
 }])
 
-const loading = ref(true)
+// The configuration is delivered with the page (initial state of PermissionController::index()), nothing is loaded.
+const loading = ref(false)
 const saving = ref(false)
 const saved = ref(false)
 const configured = ref(false)
@@ -80,22 +82,15 @@ const principalOptions = computed<SelectOption[]>(() => [
     })),
 ].filter((o) => !principals.value.some((p) => principalKey(p.type, p.id) === o.key)))
 
-async function load() {
-    loading.value = true
-    try {
-        const { data } = await axios.get<StateResponse>(generateUrl(`${BASE}/state`))
-        configured.value = data.configured
-        currentUser.value = data.currentUser
-        superadmins.value = data.superadmins
-        principals.value = data.principals
-        entries.value = data.entries
-        modules.value = data.modules
-        selectedKey.value = data.principals[0] ? principalKey(data.principals[0].type, data.principals[0].id) : null
-    } catch {
-        generalError.value = t('sfxonitam', 'Error on loading the rights.')
-    } finally {
-        loading.value = false
-    }
+function init() {
+    const data = loadState<StateResponse>('sfxonitam', 'permissionAdmin')
+    configured.value = data.configured
+    currentUser.value = data.currentUser
+    superadmins.value = data.superadmins
+    principals.value = data.principals
+    entries.value = data.entries
+    modules.value = data.modules
+    selectedKey.value = data.principals[0] ? principalKey(data.principals[0].type, data.principals[0].id) : null
 }
 
 function onSearch(query: string) {
@@ -202,7 +197,7 @@ async function save() {
     }
 }
 
-onMounted(load)
+init()
 </script>
 
 <template>

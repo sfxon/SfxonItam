@@ -8,6 +8,7 @@ use OCA\SfxonItam\Definition\EntityDefinition;
 use OCA\SfxonItam\Definition\EntityRegistry;
 use OCA\SfxonItam\Service\CustomFieldService;
 use OCA\SfxonItam\Service\DeleteGuardService;
+use OCA\SfxonItam\Service\ForeignKeyAccess;
 use OCA\SfxonItam\Service\ItamServiceAbstract;
 use OCA\SfxonItam\Service\ListViewSettingsService;
 use OCP\AppFramework\Controller;
@@ -22,6 +23,8 @@ use OCP\IRequest;
 
 abstract class AbstractItamController extends Controller
 {
+    use ProvidesAccessState;
+
     private const ALLOWED_LIMITS = [10, 25, 50, 100, 500, 1000];
     private const DEFAULT_LIMIT = 25;
 
@@ -33,6 +36,7 @@ abstract class AbstractItamController extends Controller
     private ListViewSettingsService $listViewSettingsService;
     protected CustomFieldService $customFieldService;
     private ItamServiceAbstract $itamService;
+    private ?ForeignKeyAccess $foreignKeyAccess = null;
 
     public function __construct(
         string $appName,
@@ -81,6 +85,7 @@ abstract class AbstractItamController extends Controller
     protected function doDetail(): TemplateResponse
     {
         $this->provideEntityMeta();
+        $this->provideAccessState($this->initialState);
 
         return new TemplateResponse(
             Application::APP_ID,
@@ -104,6 +109,14 @@ abstract class AbstractItamController extends Controller
         );
 
         $this->provideEntityMeta();
+        $this->provideAccessState($this->initialState, [
+            'key' => $this->entityDefinition->key,
+            'lockedFilters' => $this->foreignKeyAccess()->lockedFilterKeys(
+                $this->entityDefinition,
+                $this->joinFilters(),
+                $this->getCustomFields()
+            ),
+        ]);
 
         return new TemplateResponse(
             Application::APP_ID,
@@ -127,10 +140,17 @@ abstract class AbstractItamController extends Controller
         int $limit = self::DEFAULT_LIMIT,
         ?array $filters = null,
     ): JSONResponse {
-        $customFields = $this->getCustomFields();
+        $customFields = $this->getAccessibleCustomFields();
         $customColumns = $this->buildCustomColumns($customFields);
         $this->mapper->setCustomColumns($customColumns);
         $orderBy = $this->resolveOrderBy($orderBy, $customColumns);
+
+        // Foreign keys whose target the user may not read: no sorting, no filtering, no relation data.
+        if ($this->foreignKeyAccess()->isPropertyLocked($orderBy)) {
+            $orderBy = $this->entityDefinition->defaultOrderBy;
+        }
+
+        $filters = $this->foreignKeyAccess()->withoutLockedFilters($filters, $this->joinFilters());
 
         if (!in_array($limit, self::ALLOWED_LIMITS, true)) {
             $limit = self::DEFAULT_LIMIT;
@@ -143,11 +163,15 @@ abstract class AbstractItamController extends Controller
             $limit,
             $offset,
             $filters,
-            $this->entityDefinition->listIncludes
+            $this->foreignKeyAccess()->withoutLockedIncludes($this->entityDefinition->listIncludes)
         );
         $total = $this->mapper->countAll($filters);
 
-        $data['mainData'] = array_map(fn ($d) => $d->jsonSerialize($customFields), $data['mainData']);
+        if (isset($data['relations']) && is_array($data['relations'])) {
+            $data['relations'] = $this->foreignKeyAccess()->withoutLockedRelations($data['relations']);
+        }
+
+        $data['mainData'] = array_map(fn ($d) => $this->hideLockedValues($d->jsonSerialize($customFields)), $data['mainData']);
         $data['mainData'] = $this->customFieldService->addForeignKeyLabels($customFields, $data['mainData']);
 
         return new JSONResponse([
@@ -171,12 +195,16 @@ abstract class AbstractItamController extends Controller
                 $include['location'] = [];
             }
 
-            $data = $this->mapper->findById($id, $include);
+            $data = $this->mapper->findById($id, $this->foreignKeyAccess()->withoutLockedIncludes($include));
         } catch (DoesNotExistException) {
             return $this->notFoundResponse();
         }
 
-        $data['mainData'] = $data['mainData']->jsonSerialize($this->getCustomFields());
+        $data['mainData'] = $this->hideLockedValues($data['mainData']->jsonSerialize($this->getAccessibleCustomFields()));
+
+        if (isset($data['relations']) && is_array($data['relations'])) {
+            $data['relations'] = $this->foreignKeyAccess()->withoutLockedRelations($data['relations']);
+        }
 
         return new JSONResponse($data);
     }
@@ -196,10 +224,24 @@ abstract class AbstractItamController extends Controller
         }
 
         $params = $this->preProcessParams($this->request->getParams(), $id);
-        $customFields = $this->getCustomFields();
+        // Locked custom fields are not part of the definitions here: they are neither validated nor written.
+        $customFields = $this->getAccessibleCustomFields();
 
         $data = $this->itamService->getDataFromRequest($params, $this->entityDefinition->expectedFields);
+
+        // Foreign keys whose target the user may not read are never taken from the client: an existing value stays
+        // untouched, a new record gets none. Their "required" rule is suspended for this user.
+        $lockedProperties = $this->foreignKeyAccess()->lockedProperties($this->entityDefinition);
+        $data = array_diff_key($data, array_flip($lockedProperties));
         $result = $this->itamService->validateData($data, $id);
+
+        if ($lockedProperties !== []) {
+            foreach ($lockedProperties as $property) {
+                unset($result['errors'][$property]);
+            }
+
+            $result['valid'] = $result['errors'] === [];
+        }
         $customFieldData = $this->customFieldService->getCustomFieldDataFromRequest($customFields, $params);
         $customFieldErrors = $this->customFieldService->validateCustomFieldData($customFields, $customFieldData);
 
@@ -315,6 +357,58 @@ abstract class AbstractItamController extends Controller
         );
     }
 
+    /**
+     * Resolved lazily (not via constructor), so that the many controllers extending this class stay unchanged.
+     */
+    private function foreignKeyAccess(): ForeignKeyAccess
+    {
+        return $this->foreignKeyAccess ??= \OCP\Server::get(ForeignKeyAccess::class);
+    }
+
+    /**
+     * JOIN_FILTERS of the mapper (filters that work through a joined table), if it has any.
+     *
+     * @return array<string, array<string, mixed>>
+     */
+    private function joinFilters(): array
+    {
+        $mapper = new \ReflectionObject($this->mapper);
+
+        return $mapper->hasConstant('JOIN_FILTERS') ? (array)$mapper->getConstant('JOIN_FILTERS') : [];
+    }
+
+    /**
+     * Custom field definitions without the foreign key fields whose target the user may not read.
+     */
+    private function getAccessibleCustomFields(): array
+    {
+        $customFields = $this->getCustomFields();
+        $locked = $this->foreignKeyAccess()->lockedCustomFieldNames($customFields);
+
+        if ($locked === []) {
+            return $customFields;
+        }
+
+        return array_values(array_filter(
+            $customFields,
+            static fn (array $field): bool => !in_array($field['technicalName'] ?? null, $locked, true)
+        ));
+    }
+
+    /**
+     * Removes the values of locked foreign keys from a serialized record. The frontend shows a lock for them.
+     */
+    private function hideLockedValues(array $record): array
+    {
+        foreach ($this->foreignKeyAccess()->lockedProperties($this->entityDefinition) as $property) {
+            if (array_key_exists($property, $record)) {
+                $record[$property] = null;
+            }
+        }
+
+        return $record;
+    }
+
     private function getCustomFields(): array
     {
         return $this->customFieldService->getCustomFieldsDefinitionByGroup($this->entityDefinition->customFieldGroup);
@@ -323,7 +417,8 @@ abstract class AbstractItamController extends Controller
     private function getTemplateParameters(): array
     {
         return [
-            'entityDefinitions' => $this->entityRegistry->fieldDefinitions(),
+            // Locked foreign keys are marked and no longer required for this user (see ForeignKeyAccess).
+            'entityDefinitions' => $this->foreignKeyAccess()->applyToFieldDefinitions($this->entityRegistry->fieldDefinitions()),
             'customFields' => $this->getCustomFields(),
         ];
     }
@@ -343,8 +438,13 @@ abstract class AbstractItamController extends Controller
     protected function setDataFromRequest(Entity $entityObject, array $data): Entity
     {
         $fieldDefinitions = $this->getEntityFieldDefinitions();
+        $lockedProperties = $this->foreignKeyAccess()->lockedProperties($this->entityDefinition);
 
         foreach ($this->entityDefinition->expectedFields as $field) {
+            if (in_array($field, $lockedProperties, true)) {
+                continue;
+            }
+
             $fieldDefinition = $fieldDefinitions[$field]
                 ?? throw new \LogicException(sprintf(
                     'Field "%s" is expected by %s but missing in %s::getFieldDefinition().',

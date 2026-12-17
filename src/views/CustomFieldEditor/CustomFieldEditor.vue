@@ -16,6 +16,8 @@ import { translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
 import { useApiErrors } from '@/composables/useApiErrors'
 import { useSaveBadge } from '@/composables/useSaveBadge'
+import { provideEditorReadonly } from '@/composables/useEditorReadonly'
+import { usePermissionsByRoute } from '@/composables/usePermissions'
 import { fetchCustomField, createCustomField, updateCustomField } from '@/services/CustomFieldService'
 import SfxonEditorFormEntitySelect from '@/components/SfxonEditorFormEntitySelect'
 import SfxonItamHeaderBc, { type BreadcrumbItem } from '@/components/SfxonItamHeaderBc'
@@ -32,6 +34,9 @@ const editable = ref(true)
 const { fieldErrors, generalError, handleApiError, clearErrors, clearFieldError } = useApiErrors()
 const { visible: saveVisible, isReflash: saveIsReflash, flashKey: saveFlashKey, trigger: triggerSaveSuccess } = useSaveBadge()
 const isEditMode = computed(() => !!customFieldId.value)
+const { canWrite } = usePermissionsByRoute('custom-field')
+// Locks the Sfxon form components (entity selects); the plain Nc fields are locked by the <fieldset> in the template.
+provideEditorReadonly(!canWrite)
 const isSaving = ref(false)
 const name = ref('')
 const options = reactive<Record<string, any>>({})
@@ -64,7 +69,7 @@ const breadcrumbs = computed<BreadcrumbItem[]>(() => [
         disableDrop: true,
     },
     {
-        label: isEditMode.value ? t('sfxonitam', 'Edit') : t('sfxonitam', 'Create'),
+        label: isEditMode.value ? (canWrite ? t('sfxonitam', 'Edit') : t('sfxonitam', 'View')) : t('sfxonitam', 'Create'),
         clickable: false,
         forceIconText: true,
         disableDrop: true,
@@ -455,6 +460,7 @@ onMounted(async () => {
         <NcAppNavigation>
             <NcAppNavigationList>
                 <NcAppNavigationNew
+                v-if="canWrite"
                 :text="t('sfxonitam', 'Create Custom Field')"
                 @click="addItem"
                 >
@@ -493,6 +499,12 @@ onMounted(async () => {
                         :flash-key="saveFlashKey"
                     />
 
+                    <NcNoteCard v-if="!canWrite" type="info">
+                        {{ t('sfxonitam', 'You have read-only access. Changes cannot be saved.') }}
+                    </NcNoteCard>
+
+                    <!-- A disabled fieldset disables every input and button inside it (without write right). -->
+                    <fieldset :disabled="!canWrite" :class="$style.fieldset">
                     <div :class="$style.field">
                         <NcTextField
                             id="name"
@@ -638,7 +650,7 @@ onMounted(async () => {
                                                 dragOverIndex === index ? $style.dragOver : '',
                                                 draggedIndex === index ? $style.dragging : ''
                                             ]"
-                                            draggable="true"
+                                            :draggable="canWrite"
                                             @dragstart="onDragStart(index)"
                                             @dragover="onDragOver(index, $event)"
                                             @dragleave="onDragLeave"
@@ -915,7 +927,9 @@ onMounted(async () => {
                     </div>
 
 
-                    <div :class="$style.actions">
+                    </fieldset>
+
+                    <div v-if="canWrite" :class="$style.actions">
                         <NcButton
                             :disabled="isSaving"
                             variant="secondary"
@@ -947,6 +961,16 @@ onMounted(async () => {
 </template>
 
 <style module>
+.fieldset {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
 .content {
     display: flex;
     justify-content: center;

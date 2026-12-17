@@ -1,6 +1,6 @@
 <script setup lang="ts" generic="T">
 
-import { mdiChevronUp, mdiChevronDown } from '@mdi/js'
+import { mdiChevronUp, mdiChevronDown, mdiLock } from '@mdi/js'
 import NcIconSvgWrapper from '@nextcloud/vue/components/NcIconSvgWrapper'
 
 const props = defineProps<{
@@ -26,6 +26,7 @@ const props = defineProps<{
                 @click="col.sortable && props.orderByCallback !== null && props.orderByCallback(col.key)"
             >
                 {{ col.label }}
+                <NcIconSvgWrapper v-if="col.locked" :path="mdiLock" :size="14" />
                 <NcIconSvgWrapper
                     v-if="col.sortable && props.listState.orderBy === col.key"
                     :path="props.listState.orderDirection === 'ASC' ? mdiChevronUp : mdiChevronDown"

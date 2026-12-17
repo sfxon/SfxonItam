@@ -12,6 +12,7 @@ import SfxonEditorFormImageSelector from '@/components/SfxonEditorFormImageSelec
 import SfxonEntityDialog from '@/components/SfxonEntityDialog'
 import { addEntityHeading } from '@/utils/buildRelations'
 import { useRelatedEntities } from '@/composables/useRelatedEntities'
+import { isEntityReadable } from '@/composables/usePermissions'
 import { useSfxonFileUploadField } from '@/composables/useSfxonFileUploadField'
 import type { RelationMeta } from '@/composables/useRelatedEntities'
 import { fetchEntityList } from '@/services/EntityListService'
@@ -433,7 +434,7 @@ async function searchForeignKeyOptions(
 ): Promise<void> {
     const fk = parseForeignKeyOptions(field)
 
-    if (!fk) {
+    if (!fk || !isEntityReadable(fk.targetEntity)) {
         return
     }
 
@@ -474,7 +475,7 @@ async function loadForeignKeySelected(field: CustomFieldDefinition, id: unknown)
     }
 
     const fk = parseForeignKeyOptions(field)
-    if (!fk) return
+    if (!fk || !isEntityReadable(fk.targetEntity)) return
 
     try {
         const record = await fetchRecordById(fk.targetEntity, Number(id))
@@ -577,6 +578,7 @@ watch(values, (v) => {
                 :field="customField.technicalName"
                 :id="`custom-field-${customField.technicalName}`"
                 :label="customField.name + ':'"
+                :entity="parseForeignKeyOptions(customField)?.targetEntity"
                 :model-value="foreignKeySelected[customField.technicalName]"
                 :options="foreignKeyOptions[customField.technicalName]"
                 track-by="id"

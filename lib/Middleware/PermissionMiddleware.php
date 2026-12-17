@@ -70,15 +70,30 @@ class PermissionMiddleware extends Middleware
 
         $message = $this->l->t('You do not have the permission to use this function. Please contact your administrator.');
 
-        $returnType = (new \ReflectionMethod($controller, $methodName))->getReturnType();
-        $isPage = $returnType instanceof \ReflectionNamedType && $returnType->getName() === TemplateResponse::class;
-
-        if ($isPage) {
+        if ($this->returnsPage(new \ReflectionMethod($controller, $methodName))) {
             $response = new TemplateResponse('core', '403', ['message' => $message], 'guest');
             $response->setStatus(Http::STATUS_FORBIDDEN);
             return $response;
         }
 
         return new JSONResponse(['status' => 'error', 'message' => $message], Http::STATUS_FORBIDDEN);
+    }
+
+    /**
+     * True if the route renders a page (TemplateResponse, also inside a union like TemplateResponse|NotFoundResponse),
+     * so that a denied user gets the 403 page instead of JSON.
+     */
+    private function returnsPage(\ReflectionMethod $method): bool
+    {
+        $type = $method->getReturnType();
+        $types = $type instanceof \ReflectionUnionType ? $type->getTypes() : [$type];
+
+        foreach ($types as $candidate) {
+            if ($candidate instanceof \ReflectionNamedType && $candidate->getName() === TemplateResponse::class) {
+                return true;
+            }
+        }
+
+        return false;
     }
 }

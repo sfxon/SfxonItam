@@ -1,5 +1,6 @@
 import { translate as t } from '@nextcloud/l10n'
 import type { CellMounted } from '@/composables/useMediaPreview'
+import { isEntityReadable } from '@/composables/usePermissions'
 
 export const CUSTOM_FIELD_COLUMN_PREFIX = 'custom.'
 
@@ -78,13 +79,21 @@ export function customFieldColumns(
     cellMounted: CellMounted,
     rowUrl: (dataRow: any) => string,
 ) {
-    return usableCustomFields(customFields).map((cf) => ({
-        key: customFieldColumnKey(cf.technicalName),
-        label: cf.name?.trim() || cf.technicalName,
-        sortable: true,
-        cellMounted,
-        colLinkCallback: rowUrl,
-    }))
+    return usableCustomFields(customFields).map((cf) => {
+        // A foreign key field whose target module the user may not read is shown as locked (the server sends no value).
+        const target = cf.type === 'foreignKey' ? parseForeignKeyOptions(cf)?.targetEntity : undefined
+        const locked = target !== undefined && !isEntityReadable(target)
+
+        return {
+            key: customFieldColumnKey(cf.technicalName),
+            label: cf.name?.trim() || cf.technicalName,
+            sortable: !locked,
+            locked,
+            lockedEntity: locked ? target : undefined,
+            cellMounted,
+            colLinkCallback: rowUrl,
+        }
+    })
 }
 
 export type LabelCompositionPart = { type: 'field'; id: string } | { type: 'text'; value: string }
@@ -151,7 +160,14 @@ export function customFieldFilters(customFields: CustomField[], isKnownEntity: (
                 if (foreignKey !== null
                     && foreignKey.labelComposition.some((part) => part.type === 'field')
                     && isKnownEntity(foreignKey.targetEntity)) {
-                    filters.push({ type: 'relatedEntity', relatedEntityName: key, key, label })
+                    filters.push({
+                        type: 'relatedEntity',
+                        relatedEntityName: key,
+                        key,
+                        label,
+                        locked: !isEntityReadable(foreignKey.targetEntity),
+                        lockedEntity: foreignKey.targetEntity,
+                    })
                 }
 
                 break

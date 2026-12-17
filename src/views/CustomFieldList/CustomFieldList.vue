@@ -16,11 +16,13 @@ import { useColumnOrder } from '@/composables/useColumnOrder'
 import { useEntityList } from '@/composables/useEntityList'
 import { useListViewUiState } from '@/composables/useListViewUiState'
 import type { CellMounted } from '@/composables/useMediaPreview'
+import { usePermissionsByRoute } from '@/composables/usePermissions'
 
 const props = defineProps<{
     customFieldGroupId: number
     customFieldGroup?: { name?: string }
 }>()
+const { canWrite, canDelete } = usePermissionsByRoute('custom-field')
 const VIEW_ID = 'custom-field-list'
 const customFieldUrl = (customField: Pick<CustomField, 'id'>) => generateUrl(`/apps/sfxonitam/custom-field/detail?customFieldId=${customField.id}`)
 const groupName = computed(() => props.customFieldGroup?.name ?? '')
@@ -103,6 +105,7 @@ function onEditCustomField(customField: CustomField) {
         :breadcrumbs="breadcrumbs"
         current-page="customFields"
         :add-label="t('sfxonitam', 'Create Custom Field')"
+        :can-add="canWrite"
         :loading="loading"
         :error="error"
         @add="addItem"
@@ -112,8 +115,9 @@ function onEditCustomField(customField: CustomField) {
             :columns="orderedColumns"
             :dataArray="customFields"
             :dataArrayKey="'id'"
-            :deleteCallback="requestDelete"
+            :deleteCallback="canDelete ? requestDelete : null"
             :editCallback="onEditCustomField"
+            :editLabel="canWrite ? undefined : t('sfxonitam', 'View')"
             :listState="listState"
             :orderByCallback="listState.sortBy"
             :relatedEntityData="relatedEntityData"

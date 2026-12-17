@@ -7,6 +7,7 @@ use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Db\Entity;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\FrontpageRoute;
+use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\AppFramework\Http\Attribute\OpenAPI;
 use OCP\AppFramework\Http\DataResponse;
@@ -17,16 +18,20 @@ use OCP\AppFramework\Services\IInitialState;
 use OCP\IRequest;
 use Psr\Log\LoggerInterface;
 use OCA\SfxonItam\AppInfo\Application;
+use OCA\SfxonItam\Attribute\RequiresPermission;
 use OCA\SfxonItam\Db\CustomFieldGroupMapper;
 use OCA\SfxonItam\Db\CustomFieldMapper;
 use OCA\SfxonItam\ForeignKey\ForeignKeyRegistry;
 use OCA\SfxonItam\Service\CustomFieldService;
 use OCA\SfxonItam\Service\ListViewSettingsService;
+use OCA\SfxonItam\Service\ModuleCatalog;
 
 /**
  * @psalm-suppress UnusedClass
  */
 class CustomFieldController extends Controller {
+    use ProvidesAccessState;
+
     private const LIST_ID = 'custom-field-list';
     private const ALLOWED_LIMITS = [10, 25, 50, 100, 500, 1000];
     private const DEFAULT_LIMIT = 25;
@@ -65,6 +70,8 @@ class CustomFieldController extends Controller {
         parent::__construct($appName, $request);
     }
 
+    #[NoAdminRequired]
+    #[RequiresPermission(module: ModuleCatalog::CUSTOM_FIELD, level: RequiresPermission::DELETE)]
     #[OpenAPI(OpenAPI::SCOPE_IGNORE)]
     #[FrontpageRoute(verb: 'DELETE', url: '/custom-field/{id}')]
     public function delete(int $id): JSONResponse
@@ -85,6 +92,8 @@ class CustomFieldController extends Controller {
     }
 
     #[NoCSRFRequired]
+    #[NoAdminRequired]
+    #[RequiresPermission(module: ModuleCatalog::CUSTOM_FIELD, level: RequiresPermission::READ)]
     #[OpenAPI(OpenAPI::SCOPE_IGNORE)]
     #[FrontpageRoute(verb: 'GET', url: '/custom-field/detail')]
     public function detail(): TemplateResponse|NotFoundResponse
@@ -117,6 +126,8 @@ class CustomFieldController extends Controller {
             ];
         }
 
+        $this->provideAccessState($this->initialState);
+
         return new TemplateResponse(
             Application::APP_ID,
             'custom-field/editor',
@@ -129,6 +140,8 @@ class CustomFieldController extends Controller {
     }
 
     #[NoCSRFRequired]
+    #[NoAdminRequired]
+    #[RequiresPermission(module: ModuleCatalog::CUSTOM_FIELD, level: RequiresPermission::READ)]
     #[OpenAPI(OpenAPI::SCOPE_IGNORE)]
     #[FrontpageRoute(verb: 'GET', url: '/custom-field/')]
     public function index(): TemplateResponse|NotFoundResponse
@@ -149,6 +162,8 @@ class CustomFieldController extends Controller {
             $this->listViewSettingsService->getUiState(self::LIST_ID)
         );
 
+        $this->provideAccessState($this->initialState);
+
         return new TemplateResponse(
             Application::APP_ID,
             'custom-field/list',
@@ -157,6 +172,8 @@ class CustomFieldController extends Controller {
     }
 
     #[NoCSRFRequired]
+    #[NoAdminRequired]
+    #[RequiresPermission(module: ModuleCatalog::CUSTOM_FIELD, level: RequiresPermission::READ)]
     #[OpenAPI(OpenAPI::SCOPE_IGNORE)]
     #[FrontpageRoute(verb: 'GET', url: '/custom-field/list')]
     public function list(
@@ -188,6 +205,8 @@ class CustomFieldController extends Controller {
         ]);
     }
 
+    #[NoAdminRequired]
+    #[RequiresPermission(module: ModuleCatalog::CUSTOM_FIELD, level: RequiresPermission::WRITE)]
     #[OpenAPI(OpenAPI::SCOPE_IGNORE)]
     #[FrontpageRoute(verb: 'POST', url: '/custom-field/save')]
     public function save(): DataResponse
@@ -196,6 +215,8 @@ class CustomFieldController extends Controller {
     }
 
     #[NoCSRFRequired]
+    #[NoAdminRequired]
+    #[RequiresPermission(module: ModuleCatalog::CUSTOM_FIELD, level: RequiresPermission::READ)]
     #[OpenAPI(OpenAPI::SCOPE_IGNORE)]
     #[FrontpageRoute(verb: 'GET', url: '/custom-field/{id}')]
     public function show(int $id): JSONResponse
@@ -209,6 +230,8 @@ class CustomFieldController extends Controller {
         return new JSONResponse($customField->jsonSerialize());
     }
 
+    #[NoAdminRequired]
+    #[RequiresPermission(module: ModuleCatalog::CUSTOM_FIELD, level: RequiresPermission::WRITE)]
     #[OpenAPI(OpenAPI::SCOPE_IGNORE)]
     #[FrontpageRoute(verb: 'PUT', url: '/custom-field/{id}')]
     public function update(int $id): DataResponse

@@ -649,6 +649,9 @@ msgstr "Nächste Nummer"
 msgid "No"
 msgstr "Nein"
 
+msgid "No access"
+msgstr "Kein Zugriff"
+
 msgid "No columns are active"
 msgstr "Keine Spalten aktiv"
 
@@ -690,6 +693,12 @@ msgstr "Noch keine Lebenszyklus-Einträge."
 
 msgid "No purchases found."
 msgstr "Keine Einkäufe gefunden."
+
+msgid "No read permission"
+msgstr "Keine Leseberechtigung"
+
+msgid "No read permission for “{module}”"
+msgstr "Keine Leseberechtigung für „{module}“"
 
 msgid "No results found."
 msgstr "Keine Ergebnisse gefunden."
@@ -1139,6 +1148,9 @@ msgstr "Der Startwert kann nicht mehr geändert werden, weil bereits Nummern ver
 
 msgid "The start value must be a whole number of 0 or more."
 msgstr "Der Startwert muss eine ganze Zahl ab 0 sein."
+
+msgid "The stored value remains unchanged when saving."
+msgstr "Der gespeicherte Wert bleibt beim Speichern unverändert."
 
 msgid "The text must not be longer than %d characters."
 msgstr "Der Text darf nicht länger als %d Zeichen sein."

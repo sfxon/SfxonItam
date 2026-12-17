@@ -17,6 +17,7 @@ use OCP\AppFramework\Http\Attribute\OpenAPI;
 use OCP\AppFramework\Http\DataResponse;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\Http\TemplateResponse;
+use OCP\AppFramework\Services\IInitialState;
 use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
@@ -24,13 +25,15 @@ use OCP\IUserManager;
 use OCP\IUserSession;
 
 /**
- * API of the permission administration (superadmins + rights matrix).
+ * The permission administration (superadmins + rights matrix).
  * Access: superadmins; Nextcloud admins as long as no superadmin is defined (see PermissionService).
  *
  * @psalm-suppress UnusedClass
  */
 class PermissionController extends Controller
 {
+    use ProvidesAccessState;
+
     private const SEARCH_LIMIT = 25;
 
     public function __construct(
@@ -42,12 +45,15 @@ class PermissionController extends Controller
         private IUserSession $userSession,
         private IUserManager $userManager,
         private IGroupManager $groupManager,
+        private IInitialState $initialState,
     ) {
         parent::__construct($appName, $request);
     }
 
     /**
-     * The administration page (superadmins + rights matrix).
+     * The administration page. The current configuration is delivered with the page (initial state
+     * "permissionAdmin"), the page does not load it afterwards.
+     * Not configured yet: the current user is the suggested superadmin.
      */
     #[NoCSRFRequired]
     #[NoAdminRequired]
@@ -56,41 +62,15 @@ class PermissionController extends Controller
     #[FrontpageRoute(verb: 'GET', url: '/permission')]
     public function index(): TemplateResponse
     {
+        $this->provideAccessState($this->initialState);
+        $this->initialState->provideInitialState('permissionAdmin', $this->adminState());
+
         return new TemplateResponse(Application::APP_ID, 'permission/editor');
     }
 
     /**
-     * Current configuration for the editor.
-     * Not configured yet: the current user is returned as suggested superadmin.
-     */
-    #[NoCSRFRequired]
-    #[NoAdminRequired]
-    #[RequiresPermissionManagement]
-    #[OpenAPI(OpenAPI::SCOPE_IGNORE)]
-    #[FrontpageRoute(verb: 'GET', url: '/permission/state')]
-    public function state(): JSONResponse
-    {
-        $current = $this->userSession->getUser();
-        $configured = $this->permissionService->isConfigured();
-        $superadminIds = $configured ? $this->permissionService->getSuperadmins() : [$current->getUID()];
-
-        return new JSONResponse([
-            'status' => 'ok',
-            'configured' => $configured,
-            'currentUser' => $this->userData($current),
-            'superadmins' => array_values(array_map(fn (string $uid): array => $this->userDataById($uid), $superadminIds)),
-            'principals' => $this->principalsOf($this->permissionService->getAll()),
-            'entries' => $this->permissionService->getAll(),
-            'modules' => array_map(
-                static fn (string $key, string $label): array => ['key' => $key, 'label' => $label],
-                array_keys($this->moduleCatalog->all()),
-                array_values($this->moduleCatalog->all()),
-            ),
-        ]);
-    }
-
-    /**
-     * Search for users and groups to pick as superadmin or rights holder.
+     * Live search for users and groups to pick as superadmin or rights holder.
+     * (The only request of the page that cannot be avoided: the result depends on what is typed.)
      */
     #[NoCSRFRequired]
     #[NoAdminRequired]
@@ -136,6 +116,29 @@ class PermissionController extends Controller
         return new DataResponse(['status' => 'ok']);
     }
 
+    /** @return array<string, mixed> */
+    private function adminState(): array
+    {
+        $current = $this->userSession->getUser();
+        $configured = $this->permissionService->isConfigured();
+        $superadminIds = $configured ? $this->permissionService->getSuperadmins() : [$current->getUID()];
+        $entries = $this->permissionService->getAll();
+        $modules = $this->moduleCatalog->all();
+
+        return [
+            'configured' => $configured,
+            'currentUser' => $this->userData($current),
+            'superadmins' => array_values(array_map(fn (string $uid): array => $this->userDataById($uid), $superadminIds)),
+            'principals' => $this->principalsOf($entries),
+            'entries' => $entries,
+            'modules' => array_map(
+                static fn (string $key, string $label): array => ['key' => $key, 'label' => $label],
+                array_keys($modules),
+                array_values($modules),
+            ),
+        ];
+    }
+
     /**
      * Users and groups that have at least one entry, with names for display.
      *
@@ -154,7 +157,6 @@ class PermissionController extends Controller
             }
 
             $id = $entry->getPrincipalId();
-            $displayName = $id;
 
             if ($entry->getPrincipalType() === Permission::TYPE_USER) {
                 $displayName = $this->userManager->get($id)?->getDisplayName() ?? $id;

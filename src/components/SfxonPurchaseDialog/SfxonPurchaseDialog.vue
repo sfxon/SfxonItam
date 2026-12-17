@@ -55,7 +55,7 @@ const { fieldErrors, generalError, handleApiError, clearErrors, clearFieldError 
 const devicePerms = usePermissionsByRoute('device')
 const purchasePerms = usePermissions('purchase')
 const transactionPerms = usePermissions('transaction')
-const documentPerms = usePermissions('transaction_document')
+const documentPerms = usePermissions('transactionDocument')
 const canCreatePurchase = devicePerms.canWrite && purchasePerms.canWrite && transactionPerms.canWrite
 // The purchase fields follow the purchase right, not the lock of the surrounding device editor.
 provideEditorReadonly(!purchasePerms.canWrite)

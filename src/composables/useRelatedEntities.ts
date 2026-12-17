@@ -1,6 +1,7 @@
 import { reactive } from 'vue'
 import { generateUrl } from '@nextcloud/router'
 import { fetchEntityList } from '@/services/EntityListService'
+import { isEntityReadable } from '@/composables/usePermissions'
 
 export interface RelationMeta {
     entity: string
@@ -63,7 +64,7 @@ export function useRelatedEntities(metaByEntity: Record<string, RelationMeta>) {
 
         for (const [name, rows] of Object.entries(relationRows)) {
             const meta = metaByEntity[name]
-            if (!meta || !rows) {
+            if (!meta || !rows || !isEntityReadable(name)) {
                 continue
             }
 
@@ -74,6 +75,11 @@ export function useRelatedEntities(metaByEntity: Record<string, RelationMeta>) {
     async function search(entity: string, query: string, signal: AbortSignal): Promise<void> {
         const meta = metaByEntity[entity]
         if (!meta) {
+            return
+        }
+
+        // No read right on the target module: do not even ask (the server would answer 403).
+        if (!isEntityReadable(entity)) {
             return
         }
 

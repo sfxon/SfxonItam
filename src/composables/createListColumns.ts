@@ -1,4 +1,5 @@
 import type { CellMounted } from '@/composables/useMediaPreview'
+import { isFilterLocked, isRelationLocked } from '@/composables/usePermissions'
 
 export interface ListColumnContext {
     relatedEntityOf: (key: string) => string | undefined
@@ -22,14 +23,17 @@ export function createListColumns(ctx: ListColumnContext) {
         date: (key: string, label: string) => ({ type: 'date', key, label, ...linked() }),
         relation: (key: string, label: string) => {
             const entity = ctx.relatedEntityOf(key)
+            // No read right on the target: the cell shows a lock, there is nothing to sort by.
+            const locked = isRelationLocked(key, entity)
 
             return {
                 type: 'relatedEntity',
                 relatedEntityName: entity,
                 key,
                 label,
+                locked,
                 entityDetailUrlCallback: (idOrRow: any) => ctx.detailUrl(entity, idOrRow),
-                ...linked(),
+                ...linked({ sortable: !locked }),
             }
         },
         quantityWithUnit: (key: string, unitKey: string, label: string) => {
@@ -59,24 +63,27 @@ export function createListColumns(ctx: ListColumnContext) {
             sortable: false,
             cellMounted: ctx.cellMounted,
         }),
-        textFilter: (key: string, label: string) => ({ key, label }),
+        textFilter: (key: string, label: string) => ({ key, label, locked: isFilterLocked(key) }),
         relationFilter: (key: string, label: string) => ({
             type: 'relatedEntity',
             relatedEntityName: ctx.relatedEntityOf(key),
             key,
             label,
+            locked: isRelationLocked(key, ctx.relatedEntityOf(key)) || isFilterLocked(key),
         }),
         numericRangeFilter: (key: string, labelFrom: string, labelTo: string) => ({
             type: 'numericFromTo',
             key,
             labelFrom,
             labelTo,
+            locked: isFilterLocked(key),
         }),
         dateRangeFilter: (key: string, labelFrom: string, labelTo: string) => ({
             type: 'date',
             key,
             labelFrom,
             labelTo,
+            locked: isFilterLocked(key),
         }),
     }
 }

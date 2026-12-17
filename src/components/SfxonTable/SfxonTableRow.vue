@@ -7,6 +7,7 @@ import NcActions from '@nextcloud/vue/components/NcActions'
 import NcActionButton from '@nextcloud/vue/components/NcActionButton'
 import NcIconSvgWrapper from '@nextcloud/vue/components/NcIconSvgWrapper'
 import SfxonDeviceTypeIcon from '@/components/SfxonDeviceTypeIcon'
+import SfxonNoAccess from '@/components/SfxonNoAccess'
 import SfxonQrCodeView from '@/components/SfxonQrCodeView'
 import SfxonTableRowBarcode from './SfxonTableRowBarcode.vue'
 
@@ -60,7 +61,10 @@ function getRelatedEntityData(col: any) {
         :class="col.type === 'actions' ? 'action-col' : ''"
         :ref="(el) => onCellRef(col, el as HTMLElement | null)"
     >
-        <span v-if="col.type == null">
+        <span v-if="col.locked">
+            <SfxonNoAccess variant="inline" :entity="col.lockedEntity ?? col.relatedEntityName" />
+        </span>
+        <span v-else-if="col.type == null">
             <template v-if="col.colLinkCallback">
                 <a :href="col.colLinkCallback(props.dataRow)" :class="$style.sfxonRowEditLink">
                     {{ props.dataRow[col.key] }}

@@ -6,12 +6,15 @@ import NcIconSvgWrapper from '@nextcloud/vue/components/NcIconSvgWrapper'
 import NcSelect from '@nextcloud/vue/components/NcSelect'
 import SfxonEditorStyles from '@/components/SfxonEditor/SfxonEditor.module.css'
 import { useEditorReadonly } from '@/composables/useEditorReadonly'
+import { isEntityReadable, relationTargetOf } from '@/composables/usePermissions'
+import SfxonNoAccess from '@/components/SfxonNoAccess'
 import { translate as t } from '@nextcloud/l10n'
 import { useSfxonEntitySearch } from '@/composables/useSfxonEntitySearch'
 
 const props = withDefaults(defineProps<{
     addRecordFn?: () => void,
     disabled?: boolean,
+    entity?: string,
     field: string,
     fieldError: string,
     id: string,
@@ -34,7 +37,10 @@ const emit = defineEmits<{
 
 // Locked by the prop, or because the whole editor is read-only (no write right).
 const editorLocked = useEditorReadonly()
-const isLocked = computed(() => props.disabled || props.readonly || editorLocked)
+// No read right on the referenced module: show a lock instead of the select (no value, no search).
+const targetEntity = computed(() => props.entity ?? relationTargetOf(props.field))
+const noAccess = computed(() => targetEntity.value !== undefined && !isEntityReadable(targetEntity.value))
+const isLocked = computed(() => props.disabled || props.readonly || editorLocked || noAccess.value)
 
 function onInput(value: Record<string, unknown> | null) {
     if (isLocked.value) {
@@ -94,7 +100,8 @@ function triggerPreload() {
             </label>
         </div>
         <div :class="SfxonEditorStyles.sfxonFormColumnInput">
-            <div :class="SfxonEditorStyles.field">
+            <SfxonNoAccess v-if="noAccess" variant="field" :entity="targetEntity" />
+            <div v-else :class="SfxonEditorStyles.field">
                 <NcSelect
                     :class="fieldError ? SfxonEditorStyles.fieldError : ''"
                     @focusin="triggerPreload"
