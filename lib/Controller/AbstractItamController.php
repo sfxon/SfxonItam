@@ -163,7 +163,9 @@ abstract class AbstractItamController extends Controller
             $limit,
             $offset,
             $filters,
-            $this->foreignKeyAccess()->withoutLockedIncludes($this->entityDefinition->listIncludes)
+            $this->foreignKeyAccess()->withoutLockedIncludes(
+                $this->foreignKeyAccess()->withLabelParents($this->entityDefinition->listIncludes)
+            )
         );
         $total = $this->mapper->countAll($filters);
 
@@ -195,7 +197,10 @@ abstract class AbstractItamController extends Controller
                 $include['location'] = [];
             }
 
-            $data = $this->mapper->findById($id, $this->foreignKeyAccess()->withoutLockedIncludes($include));
+            $data = $this->mapper->findById(
+                $id,
+                $this->foreignKeyAccess()->withoutLockedIncludes($this->foreignKeyAccess()->withLabelParents($include))
+            );
         } catch (DoesNotExistException) {
             return $this->notFoundResponse();
         }

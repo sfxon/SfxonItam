@@ -256,6 +256,118 @@ class ForeignKeyAccess
     }
 
     /**
+     * Makes sure that a relation which is shown with a parent in its label (position => "Location / Position") is
+     * loaded together with that parent, no matter where the include comes from (default includes, request of the
+     * view). Without it the label of such a record has no parent, e.g. the position selected in the device editor.
+     * Includes that already define the nested relation stay untouched. Only columns that exist are requested.
+     *
+     * @param array<string, mixed> $include
+     * @return array<string, mixed>
+     */
+    public function withLabelParents(array $include): array
+    {
+        foreach ($include as $name => $config) {
+            if (!is_string($name) || !$this->entityRegistry->has($name)) {
+                continue;
+            }
+
+            $config = is_array($config) ? $config : [];
+
+            if (!empty($config['hasMany']) || isset($config['with'][$this->entityRegistry->get($name)->labelParent ?? ''])) {
+                continue;
+            }
+
+            $definition = $this->entityRegistry->get($name);
+            $parent = $definition->labelParent;
+
+            if (!is_string($parent) || $parent === '' || !$this->entityRegistry->has($parent)) {
+                continue;
+            }
+
+            $parentDefinition = $this->entityRegistry->get($parent);
+            $localKey = $this->columnOf($definition, $parent . 'Id');
+
+            if ($localKey === null) {
+                continue;
+            }
+
+            // The mapper selects id and name when no fields are given. The foreign key to the parent is needed on top.
+            $fields = $config['fields'] ?? ['id', 'name'];
+
+            if (!in_array($localKey, $fields, true)) {
+                $fields[] = $localKey;
+            }
+
+            $config['fields'] = $fields;
+            $config['with'][$parent] = [
+                'localKey' => $localKey,
+                'table' => $parentDefinition->customFieldGroup,
+                'fields' => $this->labelColumns($parentDefinition),
+            ];
+            $include[$name] = $config;
+        }
+
+        return $include;
+    }
+
+    /** Database column of an entity property, null if the entity has no such field. */
+    private function columnOf(EntityDefinition $definition, string $property): ?string
+    {
+        $class = $definition->entityClass;
+
+        if (!method_exists($class, 'getFieldDefinition')) {
+            return null;
+        }
+
+        foreach ($class::getFieldDefinition() as $field) {
+            if (($field['propertyName'] ?? $field['name']) === $property) {
+                return (string)$field['name'];
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Columns needed to build the label of an entity: id plus its label fields (only those that exist as column).
+     *
+     * @return string[]
+     */
+    private function labelColumns(EntityDefinition $definition): array
+    {
+        $columns = ['id'];
+
+        foreach ((array)$definition->labelFields as $labelField) {
+            $column = is_string($labelField)
+                ? ($this->columnOf($definition, $labelField) ?? $this->columnNamed($definition, $labelField))
+                : null;
+
+            if ($column !== null && !in_array($column, $columns, true)) {
+                $columns[] = $column;
+            }
+        }
+
+        return count($columns) > 1 ? $columns : ['id', 'name'];
+    }
+
+    private function columnNamed(EntityDefinition $definition, string $column): ?string
+    {
+        $class = $definition->entityClass;
+
+        if (!method_exists($class, 'getFieldDefinition')) {
+            return null;
+        }
+
+        foreach ($class::getFieldDefinition() as $field) {
+            if ((string)$field['name'] === $column) {
+                return $column;
+            }
+        }
+
+        return null;
+    }
+
+    /**
      * Relations that are not readable are not even loaded. Dependencies follow:
      *  - A relation that is dropped takes everything nested below it ("with") along, e.g. without read right on
      *    positions the location that is only loaded for the position is not loaded either.
