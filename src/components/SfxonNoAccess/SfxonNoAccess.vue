@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { computed } from 'vue'
-import { mdiLock } from '@mdi/js'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { mdiInformationOutline, mdiLock } from '@mdi/js'
 import NcIconSvgWrapper from '@nextcloud/vue/components/NcIconSvgWrapper'
 import { translate as t } from '@nextcloud/l10n'
 import { entityLabel } from '@/composables/usePermissions'
@@ -8,7 +8,9 @@ import { entityLabel } from '@/composables/usePermissions'
 /**
  * Placeholder for a value the user may not read (foreign key whose target module is locked for him).
  * It never shows a value, not even "empty", so it does not reveal whether a value is set.
- * inline: list cells. box: filters (placeholder in the size of a field). field: form field in an editor, with a hint.
+ * inline: list cells. box: filters (placeholder in the size of a field).
+ * field: form field in an editor, with a small info icon (hover, focus or click) that explains that the stored
+ * value is not changed on save.
  */
 const props = withDefaults(defineProps<{
     variant?: 'inline' | 'field' | 'box'
@@ -21,6 +23,23 @@ const props = withDefaults(defineProps<{
 const reason = computed(() => props.entity
     ? t('sfxonitam', 'No read permission for “{module}”', { module: entityLabel(props.entity) })
     : t('sfxonitam', 'No read permission'))
+
+const hint = t('sfxonitam', 'The stored value remains unchanged when saving.')
+
+// The hint shows on hover and focus; a click keeps it open (touch devices), until the next click elsewhere or Escape.
+const hovered = ref(false)
+const pinned = ref(false)
+const visible = computed(() => hovered.value || pinned.value)
+const infoRoot = ref<HTMLElement | null>(null)
+
+function onDocumentClick(event: MouseEvent) {
+    if (pinned.value && infoRoot.value && !infoRoot.value.contains(event.target as Node)) {
+        pinned.value = false
+    }
+}
+
+onMounted(() => document.addEventListener('click', onDocumentClick))
+onBeforeUnmount(() => document.removeEventListener('click', onDocumentClick))
 </script>
 
 <template>
@@ -37,9 +56,38 @@ const reason = computed(() => props.entity
     <div v-else :class="$style.field" role="note">
         <div :class="$style.box">
             <NcIconSvgWrapper :path="mdiLock" :size="18" />
-            <span>{{ reason }}</span>
+            <!-- The label next to the field already names the module; the details are in the info bubble. -->
+            <span :class="$style.text">{{ t('sfxonitam', 'No read permission') }}</span>
+
+            <span
+                ref="infoRoot"
+                :class="$style.info"
+                @mouseenter="hovered = true"
+                @mouseleave="hovered = false"
+            >
+                <!-- A span with role="button" instead of <button>: Nextcloud styles every <button> globally
+                     (44px, tinted background), which cannot be overridden reliably. -->
+                <span
+                    role="button"
+                    tabindex="0"
+                    :class="$style.infoButton"
+                    :aria-label="`${reason}. ${hint}`"
+                    :aria-expanded="visible"
+                    @click.stop="pinned = !pinned"
+                    @keydown.enter.prevent="pinned = !pinned"
+                    @keydown.space.prevent="pinned = !pinned"
+                    @focus="hovered = true"
+                    @blur="hovered = false"
+                    @keydown.esc="pinned = false; hovered = false"
+                >
+                    <NcIconSvgWrapper :path="mdiInformationOutline" :size="18" />
+                </span>
+                <span v-show="visible" role="tooltip" :class="$style.bubble">
+                    <span :class="$style.bubbleReason">{{ reason }}</span>
+                    {{ hint }}
+                </span>
+            </span>
         </div>
-        <p :class="$style.hint">{{ t('sfxonitam', 'The stored value remains unchanged when saving.') }}</p>
     </div>
 </template>
 
@@ -68,9 +116,64 @@ const reason = computed(() => props.entity
     color: var(--color-text-maxcontrast);
 }
 
-.hint {
-    margin: 4px 0 0;
-    font-size: 12px;
-    color: var(--color-text-maxcontrast);
+.info {
+    position: relative;
+    display: inline-flex;
+    margin-left: auto;
+}
+
+.text {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.infoButton {
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    color: inherit;
+    cursor: help;
+}
+
+.infoButton:hover {
+    background: var(--color-background-hover);
+    color: var(--color-main-text);
+}
+
+.infoButton:focus-visible {
+    outline: 2px solid var(--color-main-text);
+    outline-offset: 1px;
+    color: var(--color-main-text);
+}
+
+.bubble {
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 0;
+    z-index: 100;
+    width: max-content;
+    max-width: 280px;
+    padding: 8px 12px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--border-radius-element, 8px);
+    background: var(--color-main-background);
+    box-shadow: 0 2px 8px var(--color-box-shadow);
+    color: var(--color-main-text);
+    font-style: normal;
+    font-size: 13px;
+    line-height: 1.4;
+}
+
+.bubbleReason {
+    display: block;
+    margin-bottom: 4px;
+    font-weight: bold;
 }
 </style>
