@@ -99,13 +99,32 @@ class PermissionService
                 continue;
             }
 
-            $applies = match ($row->getPrincipalType()) {
-                Permission::TYPE_USER => $row->getPrincipalId() === $uid,
-                Permission::TYPE_GROUP => in_array($row->getPrincipalId(), $groupIds, true),
-                default => false,
-            };
+            if ($this->appliesTo($row, $uid, $groupIds) && $this->grants($row, $level)) {
+                return true;
+            }
+        }
 
-            if ($applies && $this->grants($row, $level)) {
+        return false;
+    }
+
+    /**
+     * Does the user have any right in the app at all? (see RequiresAppAccess)
+     */
+    public function hasAppAccess(IUser $user): bool
+    {
+        if ($this->isSuperadmin($user)) {
+            return true;
+        }
+
+        if (!$this->isConfigured()) {
+            return $this->groupManager->isAdmin($user->getUID());
+        }
+
+        $uid = $user->getUID();
+        $groupIds = $this->groupIdsOf($user);
+
+        foreach ($this->rows() as $row) {
+            if ($this->appliesTo($row, $uid, $groupIds) && $this->grants($row, RequiresPermission::READ)) {
                 return true;
             }
         }
@@ -138,6 +157,36 @@ class PermissionService
         ];
     }
 
+    /**
+     * A Nextcloud user was deleted: his rights are removed and he is no longer superadmin. If he was the last
+     * superadmin the system is "not configured" again (Nextcloud admins have full access and can set it up anew),
+     * instead of being locked for everybody.
+     *
+     * @return bool true if the user was a superadmin
+     */
+    public function forgetUser(string $uid): bool
+    {
+        $this->mapper->deleteByPrincipal(Permission::TYPE_USER, $uid);
+        $this->rows = null;
+
+        $superadmins = $this->getSuperadmins();
+
+        if (!in_array($uid, $superadmins, true)) {
+            return false;
+        }
+
+        $this->setSuperadmins(array_values(array_filter($superadmins, static fn (string $s): bool => $s !== $uid)));
+
+        return true;
+    }
+
+    /** A Nextcloud group was deleted: its rights are removed. */
+    public function forgetGroup(string $gid): void
+    {
+        $this->mapper->deleteByPrincipal(Permission::TYPE_GROUP, $gid);
+        $this->rows = null;
+    }
+
     /** @return Permission[] */
     public function getAll(): array
     {
@@ -155,6 +204,16 @@ class PermissionService
         $this->mapper->replaceAll($entries);
         $this->setSuperadmins($superadmins);
         $this->rows = null;
+    }
+
+    /** @param string[] $groupIds */
+    private function appliesTo(Permission $row, string $uid, array $groupIds): bool
+    {
+        return match ($row->getPrincipalType()) {
+            Permission::TYPE_USER => $row->getPrincipalId() === $uid,
+            Permission::TYPE_GROUP => in_array($row->getPrincipalId(), $groupIds, true),
+            default => false,
+        };
     }
 
     private function grants(Permission $row, string $level): bool

@@ -85,6 +85,12 @@ export function isEntityReadable(entity: string): boolean {
 }
 
 /** entity: the module the list view names for this column (relatedEntityOf); otherwise the server's field target. */
+/** Write right on a module; used e.g. to offer "add new record" next to a select only if the user may create it. */
+export function isEntityWritable(entity: string): boolean {
+    const perms = state.modules[entity]
+    return perms === undefined ? true : perms.write
+}
+
 export function isRelationLocked(property: string, entity?: string): boolean {
     const target = entity ?? relationTargetOf(property)
     return target !== undefined && !isEntityReadable(target)

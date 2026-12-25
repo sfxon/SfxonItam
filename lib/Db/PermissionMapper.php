@@ -26,6 +26,16 @@ class PermissionMapper extends QBMapper
         return $this->findEntities($qb);
     }
 
+    /** Removes all rights of a user or group (e.g. after it was deleted in Nextcloud). */
+    public function deleteByPrincipal(string $type, string $id): void
+    {
+        $qb = $this->db->getQueryBuilder();
+        $qb->delete($this->getTableName())
+            ->where($qb->expr()->eq('principal_type', $qb->createNamedParameter($type)))
+            ->andWhere($qb->expr()->eq('principal_id', $qb->createNamedParameter($id)))
+            ->executeStatement();
+    }
+
     /**
      * Replaces the complete rights matrix atomically.
      *

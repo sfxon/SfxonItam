@@ -1197,6 +1197,9 @@ msgstr "Dieser Einkauf ist noch mindestens einem Gerät zugeordnet und kann nich
 msgid "This purchase may be used by several devices. Your changes apply to all of them."
 msgstr "Dieser Einkauf wird möglicherweise von mehreren Geräten verwendet. Deine Änderungen gelten für alle."
 
+msgid "This transaction and all its documents will be deleted."
+msgstr "Diese Transaktion und alle zugehörigen Dokumente werden gelöscht."
+
 msgid "This transaction and all its documents ({n}) will be deleted."
 msgstr "Dieser Geschäftsvorgang und alle seine Dokumente ({n}) werden gelöscht."
 
@@ -1265,6 +1268,9 @@ msgstr "Sie"
 
 msgid "You cannot remove yourself from the superadmins."
 msgstr "Sie können sich nicht selbst aus den Superadmins entfernen."
+
+msgid "You do not have the permission to attach documents."
+msgstr "Sie haben keine Berechtigung, Dokumente anzuhängen."
 
 msgid "You do not have the permission to use this function. Please contact your administrator."
 msgstr "Sie haben keine Berechtigung für diese Funktion. Bitte wenden Sie sich an Ihren Administrator."

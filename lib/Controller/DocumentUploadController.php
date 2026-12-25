@@ -2,10 +2,13 @@
 
 namespace OCA\SfxonItam\Controller;
 
+use OCA\SfxonItam\Attribute\RequiresPermission;
+use OCA\SfxonItam\Definition\TransactionDocumentDefinition;
 use OCA\SfxonItam\Service\DocumentUploadService;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\FrontpageRoute;
+use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\OpenAPI;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\Files\InvalidPathException;
@@ -31,6 +34,8 @@ class DocumentUploadController extends Controller
         parent::__construct($appName, $request);
     }
 
+    #[NoAdminRequired]
+    #[RequiresPermission(module: TransactionDocumentDefinition::KEY, level: RequiresPermission::WRITE)]
     #[OpenAPI(OpenAPI::SCOPE_IGNORE)]
     #[FrontpageRoute(verb: 'POST', url: '/transactionDocument/upload')]
     public function upload(?string $fileName = null): JSONResponse

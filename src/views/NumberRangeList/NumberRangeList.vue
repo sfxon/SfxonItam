@@ -19,12 +19,14 @@ import { useColumnOrder } from '@/composables/useColumnOrder'
 import { useEntityList } from '@/composables/useEntityList'
 import { useListViewUiState } from '@/composables/useListViewUiState'
 import type { CellMounted } from '@/composables/useMediaPreview'
+import { usePermissionsByRoute } from '@/composables/usePermissions'
 
 const props = defineProps<{
     entityDefinitions?: Record<string, unknown>
     customFields?: CustomField[]
 }>()
 
+const { canWrite, canDelete } = usePermissionsByRoute('number-range')
 const VIEW_ID = 'number-range-list'
 const numberRangeUrl = (numberRange: Pick<NumberRange, 'id'>) => generateUrl(`/apps/sfxonitam/number-range/detail?numberRangeId=${numberRange.id}`)
 const breadcrumbs = computed<BreadcrumbItem[]>(() => [{
@@ -110,6 +112,7 @@ function onEditNumberRange(numberRange: NumberRange) {
         :breadcrumbs="breadcrumbs"
         current-page="numberRanges"
         :add-label="t('sfxonitam', 'Add Number Range')"
+        :can-add="canWrite"
         :loading="loading"
         :error="error"
         @add="addItem"
@@ -119,8 +122,9 @@ function onEditNumberRange(numberRange: NumberRange) {
             :columns="orderedColumns"
             :dataArray="numberRanges"
             :dataArrayKey="'id'"
-            :deleteCallback="requestDelete"
+            :deleteCallback="canDelete ? requestDelete : null"
             :editCallback="onEditNumberRange"
+            :editLabel="canWrite ? undefined : t('sfxonitam', 'View')"
             :listState="listState"
             :orderByCallback="listState.sortBy"
             :relatedEntityData="relatedEntityData"

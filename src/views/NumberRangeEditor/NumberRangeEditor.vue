@@ -15,6 +15,7 @@ import SfxonEditorFormInput from '@/components/SfxonEditorFormInput'
 import SfxonEditorStyles from '@/components/SfxonEditor/SfxonEditor.module.css'
 import SfxonItamHeaderBc, { type BreadcrumbItem } from '@/components/SfxonItamHeaderBc'
 import SfxonMainNavigation from '@/components/SfxonMainNavigation'
+import SfxonNoAccess from '@/components/SfxonNoAccess'
 import SfxonSaveBadge from '@/components/SfxonSaveBadge'
 import { translate as t } from '@nextcloud/l10n'
 import { useSaveBadge } from '@/composables/useSaveBadge'
@@ -27,6 +28,8 @@ import {
     updateNumberRange,
     type NumberRangeUsage,
 } from '@/services/NumberRangeService'
+import { isEntityReadable, usePermissionsByRoute } from '@/composables/usePermissions'
+import { provideEditorReadonly } from '@/composables/useEditorReadonly'
 
 defineProps({
     entityDefinitions: { type: Object, default: () => ({}) },
@@ -49,6 +52,11 @@ const { visible: saveVisible, isReflash: saveIsReflash, flashKey: saveFlashKey, 
 const initialId = new URLSearchParams(window.location.search).get('numberRangeId')
 const numberRangeId = ref<number | undefined>(initialId ? parseInt(initialId, 10) : undefined)
 const isEditMode = computed(() => !!numberRangeId.value)
+const { canWrite } = usePermissionsByRoute('number-range')
+// Locks all form components of this editor (inputs, selects, date, image, custom fields) without write right.
+provideEditorReadonly(!canWrite)
+// The usage list names device types: without read right on them it is shown as locked.
+const canSeeDeviceTypes = isEntityReadable('deviceType')
 
 const breadcrumbs = computed<BreadcrumbItem[]>(() => [
     {
@@ -58,7 +66,7 @@ const breadcrumbs = computed<BreadcrumbItem[]>(() => [
         disableDrop: true,
     },
     {
-        label: isEditMode.value ? t('sfxonitam', 'Edit') : t('sfxonitam', 'Create'),
+        label: isEditMode.value ? (canWrite ? t('sfxonitam', 'Edit') : t('sfxonitam', 'View')) : t('sfxonitam', 'Create'),
         clickable: false,
         forceIconText: true,
         disableDrop: true,
@@ -235,7 +243,7 @@ onMounted(async () => {
     <NcContent app-name="sfxonitamnumberrangeeditor">
         <NcAppNavigation>
             <NcAppNavigationList>
-                <NcAppNavigationNew :text="t('sfxonitam', 'Add Number Range')" @click="addItem">
+                <NcAppNavigationNew v-if="canWrite" :text="t('sfxonitam', 'Add Number Range')" @click="addItem">
                     <template #icon>
                         <NcIconSvgWrapper :path="mdiPlus" :size="20" />
                     </template>
@@ -248,6 +256,9 @@ onMounted(async () => {
             <SfxonItamHeaderBc :breadcrumbs="breadcrumbs" />
 
             <div :class="SfxonEditorStyles.form">
+                <NcNoteCard v-if="!canWrite" type="info">
+                    {{ t('sfxonitam', 'You have read-only access. Changes cannot be saved.') }}
+                </NcNoteCard>
                 <div v-if="generalError" :class="SfxonEditorStyles.myfavNotificationContainer">
                     <NcNoteCard type="error">{{ generalError }}</NcNoteCard>
                 </div>
@@ -263,7 +274,7 @@ onMounted(async () => {
                                     <NcIconSvgWrapper :path="mdiStar" :size="16" />
                                     {{ t('sfxonitam', 'Default number range') }}
                                 </span>
-                                <NcButton v-else variant="tertiary" @click="onMakeDefault">
+                                <NcButton v-else-if="canWrite" variant="tertiary" @click="onMakeDefault">
                                     <template #icon>
                                         <NcIconSvgWrapper :path="mdiStar" :size="20" />
                                     </template>
@@ -313,7 +324,7 @@ onMounted(async () => {
                                     @input="clearError('startValue')"
                                     :fieldError="errors.startValue"
                                 />
-                                <p v-if="suggestedStart !== null" :class="$style.hint">
+                                <p v-if="canWrite && suggestedStart !== null" :class="$style.hint">
                                     {{ t('sfxonitam', 'Devices with this prefix already exist up to number {n}.', { n: suggestedStart - 1 }) }}
                                     <NcButton variant="tertiary" @click="startValue = String(suggestedStart)">
                                         {{ t('sfxonitam', 'Start at {n}', { n: suggestedStart }) }}
@@ -345,7 +356,8 @@ onMounted(async () => {
                     <div v-if="isEditMode && usage" :class="[SfxonEditorStyles.sfxonFormSection, $style.section]">
                         <div :class="SfxonEditorStyles.sfxonFormColumn">
                             <h3 :class="$style.subheading">{{ t('sfxonitam', 'Used by device types') }}</h3>
-                            <p v-if="usage.deviceTypes.length === 0" :class="$style.hint">
+                            <SfxonNoAccess v-if="!canSeeDeviceTypes" variant="box" entity="deviceType" />
+                            <p v-else-if="usage.deviceTypes.length === 0" :class="$style.hint">
                                 {{ t('sfxonitam', 'No device type uses this number range yet. Assign it in the device type editor.') }}
                             </p>
                             <ul v-else :class="$style.typeList">
@@ -360,7 +372,7 @@ onMounted(async () => {
                     </div>
                 </div>
 
-                <div :class="[SfxonEditorStyles.sfxonFormRow, SfxonEditorStyles.sfxonFormRowActionBar]">
+                <div v-if="canWrite" :class="[SfxonEditorStyles.sfxonFormRow, SfxonEditorStyles.sfxonFormRowActionBar]">
                     <div :class="[SfxonEditorStyles.sfxonFormSection, SfxonEditorStyles.sfxonFormSectionSave]">
                         <div :class="SfxonEditorStyles.sfxonFormColumn">
                             <div :class="SfxonEditorStyles.actions">

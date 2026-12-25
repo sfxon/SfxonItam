@@ -1,5 +1,5 @@
-<?php
-declare(strict_types=1);
+<?php declare(strict_types=1);
+
 namespace OCA\SfxonItam\Db;
 
 use OCA\SfxonItam\Db\ISortableEntity;
@@ -18,7 +18,8 @@ use OCP\AppFramework\Db\Entity;
  * @method void setImageFileId(int|null $imageFileId)
  * @method string|null getIconKey()
  */
-class DeviceType extends Entity implements \JsonSerializable, ISortableEntity {
+class DeviceType extends Entity implements \JsonSerializable, ISortableEntity
+{
     use TEntityWithCustomFields;
 
     protected ?string $name = null;

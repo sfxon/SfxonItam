@@ -9,6 +9,8 @@ import NcLoadingIcon from '@nextcloud/vue/components/NcLoadingIcon'
 import NcNoteCard from '@nextcloud/vue/components/NcNoteCard'
 import SfxonConfirmDialog from '@/components/SfxonConfirmDialog'
 import SfxonFileBadge from '@/components/SfxonFileBadge'
+import SfxonNoAccess from '@/components/SfxonNoAccess'
+import { usePermissions } from '@/composables/usePermissions'
 import { fetchFileMetas } from '@/services/FileService'
 import type { FileMeta } from '@/services/FileService'
 import { deleteTransactionDocument } from '@/services/TransactionDocumentService'
@@ -34,6 +36,14 @@ const emit = defineEmits<{
     /** A transaction or a document has been deleted, the list has to be reloaded. */
     (e: 'changed'): void
 }>()
+
+// Rights of the three modules this list shows. The server delivers no data of modules the user may not read
+// (documents, type) and refuses changes without the right; the buttons are only hidden for convenience.
+const transactionPerms = usePermissions('transaction')
+const documentPerms = usePermissions('transactionDocument')
+const typeReadable = usePermissions('transactionType').canRead
+// Deleting a transaction also deletes its documents.
+const canDeleteTransaction = transactionPerms.canDelete && documentPerms.canDelete
 
 // Meta data by file id: undefined = still loading, null = file no longer available.
 const fileMetas = ref<Record<number, FileMeta | null>>({})
@@ -143,13 +153,14 @@ async function confirmRemoveDocument(): Promise<void> {
                     >
                         <span>{{ transaction.transactionDate ? formatDate(transaction.transactionDate) : t('sfxonitam', 'No date') }}</span>
                         <span :class="$style.muted">·</span>
-                        <strong>
+                        <SfxonNoAccess v-if="!typeReadable" variant="inline" entity="transactionType" />
+                        <strong v-else>
                             {{ transaction.transactionType ? transactionTypeLabel(transaction.transactionType.name) : t('sfxonitam', 'Unknown type') }}
                         </strong>
                     </button>
 
                     <NcButton
-                        v-if="expanded[transaction.id]"
+                        v-if="expanded[transaction.id] && transactionPerms.canWrite"
                         variant="tertiary"
                         :aria-label="t('sfxonitam', 'Edit')"
                         :title="t('sfxonitam', 'Edit')"
@@ -161,7 +172,7 @@ async function confirmRemoveDocument(): Promise<void> {
                     </NcButton>
 
                     <SfxonFileBadge
-                        v-if="transaction.documents.length > 0"
+                        v-if="documentPerms.canRead && transaction.documents.length > 0"
                         :file-names="transaction.documents.map(fileNameOf)"
                         :count="transaction.documents.length"
                     />
@@ -175,7 +186,9 @@ async function confirmRemoveDocument(): Promise<void> {
                 <div v-if="expanded[transaction.id]" :class="$style.details">
                     <p v-if="transaction.comment" :class="$style.comment">{{ transaction.comment }}</p>
 
-                    <ul v-if="transaction.documents.length > 0" :class="$style.documents">
+                    <SfxonNoAccess v-if="!documentPerms.canRead" variant="inline" entity="transactionDocument" />
+
+                    <ul v-else-if="transaction.documents.length > 0" :class="$style.documents">
                         <li v-for="document in transaction.documents" :key="document.id" :class="$style.document">
                             <SfxonFileBadge :file-names="[fileNameOf(document)]" />
 
@@ -197,6 +210,7 @@ async function confirmRemoveDocument(): Promise<void> {
                             </div>
 
                             <NcButton
+                                v-if="documentPerms.canWrite"
                                 variant="tertiary"
                                 :aria-label="t('sfxonitam', 'Edit')"
                                 :title="t('sfxonitam', 'Edit')"
@@ -207,6 +221,7 @@ async function confirmRemoveDocument(): Promise<void> {
                                 </template>
                             </NcButton>
                             <NcButton
+                                v-if="documentPerms.canDelete"
                                 variant="tertiary"
                                 :aria-label="t('sfxonitam', 'Remove')"
                                 :title="t('sfxonitam', 'Remove')"
@@ -220,10 +235,11 @@ async function confirmRemoveDocument(): Promise<void> {
                     </ul>
 
                     <div :class="$style.footer">
-                        <NcButton variant="secondary" @click="emit('add-document', transaction)">
+                        <NcButton v-if="documentPerms.canWrite" variant="secondary" @click="emit('add-document', transaction)">
                             {{ t('sfxonitam', 'Add document') }}
                         </NcButton>
                         <NcButton
+                            v-if="canDeleteTransaction"
                             variant="tertiary"
                             :aria-label="t('sfxonitam', 'Delete')"
                             :title="t('sfxonitam', 'Delete')"
@@ -241,7 +257,9 @@ async function confirmRemoveDocument(): Promise<void> {
         <SfxonConfirmDialog
             :open="!!transactionToDelete"
             :title="t('sfxonitam', 'Delete transaction')"
-            :message="t('sfxonitam', 'This transaction and all its documents ({n}) will be deleted.', { n: transactionToDelete?.documents.length ?? 0 })"
+            :message="documentPerms.canRead
+                ? t('sfxonitam', 'This transaction and all its documents ({n}) will be deleted.', { n: transactionToDelete?.documents.length ?? 0 })
+                : t('sfxonitam', 'This transaction and all its documents will be deleted.')"
             :confirm-label="t('sfxonitam', 'Delete')"
             @confirm="confirmDeleteTransaction"
             @cancel="transactionToDelete = null"

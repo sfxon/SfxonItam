@@ -19,11 +19,13 @@ import { useColumnOrder } from '@/composables/useColumnOrder'
 import { useEntityList } from '@/composables/useEntityList'
 import { useListViewUiState } from '@/composables/useListViewUiState'
 import type { CellMounted } from '@/composables/useMediaPreview'
+import { usePermissionsByRoute } from '@/composables/usePermissions'
 
 const props = defineProps<{
     entityDefinitions?: Record<string, unknown>
     customFields?: CustomField[]
 }>()
+const { canWrite, canDelete } = usePermissionsByRoute('merchant')
 const VIEW_ID = 'merchant-list'
 const merchantUrl = (merchant: Pick<Merchant, 'id'>) => generateUrl(`/apps/sfxonitam/merchant/detail?merchantId=${merchant.id}`)
 const breadcrumbs = computed<BreadcrumbItem[]>(() => [{
@@ -96,6 +98,7 @@ function onEditMerchant(merchant: Merchant) {
         :breadcrumbs="breadcrumbs"
         current-page="merchants"
         :add-label="t('sfxonitam', 'Add Merchant')"
+        :can-add="canWrite"
         :loading="loading"
         :error="error"
         @add="addItem"
@@ -105,8 +108,9 @@ function onEditMerchant(merchant: Merchant) {
             :columns="orderedColumns"
             :dataArray="merchants"
             :dataArrayKey="'id'"
-            :deleteCallback="requestDelete"
+            :deleteCallback="canDelete ? requestDelete : null"
             :editCallback="onEditMerchant"
+            :editLabel="canWrite ? undefined : t('sfxonitam', 'View')"
             :listState="listState"
             :orderByCallback="listState.sortBy"
             :relatedEntityData="relatedEntityData"

@@ -23,6 +23,8 @@ import SfxonMainNavigation from '@/components/SfxonMainNavigation'
 import { translate as t } from '@nextcloud/l10n'
 import { useApiErrors } from '@/composables/useApiErrors'
 import { useSaveBadge } from '@/composables/useSaveBadge'
+import { usePermissionsByRoute } from '@/composables/usePermissions'
+import { provideEditorReadonly } from '@/composables/useEditorReadonly'
 
 const name = ref('')
 const props = defineProps({
@@ -45,6 +47,10 @@ const quantityUnitId = ref<number | undefined>(
     initialQuantityUnitId ? parseInt(initialQuantityUnitId, 10) : undefined
 )
 const isEditMode = computed(() => !!quantityUnitId.value)
+const { canWrite } = usePermissionsByRoute('quantity-unit')
+// Locks all form components of this editor (inputs, selects, date, image, custom fields) without write right.
+provideEditorReadonly(!canWrite)
+const loaded = ref(!isEditMode.value)
 const breadcrumbs = computed<BreadcrumbItem[]>(() => [
     {
     label: t('sfxonitam', 'Quantity Units'),
@@ -53,7 +59,7 @@ const breadcrumbs = computed<BreadcrumbItem[]>(() => [
         disableDrop: true,
     },
     {
-        label: isEditMode.value ? t('sfxonitam', 'Edit') : t('sfxonitam', 'Create'),
+        label: isEditMode.value ? (canWrite ? t('sfxonitam', 'Edit') : t('sfxonitam', 'View')) : t('sfxonitam', 'Create'),
         clickable: false,
         forceIconText: true,
         disableDrop: true,
@@ -81,6 +87,7 @@ async function loadQuantityUnit(id: number): Promise<void> {
         name.value = d.name ?? ''
         comment.value = d.comment ? d.comment : ''
         customFieldInitialValues.value = d.customFields ?? {}
+        loaded.value = true
     } catch (e: any) {
         generalError.value = t('sfxonitam', 'Could not load quantity unit.')
         console.error('Could not load quantity unit:', e)
@@ -105,6 +112,7 @@ async function saveAndBack() {
     const submitSuccess = await submitForm()
 
     if (submitSuccess !== false) {
+        isSaving.value = true
         window.location.href = generateUrl('/apps/sfxonitam/quantity-unit')
     }
 }
@@ -113,11 +121,16 @@ async function saveAndNew() {
     const submitSuccess = await submitForm()
     
     if (submitSuccess !== false) {
+        isSaving.value = true
         window.location.href = generateUrl('/apps/sfxonitam/quantity-unit/detail')
     }
 }
 
 async function submitForm() {
+    if (!loaded.value || isSaving.value) {
+        return false
+    }
+
     clearErrors()
     isSaving.value = true
 
@@ -177,7 +190,7 @@ onMounted(async () => {
     <NcContent app-name="sfxonitamquantityuniteditor">
         <NcAppNavigation>
             <NcAppNavigationList>
-                <NcAppNavigationNew
+                <NcAppNavigationNew v-if="canWrite"
                 :text="t('sfxonitam', 'Add Quantity Unit')"
                 @click="addItem"
                 >
@@ -195,6 +208,9 @@ onMounted(async () => {
             </SfxonItamHeaderBc>
 
             <div :class="SfxonEditorStyles.form">
+                <NcNoteCard v-if="!canWrite" type="info">
+                    {{ t('sfxonitam', 'You have read-only access. Changes cannot be saved.') }}
+                </NcNoteCard>
                 <div
                     :class="SfxonEditorStyles.myfavNotificationContainer"
                     v-if="generalError"
@@ -250,12 +266,12 @@ onMounted(async () => {
                 </div>
 
                 <!-- Bottom Action Bar -->
-                <div :class="[SfxonEditorStyles.sfxonFormRow, SfxonEditorStyles.sfxonFormRowActionBar]">
+                <div v-if="canWrite" :class="[SfxonEditorStyles.sfxonFormRow, SfxonEditorStyles.sfxonFormRowActionBar]">
                     <div :class="[SfxonEditorStyles.sfxonFormSection, SfxonEditorStyles.sfxonFormSectionSave]">
                         <div :class="SfxonEditorStyles.sfxonFormColumn">
                             <div :class="SfxonEditorStyles.actions">
                                 <NcButton
-                                    :disabled="isSaving"
+                                    :disabled="isSaving || !loaded"
                                     variant="secondary"
                                     @click="saveAndBack"
                                 >
@@ -263,7 +279,7 @@ onMounted(async () => {
                                 </NcButton>
 
                                 <NcButton
-                                    :disabled="isSaving"
+                                    :disabled="isSaving || !loaded"
                                     variant="secondary"
                                     @click="saveAndNew"
                                 >
@@ -271,7 +287,7 @@ onMounted(async () => {
                                 </NcButton>
                                 
                                 <NcButton
-                                    :disabled="isSaving"
+                                    :disabled="isSaving || !loaded"
                                     variant="primary"
                                     @click="save">
                                     {{ t('sfxonitam', 'Save') }}

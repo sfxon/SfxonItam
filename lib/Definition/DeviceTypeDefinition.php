@@ -24,10 +24,10 @@ final class DeviceTypeDefinition extends EntityDefinition
             customFieldGroup: 'sfxon_device_type',
             listIncludes: [
                 'manufacturer' => [],
-                // Needed by the editor (preselects the number range) and for the label "name – prefix".
                 'numberRange' => ['fields' => ['id', 'name', 'prefix']],
             ],
             expectedFields: ['name', 'manufacturerId', 'numberRangeId', 'comment', 'imageFileId', 'iconKey'],
+            labelParent: 'manufacturer',
             deleteGuards: [
                 new DeleteGuard(
                     DeviceMapper::class,

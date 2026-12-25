@@ -19,11 +19,13 @@ import { useColumnOrder } from '@/composables/useColumnOrder'
 import { useEntityList } from '@/composables/useEntityList'
 import { useListViewUiState } from '@/composables/useListViewUiState'
 import type { CellMounted } from '@/composables/useMediaPreview'
+import { usePermissionsByRoute } from '@/composables/usePermissions'
 
 const props = defineProps<{
     entityDefinitions?: Record<string, unknown>
     customFields?: CustomField[]
 }>()
+const { canWrite, canDelete } = usePermissionsByRoute('quantity-unit')
 const VIEW_ID = 'quantity-unit-list'
 const quantityUnitUrl = (quantityUnit: Pick<QuantityUnit, 'id'>) => generateUrl(`/apps/sfxonitam/quantity-unit/detail?quantityUnitId=${quantityUnit.id}`)
 const breadcrumbs = computed<BreadcrumbItem[]>(() => [{
@@ -96,6 +98,7 @@ function onEditQuantityUnit(quantityUnit: QuantityUnit) {
         :breadcrumbs="breadcrumbs"
         current-page="quantityUnits"
         :add-label="t('sfxonitam', 'Add Quantity Unit')"
+        :can-add="canWrite"
         :loading="loading"
         :error="error"
         @add="addItem"
@@ -105,8 +108,9 @@ function onEditQuantityUnit(quantityUnit: QuantityUnit) {
             :columns="orderedColumns"
             :dataArray="quantityUnits"
             :dataArrayKey="'id'"
-            :deleteCallback="requestDelete"
+            :deleteCallback="canDelete ? requestDelete : null"
             :editCallback="onEditQuantityUnit"
+            :editLabel="canWrite ? undefined : t('sfxonitam', 'View')"
             :listState="listState"
             :orderByCallback="listState.sortBy"
             :relatedEntityData="relatedEntityData"

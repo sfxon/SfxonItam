@@ -23,6 +23,8 @@ import SfxonMainNavigation from '@/components/SfxonMainNavigation'
 import { translate as t } from '@nextcloud/l10n'
 import { useApiErrors } from '@/composables/useApiErrors'
 import { useSaveBadge } from '@/composables/useSaveBadge'
+import { usePermissionsByRoute } from '@/composables/usePermissions'
+import { provideEditorReadonly } from '@/composables/useEditorReadonly'
 
 const name = ref('')
 const props = defineProps({
@@ -45,6 +47,9 @@ const manufacturerId = ref<number | undefined>(
     initialManufacturerId ? parseInt(initialManufacturerId, 10) : undefined
 )
 const isEditMode = computed(() => !!manufacturerId.value)
+const { canWrite } = usePermissionsByRoute('manufacturer')
+// Locks all form components of this editor (inputs, selects, date, image, custom fields) without write right.
+provideEditorReadonly(!canWrite)
 const breadcrumbs = computed<BreadcrumbItem[]>(() => [
     {
         label: t('sfxonitam', 'Manufacturers'),
@@ -53,7 +58,7 @@ const breadcrumbs = computed<BreadcrumbItem[]>(() => [
         disableDrop: true,
     },
     {
-        label: isEditMode.value ? t('sfxonitam', 'Edit') : t('sfxonitam', 'Create'),
+        label: isEditMode.value ? (canWrite ? t('sfxonitam', 'Edit') : t('sfxonitam', 'View')) : t('sfxonitam', 'Create'),
         clickable: false,
         forceIconText: true,
         disableDrop: true,
@@ -177,7 +182,7 @@ onMounted(async () => {
     <NcContent app-name="sfxonitammanufacturereditor">
         <NcAppNavigation>
             <NcAppNavigationList>
-                <NcAppNavigationNew
+                <NcAppNavigationNew v-if="canWrite"
                 :text="t('sfxonitam', 'Add Manufacturer')"
                 @click="addItem"
                 >
@@ -195,6 +200,9 @@ onMounted(async () => {
             </SfxonItamHeaderBc>
 
             <div :class="SfxonEditorStyles.form">
+                <NcNoteCard v-if="!canWrite" type="info">
+                    {{ t('sfxonitam', 'You have read-only access. Changes cannot be saved.') }}
+                </NcNoteCard>
                 <div
                     :class="SfxonEditorStyles.myfavNotificationContainer"
                     v-if="generalError"
@@ -250,7 +258,7 @@ onMounted(async () => {
                 </div>
 
                 <!-- Bottom Action Bar -->
-                <div :class="[SfxonEditorStyles.sfxonFormRow, SfxonEditorStyles.sfxonFormRowActionBar]">
+                <div v-if="canWrite" :class="[SfxonEditorStyles.sfxonFormRow, SfxonEditorStyles.sfxonFormRowActionBar]">
                     <div :class="[SfxonEditorStyles.sfxonFormSection, SfxonEditorStyles.sfxonFormSectionSave]">
                         <div :class="SfxonEditorStyles.sfxonFormColumn">
                             <div :class="SfxonEditorStyles.actions">

@@ -7,6 +7,8 @@ import NcNoteCard from '@nextcloud/vue/components/NcNoteCard'
 import SfxonEditorFormDatePicker from '@/components/SfxonEditorFormDatePicker'
 import SfxonEditorFormInput from '@/components/SfxonEditorFormInput'
 import { useApiErrors } from '@/composables/useApiErrors'
+import { provideEditorReadonly } from '@/composables/useEditorReadonly'
+import { usePermissions } from '@/composables/usePermissions'
 import { useSfxonFileUploadField } from '@/composables/useSfxonFileUploadField'
 import { parseLocalDateString, toLocalDateString } from '@/services/DateService'
 import { uploadDocumentFile } from '@/services/DocumentUploadService'
@@ -38,6 +40,9 @@ const emit = defineEmits<{
 const DOCUMENT_ACCEPT = ['application/*', 'image/*', 'text/*', 'message/*']
 
 const { fieldErrors, generalError, handleApiError, clearErrors, clearFieldError } = useApiErrors()
+
+// The fields follow the right on documents, not the lock of the surrounding device editor.
+provideEditorReadonly(!usePermissions('transactionDocument').canWrite)
 // Only used to choose an existing Nextcloud file and to show it; new files are uploaded by this dialog.
 const existingFile = reactive(useSfxonFileUploadField({ folder: 'ITAM-Documents', accept: DOCUMENT_ACCEPT }))
 

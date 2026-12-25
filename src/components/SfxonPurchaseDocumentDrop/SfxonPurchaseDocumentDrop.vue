@@ -42,6 +42,15 @@ function removeEntry(key: number): void {
     entries.value = entries.value.filter((entry) => entry.key !== key)
 }
 
+function onDragLeave(event: DragEvent): void {
+    // Moving onto a child element (text, button) does not leave the zone.
+    const zone = event.currentTarget as HTMLElement
+
+    if (!zone.contains(event.relatedTarget as Node | null)) {
+        dragging.value = false
+    }
+}
+
 function onDrop(event: DragEvent): void {
     dragging.value = false
     addFiles(Array.from(event.dataTransfer?.files ?? []))
@@ -75,7 +84,7 @@ defineExpose({ collectDocuments })
         <div
             :class="[$style.zone, dragging && $style.zoneActive]"
             @dragover.prevent="dragging = true"
-            @dragleave="dragging = false"
+            @dragleave="onDragLeave"
             @drop.prevent="onDrop"
         >
             <p :class="$style.hint">

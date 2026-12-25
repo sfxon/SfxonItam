@@ -19,11 +19,13 @@ import { useColumnOrder } from '@/composables/useColumnOrder'
 import { useEntityList } from '@/composables/useEntityList'
 import { useListViewUiState } from '@/composables/useListViewUiState'
 import type { CellMounted } from '@/composables/useMediaPreview'
+import { usePermissionsByRoute } from '@/composables/usePermissions'
 
 const props = defineProps<{
     entityDefinitions?: Record<string, unknown>
     customFields?: CustomField[]
 }>()
+const { canWrite, canDelete } = usePermissionsByRoute('device-status')
 const VIEW_ID = 'device-status-list'
 const deviceStatusUrl = (deviceStatus: Pick<DeviceStatus, 'id'>) => generateUrl(`/apps/sfxonitam/device-status/detail?deviceStatusId=${deviceStatus.id}`)
 const breadcrumbs = computed<BreadcrumbItem[]>(() => [{
@@ -96,6 +98,7 @@ function onEditDeviceStatus(deviceStatus: DeviceStatus) {
         :breadcrumbs="breadcrumbs"
         current-page="deviceStatis"
         :add-label="t('sfxonitam', 'Add Device Status')"
+        :can-add="canWrite"
         :loading="loading"
         :error="error"
         @add="addItem"
@@ -105,8 +108,9 @@ function onEditDeviceStatus(deviceStatus: DeviceStatus) {
             :columns="orderedColumns"
             :dataArray="deviceStatis"
             :dataArrayKey="'id'"
-            :deleteCallback="requestDelete"
+            :deleteCallback="canDelete ? requestDelete : null"
             :editCallback="onEditDeviceStatus"
+            :editLabel="canWrite ? undefined : t('sfxonitam', 'View')"
             :listState="listState"
             :orderByCallback="listState.sortBy"
             :relatedEntityData="relatedEntityData"

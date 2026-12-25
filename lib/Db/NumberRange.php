@@ -1,8 +1,8 @@
-<?php
-declare(strict_types=1);
+<?php declare(strict_types=1);
 
 namespace OCA\SfxonItam\Db;
 
+use OCA\SfxonItam\Db\ISortableEntity;
 use OCP\AppFramework\Db\Entity;
 
 /**
@@ -17,14 +17,15 @@ use OCP\AppFramework\Db\Entity;
  * @method bool|null getIsDefault()
  * @method void setIsDefault(bool|null $isDefault)
  */
-class NumberRange extends Entity implements \JsonSerializable, ISortableEntity {
+class NumberRange extends Entity implements \JsonSerializable, ISortableEntity
+{
     use TEntityWithCustomFields;
 
     protected ?string $name = null;
     protected ?string $prefix = null;
-    protected ?int $digits = 5;
-    protected ?int $startValue = 1;
-    protected ?int $nextValue = 1;
+    protected ?int $digits = null;
+    protected ?int $startValue = null;
+    protected ?int $nextValue = null;
     protected ?bool $isDefault = false;
 
     public function __construct() {
@@ -49,6 +50,17 @@ class NumberRange extends Entity implements \JsonSerializable, ISortableEntity {
             $this->setter('nextValue', [$startValue]);
         }
         $this->setter('startValue', [$startValue]);
+    }
+
+    /**
+     * Entity::setter() ignores values that equal the current property value, so the defaults
+     * would be missing in the INSERT when the client sends exactly those values.
+     * Call this for NEW records only, never for updates.
+     */
+    public function markDefaultsForInsert(): void {
+        foreach (['digits', 'startValue', 'nextValue', 'isDefault'] as $field) {
+            $this->markFieldUpdated($field);
+        }
     }
 
     /** True as soon as at least one number has been drawn from this range. */

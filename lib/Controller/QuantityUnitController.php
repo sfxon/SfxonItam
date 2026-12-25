@@ -3,6 +3,7 @@
 namespace OCA\SfxonItam\Controller;
 
 use OCA\SfxonItam\Db\QuantityUnitMapper;
+use OCA\SfxonItam\Attribute\RequiresPermission;
 use OCA\SfxonItam\Definition\EntityRegistry;
 use OCA\SfxonItam\Definition\QuantityUnitDefinition;
 use OCA\SfxonItam\Service\CustomFieldService;
@@ -10,6 +11,7 @@ use OCA\SfxonItam\Service\DeleteGuardService;
 use OCA\SfxonItam\Service\QuantityUnitService;
 use OCA\SfxonItam\Service\ListViewSettingsService;
 use OCP\AppFramework\Http\Attribute\FrontpageRoute;
+use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\AppFramework\Http\Attribute\OpenAPI;
 use OCP\AppFramework\Http\DataResponse;
@@ -51,6 +53,8 @@ class QuantityUnitController extends AbstractItamController
     }
 
     #[NoCSRFRequired]
+    #[NoAdminRequired]
+    #[RequiresPermission(module: QuantityUnitDefinition::KEY, level: RequiresPermission::DELETE)]
     #[OpenAPI(OpenAPI::SCOPE_IGNORE)]
     #[FrontpageRoute(verb: 'DELETE', url: '/quantity-unit/{id}')]
     public function delete(int $id): JSONResponse
@@ -59,6 +63,8 @@ class QuantityUnitController extends AbstractItamController
     }
 
     #[NoCSRFRequired]
+    #[NoAdminRequired]
+    #[RequiresPermission(module: QuantityUnitDefinition::KEY, level: RequiresPermission::READ)]
     #[OpenAPI(OpenAPI::SCOPE_IGNORE)]
     #[FrontpageRoute(verb: 'GET', url: '/quantity-unit/detail')]
     public function detail(): TemplateResponse
@@ -67,6 +73,8 @@ class QuantityUnitController extends AbstractItamController
     }
 
     #[NoCSRFRequired]
+    #[NoAdminRequired]
+    #[RequiresPermission(module: QuantityUnitDefinition::KEY, level: RequiresPermission::READ)]
     #[OpenAPI(OpenAPI::SCOPE_IGNORE)]
     #[FrontpageRoute(verb: 'GET', url: '/quantity-unit/')]
     public function index(): TemplateResponse
@@ -75,6 +83,8 @@ class QuantityUnitController extends AbstractItamController
     }
 
     #[NoCSRFRequired]
+    #[NoAdminRequired]
+    #[RequiresPermission(module: QuantityUnitDefinition::KEY, level: RequiresPermission::READ)]
     #[OpenAPI(OpenAPI::SCOPE_IGNORE)]
     #[FrontpageRoute(verb: 'GET', url: '/quantity-unit/list')]
     public function list(
@@ -87,6 +97,8 @@ class QuantityUnitController extends AbstractItamController
         return $this->doList($orderBy, $direction, $page, $limit, $filters);
     }
 
+    #[NoAdminRequired]
+    #[RequiresPermission(module: QuantityUnitDefinition::KEY, level: RequiresPermission::WRITE)]
     #[OpenAPI(OpenAPI::SCOPE_IGNORE)]
     #[FrontpageRoute(verb: 'POST', url: '/quantity-unit/save')]
     public function save(): DataResponse
@@ -95,6 +107,8 @@ class QuantityUnitController extends AbstractItamController
     }
 
     #[NoCSRFRequired]
+    #[NoAdminRequired]
+    #[RequiresPermission(module: QuantityUnitDefinition::KEY, level: RequiresPermission::READ)]
     #[OpenAPI(OpenAPI::SCOPE_IGNORE)]
     #[FrontpageRoute(verb: 'POST', url: '/quantity-unit/{id}')]
     public function show(int $id): JSONResponse
@@ -102,6 +116,8 @@ class QuantityUnitController extends AbstractItamController
         return $this->doShow($id);
     }
 
+    #[NoAdminRequired]
+    #[RequiresPermission(module: QuantityUnitDefinition::KEY, level: RequiresPermission::WRITE)]
     #[OpenAPI(OpenAPI::SCOPE_IGNORE)]
     #[FrontpageRoute(verb: 'PUT', url: '/quantity-unit/{id}')]
     public function update(int $id): DataResponse

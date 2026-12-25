@@ -3,13 +3,16 @@
 namespace OCA\SfxonItam\Controller;
 
 use OCA\SfxonItam\Db\TransactionDocumentMapper;
+use OCA\SfxonItam\Attribute\RequiresPermission;
 use OCA\SfxonItam\Definition\EntityRegistry;
+use OCA\SfxonItam\Definition\TransactionDefinition;
 use OCA\SfxonItam\Definition\TransactionDocumentDefinition;
 use OCA\SfxonItam\Service\CustomFieldService;
 use OCA\SfxonItam\Service\DeleteGuardService;
 use OCA\SfxonItam\Service\ListViewSettingsService;
 use OCA\SfxonItam\Service\TransactionDocumentService;
 use OCP\AppFramework\Http\Attribute\FrontpageRoute;
+use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\AppFramework\Http\Attribute\OpenAPI;
 use OCP\AppFramework\Http\DataResponse;
@@ -50,6 +53,8 @@ class TransactionDocumentController extends AbstractItamController
     }
 
     #[NoCSRFRequired]
+    #[NoAdminRequired]
+    #[RequiresPermission(module: TransactionDocumentDefinition::KEY, level: RequiresPermission::DELETE)]
     #[OpenAPI(OpenAPI::SCOPE_IGNORE)]
     #[FrontpageRoute(verb: 'DELETE', url: '/transactionDocument/{id}', requirements: ['id' => '\d+'])]
     public function delete(int $id): JSONResponse
@@ -59,6 +64,8 @@ class TransactionDocumentController extends AbstractItamController
     }
 
     #[NoCSRFRequired]
+    #[NoAdminRequired]
+    #[RequiresPermission(module: TransactionDocumentDefinition::KEY, level: RequiresPermission::READ)]
     #[OpenAPI(OpenAPI::SCOPE_IGNORE)]
     #[FrontpageRoute(verb: 'GET', url: '/transactionDocument/detail')]
     public function detail(): TemplateResponse
@@ -67,6 +74,8 @@ class TransactionDocumentController extends AbstractItamController
     }
 
     #[NoCSRFRequired]
+    #[NoAdminRequired]
+    #[RequiresPermission(module: TransactionDocumentDefinition::KEY, level: RequiresPermission::READ)]
     #[OpenAPI(OpenAPI::SCOPE_IGNORE)]
     #[FrontpageRoute(verb: 'GET', url: '/transactionDocument/')]
     public function index(): TemplateResponse
@@ -75,6 +84,8 @@ class TransactionDocumentController extends AbstractItamController
     }
 
     #[NoCSRFRequired]
+    #[NoAdminRequired]
+    #[RequiresPermission(module: TransactionDocumentDefinition::KEY, level: RequiresPermission::READ)]
     #[OpenAPI(OpenAPI::SCOPE_IGNORE)]
     #[FrontpageRoute(verb: 'GET', url: '/transactionDocument/list')]
     public function list(
@@ -87,6 +98,8 @@ class TransactionDocumentController extends AbstractItamController
         return $this->doList($orderBy, $direction, $page, $limit, $filters);
     }
 
+    #[NoAdminRequired]
+    #[RequiresPermission(module: TransactionDocumentDefinition::KEY, level: RequiresPermission::WRITE)]
     #[OpenAPI(OpenAPI::SCOPE_IGNORE)]
     #[FrontpageRoute(verb: 'POST', url: '/transactionDocument/save')]
     public function save(): DataResponse
@@ -95,6 +108,8 @@ class TransactionDocumentController extends AbstractItamController
     }
 
     #[NoCSRFRequired]
+    #[NoAdminRequired]
+    #[RequiresPermission(module: TransactionDocumentDefinition::KEY, level: RequiresPermission::READ)]
     #[OpenAPI(OpenAPI::SCOPE_IGNORE)]
     #[FrontpageRoute(verb: 'POST', url: '/transactionDocument/{id}', requirements: ['id' => '\d+'])]
     public function show(int $id): JSONResponse
@@ -102,6 +117,8 @@ class TransactionDocumentController extends AbstractItamController
         return $this->doShow($id);
     }
 
+    #[NoAdminRequired]
+    #[RequiresPermission(module: TransactionDocumentDefinition::KEY, level: RequiresPermission::WRITE)]
     #[OpenAPI(OpenAPI::SCOPE_IGNORE)]
     #[FrontpageRoute(verb: 'PUT', url: '/transactionDocument/{id}', requirements: ['id' => '\d+'])]
     public function update(int $id): DataResponse
@@ -113,6 +130,10 @@ class TransactionDocumentController extends AbstractItamController
      * All documents of one transaction (standard list response).
      */
     #[NoCSRFRequired]
+    #[NoAdminRequired]
+    #[RequiresPermission(module: TransactionDocumentDefinition::KEY, level: RequiresPermission::READ)]
+    // Filtered by the transaction: without read right on transactions the filter would be dropped (all documents).
+    #[RequiresPermission(module: TransactionDefinition::KEY, level: RequiresPermission::READ)]
     #[OpenAPI(OpenAPI::SCOPE_IGNORE)]
     #[FrontpageRoute(verb: 'GET', url: '/transactionDocument/forTransaction/{transactionId}', requirements: ['transactionId' => '\d+'])]
     public function forTransaction(int $transactionId): JSONResponse

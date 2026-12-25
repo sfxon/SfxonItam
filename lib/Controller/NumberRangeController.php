@@ -3,6 +3,9 @@
 namespace OCA\SfxonItam\Controller;
 
 use OCA\SfxonItam\Db\NumberRangeMapper;
+use OCA\SfxonItam\Attribute\RequiresPermission;
+use OCA\SfxonItam\Definition\DeviceDefinition;
+use OCA\SfxonItam\Definition\DeviceTypeDefinition;
 use OCA\SfxonItam\Definition\EntityRegistry;
 use OCA\SfxonItam\Definition\NumberRangeDefinition;
 use OCA\SfxonItam\Service\CustomFieldService;
@@ -11,6 +14,7 @@ use OCA\SfxonItam\Service\ListViewSettingsService;
 use OCA\SfxonItam\Service\NumberRangeService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http\Attribute\FrontpageRoute;
+use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\AppFramework\Http\Attribute\OpenAPI;
 use OCP\AppFramework\Http\DataResponse;
@@ -55,6 +59,8 @@ class NumberRangeController extends AbstractItamController
     }
 
     #[NoCSRFRequired]
+    #[NoAdminRequired]
+    #[RequiresPermission(module: NumberRangeDefinition::KEY, level: RequiresPermission::READ)]
     #[OpenAPI(OpenAPI::SCOPE_IGNORE)]
     #[FrontpageRoute(verb: 'GET', url: '/number-range/')]
     public function index(): TemplateResponse
@@ -63,6 +69,8 @@ class NumberRangeController extends AbstractItamController
     }
 
     #[NoCSRFRequired]
+    #[NoAdminRequired]
+    #[RequiresPermission(module: NumberRangeDefinition::KEY, level: RequiresPermission::READ)]
     #[OpenAPI(OpenAPI::SCOPE_IGNORE)]
     #[FrontpageRoute(verb: 'GET', url: '/number-range/list')]
     public function list(
@@ -76,6 +84,8 @@ class NumberRangeController extends AbstractItamController
     }
 
     #[NoCSRFRequired]
+    #[NoAdminRequired]
+    #[RequiresPermission(module: NumberRangeDefinition::KEY, level: RequiresPermission::READ)]
     #[OpenAPI(OpenAPI::SCOPE_IGNORE)]
     #[FrontpageRoute(verb: 'GET', url: '/number-range/detail')]
     public function detail(): TemplateResponse
@@ -85,6 +95,8 @@ class NumberRangeController extends AbstractItamController
 
     /** Next free number for a device type (or the default range). Read-only, reserves nothing. */
     #[NoCSRFRequired]
+    #[NoAdminRequired]
+    #[RequiresPermission(module: DeviceDefinition::KEY, level: RequiresPermission::WRITE)]
     #[OpenAPI(OpenAPI::SCOPE_IGNORE)]
     #[FrontpageRoute(verb: 'GET', url: '/number-range/preview')]
     public function preview(?int $deviceTypeId = null): JSONResponse
@@ -98,6 +110,8 @@ class NumberRangeController extends AbstractItamController
 
     /** Live prefix validation for the editor. */
     #[NoCSRFRequired]
+    #[NoAdminRequired]
+    #[RequiresPermission(module: NumberRangeDefinition::KEY, level: RequiresPermission::WRITE)]
     #[OpenAPI(OpenAPI::SCOPE_IGNORE)]
     #[FrontpageRoute(verb: 'GET', url: '/number-range/check-prefix')]
     public function checkPrefix(string $prefix = '', ?int $id = null): JSONResponse
@@ -112,6 +126,8 @@ class NumberRangeController extends AbstractItamController
     }
 
     #[NoCSRFRequired]
+    #[NoAdminRequired]
+    #[RequiresPermission(module: NumberRangeDefinition::KEY, level: RequiresPermission::READ)]
     #[OpenAPI(OpenAPI::SCOPE_IGNORE)]
     #[FrontpageRoute(verb: 'GET', url: '/number-range/{id}/usage')]
     public function usage(int $id): JSONResponse
@@ -122,15 +138,21 @@ class NumberRangeController extends AbstractItamController
             return $this->notFoundResponse();
         }
 
+        // The usage lists device types (names) and is derived from existing device identifiers. Without read right on
+        // those modules neither is delivered; the editor shows a lock for the list and makes no suggestion.
+        $access = $this->foreignKeyAccess();
+
         return new JSONResponse([
             'status' => 'ok',
             'range' => $usage['range'],
-            'deviceTypes' => $usage['deviceTypes'],
+            'deviceTypes' => $access->isReadable(DeviceTypeDefinition::KEY) ? $usage['deviceTypes'] : [],
             'nextNumber' => $usage['nextNumber'],
-            'highestExisting' => $usage['highestExisting'],
+            'highestExisting' => $access->isReadable(DeviceDefinition::KEY) ? $usage['highestExisting'] : null,
         ]);
     }
 
+    #[NoAdminRequired]
+    #[RequiresPermission(module: NumberRangeDefinition::KEY, level: RequiresPermission::WRITE)]
     #[OpenAPI(OpenAPI::SCOPE_IGNORE)]
     #[FrontpageRoute(verb: 'POST', url: '/number-range/{id}/default')]
     public function makeDefault(int $id): JSONResponse
@@ -144,6 +166,8 @@ class NumberRangeController extends AbstractItamController
         return new JSONResponse(['status' => 'ok', 'range' => $range]);
     }
 
+    #[NoAdminRequired]
+    #[RequiresPermission(module: NumberRangeDefinition::KEY, level: RequiresPermission::WRITE)]
     #[OpenAPI(OpenAPI::SCOPE_IGNORE)]
     #[FrontpageRoute(verb: 'POST', url: '/number-range/save')]
     public function save(): DataResponse
@@ -152,6 +176,8 @@ class NumberRangeController extends AbstractItamController
     }
 
     #[NoCSRFRequired]
+    #[NoAdminRequired]
+    #[RequiresPermission(module: NumberRangeDefinition::KEY, level: RequiresPermission::READ)]
     #[OpenAPI(OpenAPI::SCOPE_IGNORE)]
     #[FrontpageRoute(verb: 'POST', url: '/number-range/{id}')]
     public function show(int $id): JSONResponse
@@ -159,6 +185,8 @@ class NumberRangeController extends AbstractItamController
         return $this->doShow($id);
     }
 
+    #[NoAdminRequired]
+    #[RequiresPermission(module: NumberRangeDefinition::KEY, level: RequiresPermission::WRITE)]
     #[OpenAPI(OpenAPI::SCOPE_IGNORE)]
     #[FrontpageRoute(verb: 'PUT', url: '/number-range/{id}')]
     public function update(int $id): DataResponse
@@ -167,6 +195,8 @@ class NumberRangeController extends AbstractItamController
     }
 
     #[NoCSRFRequired]
+    #[NoAdminRequired]
+    #[RequiresPermission(module: NumberRangeDefinition::KEY, level: RequiresPermission::DELETE)]
     #[OpenAPI(OpenAPI::SCOPE_IGNORE)]
     #[FrontpageRoute(verb: 'DELETE', url: '/number-range/{id}')]
     public function delete(int $id): JSONResponse

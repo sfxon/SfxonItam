@@ -36,7 +36,7 @@ import type { RelationMeta } from '@/composables/useRelatedEntities'
 import { useSfxonFileUploadField } from '@/composables/useSfxonFileUploadField'
 import { useSaveBadge } from '@/composables/useSaveBadge'
 import { buildRelations } from '@/utils/buildRelations'
-import { usePermissionsByRoute } from '@/composables/usePermissions'
+import { isEntityReadable, usePermissionsByRoute } from '@/composables/usePermissions'
 import { provideEditorReadonly } from '@/composables/useEditorReadonly'
 
 const addEntityEntryDialogEntityName = ref('')
@@ -404,9 +404,11 @@ async function submitForm() {
 /** "Save & New" passes the previous device type along. */
 async function preselectDeviceTypeFromUrl(): Promise<void> {
     const typeId = new URLSearchParams(window.location.search).get('deviceTypeId')
-    if (!typeId) {
+
+    if (!typeId || !isEntityReadable('deviceType')) {
         return
     }
+
     try {
         const data = await fetchDeviceType(parseInt(typeId, 10))
         selectedDeviceType.value = {
@@ -508,7 +510,7 @@ onMounted(async () => {
                                         >
                                             <div :class="$style.autoNumberText">
                                                 <span :class="[$style.autoNumberValue, { [$style.autoNumberLoading]: numberPreviewLoading }]">
-                                                    {{ numberPreview?.number ?? '–' }}
+                                                    {{ numberPreview?.number ?? 'ï¿½' }}
                                                 </span>
                                                 <span v-if="numberPreview" :class="$style.autoNumberMeta">
                                                     {{ t('sfxonitam', 'Assigned when saving from number range "{range}"', { range: numberPreview.rangeName }) }}

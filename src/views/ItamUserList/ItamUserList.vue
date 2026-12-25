@@ -19,11 +19,13 @@ import { useColumnOrder } from '@/composables/useColumnOrder'
 import { useEntityList } from '@/composables/useEntityList'
 import { useListViewUiState } from '@/composables/useListViewUiState'
 import type { CellMounted } from '@/composables/useMediaPreview'
+import { usePermissionsByRoute } from '@/composables/usePermissions'
 
 const props = defineProps<{
     entityDefinitions?: Record<string, unknown>
     customFields?: CustomField[]
 }>()
+const { canWrite, canDelete } = usePermissionsByRoute('itam-user')
 const VIEW_ID = 'itam-user-list'
 const itamUserUrl = (itamUser: Pick<ItamUser, 'id'>) => generateUrl(`/apps/sfxonitam/itam-user/detail?itamUserId=${itamUser.id}`)
 const breadcrumbs = computed<BreadcrumbItem[]>(() => [{
@@ -100,6 +102,7 @@ function onEditItamUser(itamUser: ItamUser) {
         :breadcrumbs="breadcrumbs"
         current-page="itamUsers"
         :add-label="t('sfxonitam', 'Add User')"
+        :can-add="canWrite"
         :loading="loading"
         :error="error"
         @add="addItem"
@@ -109,8 +112,9 @@ function onEditItamUser(itamUser: ItamUser) {
             :columns="orderedColumns"
             :dataArray="itamUsers"
             :dataArrayKey="'id'"
-            :deleteCallback="requestDelete"
+            :deleteCallback="canDelete ? requestDelete : null"
             :editCallback="onEditItamUser"
+            :editLabel="canWrite ? undefined : t('sfxonitam', 'View')"
             :listState="listState"
             :orderByCallback="listState.sortBy"
             :relatedEntityData="relatedEntityData"

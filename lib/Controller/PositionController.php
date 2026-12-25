@@ -3,6 +3,7 @@
 namespace OCA\SfxonItam\Controller;
 
 use OCA\SfxonItam\Db\PositionMapper;
+use OCA\SfxonItam\Attribute\RequiresPermission;
 use OCA\SfxonItam\Definition\EntityRegistry;
 use OCA\SfxonItam\Definition\PositionDefinition;
 use OCA\SfxonItam\Service\CustomFieldService;
@@ -10,6 +11,7 @@ use OCA\SfxonItam\Service\DeleteGuardService;
 use OCA\SfxonItam\Service\ListViewSettingsService;
 use OCA\SfxonItam\Service\PositionService;
 use OCP\AppFramework\Http\Attribute\FrontpageRoute;
+use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\AppFramework\Http\Attribute\OpenAPI;
 use OCP\AppFramework\Http\DataResponse;
@@ -50,6 +52,8 @@ class PositionController extends AbstractItamController
     }
 
     #[NoCSRFRequired]
+    #[NoAdminRequired]
+    #[RequiresPermission(module: PositionDefinition::KEY, level: RequiresPermission::DELETE)]
     #[OpenAPI(OpenAPI::SCOPE_IGNORE)]
     #[FrontpageRoute(verb: 'DELETE', url: '/position/{id}')]
     public function delete(int $id): JSONResponse
@@ -58,6 +62,8 @@ class PositionController extends AbstractItamController
     }
 
     #[NoCSRFRequired]
+    #[NoAdminRequired]
+    #[RequiresPermission(module: PositionDefinition::KEY, level: RequiresPermission::READ)]
     #[OpenAPI(OpenAPI::SCOPE_IGNORE)]
     #[FrontpageRoute(verb: 'GET', url: '/position/detail')]
     public function detail(): TemplateResponse
@@ -66,6 +72,8 @@ class PositionController extends AbstractItamController
     }
 
     #[NoCSRFRequired]
+    #[NoAdminRequired]
+    #[RequiresPermission(module: PositionDefinition::KEY, level: RequiresPermission::READ)]
     #[OpenAPI(OpenAPI::SCOPE_IGNORE)]
     #[FrontpageRoute(verb: 'GET', url: '/position/')]
     public function index(): TemplateResponse
@@ -74,6 +82,8 @@ class PositionController extends AbstractItamController
     }
 
     #[NoCSRFRequired]
+    #[NoAdminRequired]
+    #[RequiresPermission(module: PositionDefinition::KEY, level: RequiresPermission::READ)]
     #[OpenAPI(OpenAPI::SCOPE_IGNORE)]
     #[FrontpageRoute(verb: 'GET', url: '/position/list')]
     public function list(
@@ -86,6 +96,8 @@ class PositionController extends AbstractItamController
         return $this->doList($orderBy, $direction, $page, $limit, $filters);
     }
 
+    #[NoAdminRequired]
+    #[RequiresPermission(module: PositionDefinition::KEY, level: RequiresPermission::WRITE)]
     #[OpenAPI(OpenAPI::SCOPE_IGNORE)]
     #[FrontpageRoute(verb: 'POST', url: '/position/save')]
     public function save(): DataResponse
@@ -94,6 +106,8 @@ class PositionController extends AbstractItamController
     }
 
     #[NoCSRFRequired]
+    #[NoAdminRequired]
+    #[RequiresPermission(module: PositionDefinition::KEY, level: RequiresPermission::READ)]
     #[OpenAPI(OpenAPI::SCOPE_IGNORE)]
     #[FrontpageRoute(verb: 'POST', url: '/position/{id}')]
     public function show(int $id): JSONResponse
@@ -101,6 +115,8 @@ class PositionController extends AbstractItamController
         return $this->doShow($id);
     }
 
+    #[NoAdminRequired]
+    #[RequiresPermission(module: PositionDefinition::KEY, level: RequiresPermission::WRITE)]
     #[OpenAPI(OpenAPI::SCOPE_IGNORE)]
     #[FrontpageRoute(verb: 'PUT', url: '/position/{id}')]
     public function update(int $id): DataResponse

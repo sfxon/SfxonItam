@@ -8,17 +8,38 @@ use OCP\IUserSession;
 
 class ListViewSettingsService
 {
+    /** The preference key is "listview_ui_state_" + id and must stay within the 64 characters of IUserConfig keys. */
+    private const MAX_ID_LENGTH = 40;
+    private const MAX_COLUMNS = 200;
+    private const MAX_COLUMNS_JSON_BYTES = 20000;
+
     public function __construct(
         private IUserConfig $userConfig,
         private IUserSession $userSession,)
     {
     }
 
+    /** List and view ids look like "device-list": letters, digits, "-" and "_" only. */
+    public function isValidViewId(string $id): bool
+    {
+        return preg_match('/^[A-Za-z0-9_-]{1,' . self::MAX_ID_LENGTH . '}$/', $id) === 1;
+    }
+
+    /**
+     * Size limit for the column order (its structure is up to the frontend). Protects the preferences of the user
+     * from arbitrary amounts of data.
+     */
+    public function isAcceptableColumnOrder(array $columns): bool
+    {
+        return count($columns) <= self::MAX_COLUMNS
+            && strlen((string)json_encode($columns)) <= self::MAX_COLUMNS_JSON_BYTES;
+    }
+
     public function getColumnOrder(string $listId): ?array
     {
         $userId = $this->userSession->getUser()?->getUID();
 
-        if ($userId === null) {
+        if ($userId === null || !$this->isValidViewId($listId)) {
             return null;
         }
 
@@ -39,7 +60,7 @@ class ListViewSettingsService
     {
         $userId = $this->userSession->getUser()?->getUID();
 
-        if ($userId === null) {
+        if ($userId === null || !$this->isValidViewId($listId) || !$this->isAcceptableColumnOrder($columns)) {
             return;
         }
 
@@ -59,7 +80,7 @@ class ListViewSettingsService
     {
         $userId = $this->userSession->getUser()?->getUID();
 
-        if ($userId === null) {
+        if ($userId === null || !$this->isValidViewId($viewId)) {
             return $this->defaultUiState();
         }
 
@@ -81,7 +102,7 @@ class ListViewSettingsService
     {
         $userId = $this->userSession->getUser()?->getUID();
 
-        if ($userId === null) {
+        if ($userId === null || !$this->isValidViewId($viewId)) {
             return;
         }
 

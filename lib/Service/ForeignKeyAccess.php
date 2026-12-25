@@ -10,10 +10,11 @@ use OCP\IUserSession;
 /**
  * Which foreign keys may the current user NOT see, because he has no read right on the referenced module?
  *
- * The target of a foreign key property (e.g. "deviceTypeId" => module "deviceType") is taken from the field
- * definitions: foreignEntity "device_type" is the table "sfxon_device_type" of the definition with that table.
- * Only keys that are no entity field (e.g. query filters) fall back to the name convention "xyzId" => "xyz".
- * Targets that are no module (imageFileId) are never locked.
+ * The target of a foreign key property (e.g. "deviceTypeId" => module "deviceType") is what the field definition
+ * declares in "foreignEntity". The definitions spell it in two ways: snake_case ("device_type", "quantity_unit" in
+ * Device) and the registry key itself ("numberRange" in DeviceType). Both are normalized to the registry key
+ * (camelCase), so the result does not depend on the spelling. Nothing is derived from property names.
+ * Targets that are no module (foreignEntity "image_file") are never locked.
  *
  * Locked values are not delivered, not filtered, not sorted and never overwritten on save.
  */
@@ -47,7 +48,6 @@ class ForeignKeyAccess
             return $this->fieldTargets;
         }
 
-        $keyByTable = $this->keyByTable();
         $targets = [];
 
         foreach ($this->entityRegistry->all() as $definition) {
@@ -58,12 +58,12 @@ class ForeignKeyAccess
             }
 
             foreach ($class::getFieldDefinition() as $field) {
-                if (empty($field['foreignEntity']) || !is_string($field['foreignEntity'])) {
+                if (!$this->isForeignKeyField($field)) {
                     continue;
                 }
 
                 $property = (string)($field['propertyName'] ?? $field['name']);
-                $target = $keyByTable['sfxon_' . $field['foreignEntity']] ?? null;
+                $target = $this->moduleOfForeignEntity($field['foreignEntity'] ?? null);
 
                 if ($target !== null && !isset($targets[$property])) {
                     $targets[$property] = $target;
@@ -108,19 +108,28 @@ class ForeignKeyAccess
 
     public function targetOf(string $property): ?string
     {
-        $explicit = $this->fieldTargets()[$property] ?? null;
+        return $this->fieldTargets()[$property] ?? null;
+    }
 
-        if ($explicit !== null) {
-            return $explicit;
+    /**
+     * Registry key of the module a "foreignEntity" declaration refers to, null if it refers to no module.
+     * "device_type" and "deviceType" both give "deviceType".
+     */
+    private function moduleOfForeignEntity(mixed $foreignEntity): ?string
+    {
+        if (!is_string($foreignEntity) || $foreignEntity === '') {
+            return null;
         }
 
-        if (str_ends_with($property, 'Id') && strlen($property) > 2) {
-            $key = substr($property, 0, -2);
+        $key = lcfirst(str_replace(' ', '', ucwords(str_replace('_', ' ', $foreignEntity))));
 
-            return $this->entityRegistry->has($key) ? $key : null;
-        }
+        return $this->entityRegistry->has($key) ? $key : null;
+    }
 
-        return null;
+    /** A field is a foreign key if it declares a target entity or is typed as foreignKey. */
+    private function isForeignKeyField(array $field): bool
+    {
+        return !empty($field['foreignEntity']) || ($field['type'] ?? null) === 'foreignKey';
     }
 
     public function isPropertyLocked(string $property): bool
@@ -147,7 +156,7 @@ class ForeignKeyAccess
 
         if (method_exists($class, 'getFieldDefinition')) {
             foreach ($class::getFieldDefinition() as $field) {
-                if (empty($field['foreignEntity'])) {
+                if (!$this->isForeignKeyField($field)) {
                     continue;
                 }
 
@@ -173,7 +182,7 @@ class ForeignKeyAccess
     {
         foreach ($definitionsByEntity as $entityKey => $fields) {
             foreach ($fields as $index => $field) {
-                if (empty($field['foreignEntity'])) {
+                if (!$this->isForeignKeyField($field)) {
                     continue;
                 }
 

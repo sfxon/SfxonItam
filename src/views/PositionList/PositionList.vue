@@ -19,11 +19,13 @@ import { useColumnOrder } from '@/composables/useColumnOrder'
 import { useEntityList } from '@/composables/useEntityList'
 import { useListViewUiState } from '@/composables/useListViewUiState'
 import type { CellMounted } from '@/composables/useMediaPreview'
+import { usePermissionsByRoute } from '@/composables/usePermissions'
 
 const props = defineProps<{
     entityDefinitions?: Record<string, unknown>
     customFields?: CustomField[]
 }>()
+const { canWrite, canDelete } = usePermissionsByRoute('position')
 const VIEW_ID = 'position-list'
 const positionUrl = (position: Pick<Position, 'id'>) => generateUrl(`/apps/sfxonitam/position/detail?positionId=${position.id}`)
 const breadcrumbs = computed<BreadcrumbItem[]>(() => [{
@@ -98,6 +100,7 @@ function onEditPosition(position: Position) {
         :breadcrumbs="breadcrumbs"
         current-page="positions"
         :add-label="t('sfxonitam', 'Add Position')"
+        :can-add="canWrite"
         :loading="loading"
         :error="error"
         @add="addItem"
@@ -107,8 +110,9 @@ function onEditPosition(position: Position) {
             :columns="orderedColumns"
             :dataArray="positions"
             :dataArrayKey="'id'"
-            :deleteCallback="requestDelete"
+            :deleteCallback="canDelete ? requestDelete : null"
             :editCallback="onEditPosition"
+            :editLabel="canWrite ? undefined : t('sfxonitam', 'View')"
             :listState="listState"
             :orderByCallback="listState.sortBy"
             :relatedEntityData="relatedEntityData"

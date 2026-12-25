@@ -3,14 +3,18 @@
 namespace OCA\SfxonItam\Controller;
 
 use OCA\SfxonItam\Db\TransactionMapper;
+use OCA\SfxonItam\Attribute\RequiresPermission;
 use OCA\SfxonItam\Definition\EntityRegistry;
 use OCA\SfxonItam\Definition\TransactionDefinition;
+use OCA\SfxonItam\Definition\TransactionDocumentDefinition;
+use OCA\SfxonItam\Definition\TransactionTypeDefinition;
 use OCA\SfxonItam\Service\CustomFieldService;
 use OCA\SfxonItam\Service\DeleteGuardService;
 use OCA\SfxonItam\Service\ListViewSettingsService;
 use OCA\SfxonItam\Service\TransactionService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http\Attribute\FrontpageRoute;
+use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\AppFramework\Http\Attribute\OpenAPI;
 use OCP\AppFramework\Http\DataResponse;
@@ -51,6 +55,10 @@ class TransactionController extends AbstractItamController
     }
 
     #[NoCSRFRequired]
+    #[NoAdminRequired]
+    #[RequiresPermission(module: TransactionDefinition::KEY, level: RequiresPermission::DELETE)]
+    // The documents of the transaction are deleted with it.
+    #[RequiresPermission(module: TransactionDocumentDefinition::KEY, level: RequiresPermission::DELETE)]
     #[OpenAPI(OpenAPI::SCOPE_IGNORE)]
     #[FrontpageRoute(verb: 'DELETE', url: '/transaction/{id}', requirements: ['id' => '\d+'])]
     public function delete(int $id): JSONResponse
@@ -66,6 +74,8 @@ class TransactionController extends AbstractItamController
     }
 
     #[NoCSRFRequired]
+    #[NoAdminRequired]
+    #[RequiresPermission(module: TransactionDefinition::KEY, level: RequiresPermission::READ)]
     #[OpenAPI(OpenAPI::SCOPE_IGNORE)]
     #[FrontpageRoute(verb: 'GET', url: '/transaction/detail')]
     public function detail(): TemplateResponse
@@ -74,6 +84,8 @@ class TransactionController extends AbstractItamController
     }
 
     #[NoCSRFRequired]
+    #[NoAdminRequired]
+    #[RequiresPermission(module: TransactionDefinition::KEY, level: RequiresPermission::READ)]
     #[OpenAPI(OpenAPI::SCOPE_IGNORE)]
     #[FrontpageRoute(verb: 'GET', url: '/transaction/')]
     public function index(): TemplateResponse
@@ -82,6 +94,8 @@ class TransactionController extends AbstractItamController
     }
 
     #[NoCSRFRequired]
+    #[NoAdminRequired]
+    #[RequiresPermission(module: TransactionDefinition::KEY, level: RequiresPermission::READ)]
     #[OpenAPI(OpenAPI::SCOPE_IGNORE)]
     #[FrontpageRoute(verb: 'GET', url: '/transaction/list')]
     public function list(
@@ -94,6 +108,10 @@ class TransactionController extends AbstractItamController
         return $this->doList($orderBy, $direction, $page, $limit, $filters);
     }
 
+    #[NoAdminRequired]
+    #[RequiresPermission(module: TransactionDefinition::KEY, level: RequiresPermission::WRITE)]
+    // The type is mandatory for a new transaction and has to be chosen, so it has to be readable.
+    #[RequiresPermission(module: TransactionTypeDefinition::KEY, level: RequiresPermission::READ)]
     #[OpenAPI(OpenAPI::SCOPE_IGNORE)]
     #[FrontpageRoute(verb: 'POST', url: '/transaction/save')]
     public function save(): DataResponse
@@ -102,6 +120,8 @@ class TransactionController extends AbstractItamController
     }
 
     #[NoCSRFRequired]
+    #[NoAdminRequired]
+    #[RequiresPermission(module: TransactionDefinition::KEY, level: RequiresPermission::READ)]
     #[OpenAPI(OpenAPI::SCOPE_IGNORE)]
     #[FrontpageRoute(verb: 'POST', url: '/transaction/{id}', requirements: ['id' => '\d+'])]
     public function show(int $id): JSONResponse
@@ -109,6 +129,8 @@ class TransactionController extends AbstractItamController
         return $this->doShow($id);
     }
 
+    #[NoAdminRequired]
+    #[RequiresPermission(module: TransactionDefinition::KEY, level: RequiresPermission::WRITE)]
     #[OpenAPI(OpenAPI::SCOPE_IGNORE)]
     #[FrontpageRoute(verb: 'PUT', url: '/transaction/{id}', requirements: ['id' => '\d+'])]
     public function update(int $id): DataResponse

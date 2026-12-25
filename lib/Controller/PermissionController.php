@@ -92,7 +92,7 @@ class PermissionController extends Controller
     }
 
     /**
-     * Expects: superadmins: string[] (user ids), entries: [{principalType, principalId, module, canRead, canWrite, canDelete}].
+     * Expects: superadmins: string[] (user ids), entries: [{principalType, principalId, module, canRead, canWrite, canDelete}],
      * The saving user must be part of the superadmins, so nobody can remove himself.
      */
     #[NoAdminRequired]

@@ -6,7 +6,7 @@ import NcIconSvgWrapper from '@nextcloud/vue/components/NcIconSvgWrapper'
 import NcSelect from '@nextcloud/vue/components/NcSelect'
 import SfxonEditorStyles from '@/components/SfxonEditor/SfxonEditor.module.css'
 import { useEditorReadonly } from '@/composables/useEditorReadonly'
-import { isEntityReadable, relationTargetOf } from '@/composables/usePermissions'
+import { isEntityReadable, isEntityWritable, relationTargetOf } from '@/composables/usePermissions'
 import SfxonNoAccess from '@/components/SfxonNoAccess'
 import { translate as t } from '@nextcloud/l10n'
 import { useSfxonEntitySearch } from '@/composables/useSfxonEntitySearch'
@@ -40,6 +40,8 @@ const editorLocked = useEditorReadonly()
 // No read right on the referenced module: show a lock instead of the select (no value, no search).
 const targetEntity = computed(() => props.entity ?? relationTargetOf(props.field))
 const noAccess = computed(() => targetEntity.value !== undefined && !isEntityReadable(targetEntity.value))
+// Creating a record from here needs the write right on the referenced module.
+const canAddRecord = computed(() => targetEntity.value === undefined || isEntityWritable(targetEntity.value))
 const isLocked = computed(() => props.disabled || props.readonly || editorLocked || noAccess.value)
 
 function onInput(value: Record<string, unknown> | null) {
@@ -91,7 +93,7 @@ function triggerPreload() {
                 {{ label }}
 
                 <span
-                    v-if="!isLocked && addRecordFn !== null && typeof(addRecordFn) === 'function'"
+                    v-if="!isLocked && canAddRecord && addRecordFn !== null && typeof(addRecordFn) === 'function'"
                     :class="$style.addNewEntityButton"
                     @click="addRecordFn?.()"
                 >
@@ -108,7 +110,7 @@ function triggerPreload() {
                     :clearable="!isLocked"
                     :disabled="isLocked"
                     :id="id"
-                    @keydown.alt.n.prevent="!isLocked ? addRecordFn?.() : null"
+                    @keydown.alt.n.prevent="!isLocked && canAddRecord ? addRecordFn?.() : null"
                     :loading="isSearching"
                     :min-input-length="2"
                     :model-value="modelValue"

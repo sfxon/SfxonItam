@@ -10,6 +10,7 @@ import SfxonPurchaseDialog from '@/components/SfxonPurchaseDialog'
 import SfxonTransactionDialog from '@/components/SfxonTransactionDialog'
 import SfxonTransactionDocumentDialog from '@/components/SfxonTransactionDocumentDialog'
 import SfxonTransactionList from '@/components/SfxonTransactionList'
+import SfxonNoAccess from '@/components/SfxonNoAccess'
 import { fetchDeviceCounts } from '@/services/PurchaseAssignmentService'
 import { fetchPurchase, fetchTransactionsForPurchase } from '@/services/PurchaseService'
 import type { Purchase } from '@/services/PurchaseService'
@@ -31,6 +32,8 @@ const emit = defineEmits<{
 const devicePerms = usePermissionsByRoute('device')
 const purchasePerms = usePermissions('purchase')
 const transactionPerms = usePermissions('transaction')
+// A new transaction needs a type to choose from.
+const transactionTypeReadable = usePermissions('transactionType').canRead
 
 interface PurchaseSummary extends Purchase {
     merchantName: string | null
@@ -74,7 +77,15 @@ async function load(): Promise<void> {
     if (!hasDevice.value || purchaseId === null || !purchasePerms.canRead) {
         purchase.value = null
         transactions.value = []
+        errorMessage.value = ''
+        loading.value = false
         return
+    }
+
+    // Never show the previous purchase while another one is loading (or failed to load).
+    if (purchase.value && Number(purchase.value.id) !== purchaseId) {
+        purchase.value = null
+        transactions.value = []
     }
 
     loading.value = true
@@ -156,10 +167,13 @@ function onPurchaseAssigned(newId: number | null): void {
 </script>
 
 <template>
-    <div v-if="purchasePerms.canRead" :class="$style.panel">
+    <div :class="$style.panel">
         <h3 :class="$style.title">{{ t('sfxonitam', 'Lifecycle') }}</h3>
 
-        <NcNoteCard v-if="!hasDevice" type="info">
+        <!-- Without read right the section stays visible and says why it is empty. -->
+        <SfxonNoAccess v-if="!purchasePerms.canRead" variant="note" entity="purchase" />
+
+        <NcNoteCard v-else-if="!hasDevice" type="info">
             {{ t('sfxonitam', 'Please save the device first to add purchase data and transactions.') }}
         </NcNoteCard>
 
@@ -216,7 +230,7 @@ function onPurchaseAssigned(newId: number | null): void {
                     @changed="load"
                 />
 
-                <NcButton v-if="transactionPerms.canWrite" :class="$style.addTransaction" variant="secondary" @click="openAddTransaction">
+                <NcButton v-if="transactionPerms.canWrite && transactionTypeReadable" :class="$style.addTransaction" variant="secondary" @click="openAddTransaction">
                     <template #icon>
                         <NcIconSvgWrapper :path="mdiPlus" />
                     </template>

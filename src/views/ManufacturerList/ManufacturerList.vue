@@ -19,11 +19,13 @@ import { useColumnOrder } from '@/composables/useColumnOrder'
 import { useEntityList } from '@/composables/useEntityList'
 import { useListViewUiState } from '@/composables/useListViewUiState'
 import type { CellMounted } from '@/composables/useMediaPreview'
+import { usePermissionsByRoute } from '@/composables/usePermissions'
 
 const props = defineProps<{
     entityDefinitions?: Record<string, unknown>
     customFields?: CustomField[]
 }>()
+const { canWrite, canDelete } = usePermissionsByRoute('manufacturer')
 const VIEW_ID = 'manufacturer-list'
 const manufacturerUrl = (manufacturer: Pick<Manufacturer, 'id'>) => generateUrl(`/apps/sfxonitam/manufacturer/detail?manufacturerId=${manufacturer.id}`)
 const breadcrumbs = computed<BreadcrumbItem[]>(() => [{
@@ -96,6 +98,7 @@ function onEditManufacturer(manufacturer: Manufacturer) {
         :breadcrumbs="breadcrumbs"
         current-page="manufacturers"
         :add-label="t('sfxonitam', 'Add Manufacturer')"
+        :can-add="canWrite"
         :loading="loading"
         :error="error"
         @add="addItem"
@@ -105,8 +108,9 @@ function onEditManufacturer(manufacturer: Manufacturer) {
             :columns="orderedColumns"
             :dataArray="manufacturers"
             :dataArrayKey="'id'"
-            :deleteCallback="requestDelete"
+            :deleteCallback="canDelete ? requestDelete : null"
             :editCallback="onEditManufacturer"
+            :editLabel="canWrite ? undefined : t('sfxonitam', 'View')"
             :listState="listState"
             :orderByCallback="listState.sortBy"
             :relatedEntityData="relatedEntityData"

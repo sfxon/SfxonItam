@@ -19,11 +19,13 @@ import { useColumnOrder } from '@/composables/useColumnOrder'
 import { useEntityList } from '@/composables/useEntityList'
 import { useListViewUiState } from '@/composables/useListViewUiState'
 import type { CellMounted } from '@/composables/useMediaPreview'
+import { usePermissionsByRoute } from '@/composables/usePermissions'
 
 const props = defineProps<{
     entityDefinitions?: Record<string, unknown>
     customFields?: CustomField[]
 }>()
+const { canWrite, canDelete } = usePermissionsByRoute('device-type')
 const VIEW_ID = 'device-type-list'
 const deviceTypeUrl = (deviceType: Pick<DeviceType, 'id'>) => generateUrl(`/apps/sfxonitam/device-type/detail?deviceTypeId=${deviceType.id}`)
 const breadcrumbs = computed<BreadcrumbItem[]>(() => [{
@@ -108,6 +110,7 @@ function onEditDeviceType(deviceType: DeviceType) {
         :breadcrumbs="breadcrumbs"
         current-page="deviceTypes"
         :add-label="t('sfxonitam', 'Add Device Type')"
+        :can-add="canWrite"
         :loading="loading"
         :error="error"
         @add="addItem"
@@ -117,8 +120,9 @@ function onEditDeviceType(deviceType: DeviceType) {
             :columns="orderedColumns"
             :dataArray="deviceTypes"
             :dataArrayKey="'id'"
-            :deleteCallback="requestDelete"
+            :deleteCallback="canDelete ? requestDelete : null"
             :editCallback="onEditDeviceType"
+            :editLabel="canWrite ? undefined : t('sfxonitam', 'View')"
             :listState="listState"
             :orderByCallback="listState.sortBy"
             :relatedEntityData="relatedEntityData"

@@ -271,17 +271,32 @@ Editor:
   Hierbei ist zu beachten, dass wir aktuell alles mit RequiresAdmin geflaggt haben. Das bedeutet, dass Backend User ohne Admin-Recht
   grundsätzlich nicht auf die Module zugreifen dürfen. Das ist ein Design Fehler und muss behoben werden.
 
-* Lizenz-Management integrieren.
+* File Management (Images, Documents, etc)
+  Files shoudl belong to the app, not to a certain user.
+  The nextcloud system does not bring this opportunities, so we'd have to create them.
+  The files have to be put in the App-Datafolder (IAppData).
+  It's not the most intuitive thing, and we might have to find a way, to share them with regulare file storage from there. At least this would be the most wanted way.
+  The most interesting part about this is: One of my initial decisions to choose nextcloud was, that the platform should already have features for file management and upload. It's a little bit ironic.
+  This way, it is more bullet proof from sight of the app: The app desides, who is able to see a document, according to it's rights management.
+  This fixes several points:
+    - All users with the correct rights see the documents. They don't have to share one or multiple groups.
+    - If a user or group is getting deleted, the files are still there.
 
-* Farbige Badges, bspw. bei Geräte-Status verwenden. Farbige Punkte überall dort, wo der Badge nicht direkt dargestellt werden kann/wird.
+* Integrate license management.
 
-* Die Menü-Leiste links verbessern:
-    - Jedem Element eine Farbe und ein Icon zuweisen?
-    - Die Abschnitte Bereiche und Stammdaten mit einem Icon versehen (rechts vom Text - rechtsbündig), mit dem sich über der Ansicht oben eine Leiste einblenden/ausblenden lässt - in der die Icons für einen Schnellzugriff angezeigt werden.
-    Ist diese Leiste aktiv, soll der "Neu"-Button der einzelnen Seiten immer nach oben rutschen, damit er auch immer verfügbar ist.
-    Ggf. muss man dazu diese Komponente auslagern, und auch für die Top-Bar eine Komponente erstellen.
-    Design dann auch Xanario inspiriert - die haben im Admin so ein schönes farbiges Menü on top (siehe deren Screenshots).
-    Vielleicht auch so bauen, das man mit Klicks durchschalten kann (oben anheften, unten anheften, gar nicht anheften. Büroklammer wäre sinnvoll dafür, die beim ersten mal aktiviert, beim zweiten mal gespiegelt, und beim dritten mal wieder deaktiviert ist. UX Genius. Hahaha. :D )
+* Use colored badges, for example, to indicate device status. Use colored dots in
+  places where a badge cannot or will not be displayed directly.
+
+* Improve the menu bar on the left:
+    - Certain links should use the same colors that we have elsewhere on the website, ensuring consistency in our UX.
+
+    - Add an icon to the "Areas" and "Master Data" sections (positioned to the right of the text, right-aligned). Clicking this icon should toggle a bar at the top of the view, which displays icons for quick access.
+    When this bar is active, the "New" button for each individual page should shift to the top so that it remains accessible at all times.
+    This may require extracting this element into a separate component and creating a dedicated component for the top bar.
+    The design should be inspired by Xanario—they have a great-looking, colorful menu at the top of their admin interface (see their screenshots).
+    Perhaps it could even be designed to cycle through states with successive clicks: pin to the top, pin to the bottom, or don't pin at all. A paperclip icon would be perfect for this—click once to activate, click again to flip it (for the bottom position), and click a third time to deactivate. Pure UX genius! Hahaha. :D
+
+    - The preview images in the device list should now only be displayed when hovering. Once the hover state ends, the preview image should no longer be shown.
 
 * Debug Light Mode and Dark Mode.
 
@@ -306,6 +321,8 @@ Editor:
 
 * Add Feature: Users should be able to configure, which fields are required fields.
     - At least the Name of device should be always required and unique!
+    - A system check on loading should validate, that a required value is not hidden by access rights management.
+      If it is, a message should communicate this, and the save functionality should be blocked optically in the view and technically in the controller.
 
 * DeviceEditor: Add the same popup to show image, qrcode and barcode on the detail page. It should open, when one of the elements is clicked.
 
@@ -443,7 +460,7 @@ Es werden 2 Export-Formate unterstützt: druckbare HTML-Seiten und CSV-Dateien.
 * Bearbeitungs-Historie (Chlorophylllius - Twitch)
 
 * Vor-Ort-Protokolle für Standorte:
-    - Es kmomt wohl häufiger vor, dass Administratoren Standorte direkt betreuen.
+    - Es kommt wohl häufiger vor, dass Administratoren Standorte direkt betreuen.
     - Dabei kommt es zu dem Bedarf, dass diese regelmäßig besucht werden  müssen.
     - Es wäre super, wenn man dazu Protokolle führen könnte.
       Einzelne erledigte Wartungsaufgaben sollten in diesen Protokollen festgehalten werden können.

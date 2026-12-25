@@ -32,6 +32,8 @@ import { useSfxonFileUploadField } from '@/composables/useSfxonFileUploadField'
 import type { RelationMeta } from '@/composables/useRelatedEntities'
 import { useSaveBadge } from '@/composables/useSaveBadge'
 import { buildRelations } from '@/utils/buildRelations'
+import { isEntityReadable, usePermissionsByRoute } from '@/composables/usePermissions'
+import { provideEditorReadonly } from '@/composables/useEditorReadonly'
 
 const addEntityEntryDialogEntityName = ref('')
 const name = ref('')
@@ -59,6 +61,11 @@ const deviceTypeId = ref<number | undefined>(
     initialDeviceTypeId ? parseInt(initialDeviceTypeId, 10) : undefined
 )
 const isEditMode = computed(() => !!deviceTypeId.value)
+const { canWrite } = usePermissionsByRoute('device-type')
+// Locks all form components of this editor (inputs, selects, date, image, custom fields) without write right.
+provideEditorReadonly(!canWrite)
+// Without read right on number ranges the select is locked: the hint below must not claim "none selected".
+const canSeeNumberRange = isEntityReadable('numberRange')
 const breadcrumbs = computed<BreadcrumbItem[]>(() => [
     {
         label: t('sfxonitam', 'Device Types'),
@@ -67,7 +74,7 @@ const breadcrumbs = computed<BreadcrumbItem[]>(() => [
         disableDrop: true,
     },
     {
-        label: isEditMode.value ? t('sfxonitam', 'Edit') : t('sfxonitam', 'Create'),
+        label: isEditMode.value ? (canWrite ? t('sfxonitam', 'Edit') : t('sfxonitam', 'View')) : t('sfxonitam', 'Create'),
         clickable: false,
         forceIconText: true,
         disableDrop: true,
@@ -108,7 +115,7 @@ const entityConfig = {
     numberRange: {
         selectTarget: selectedNumberRange,
         optionsTarget: computed(() => relatedEntityData.numberRange),
-        labelFields: { fields: ['name', 'prefix'], technique: 'concat', separator: ' – ' },
+        labelFields: { fields: ['name', 'prefix'], technique: 'concat', separator: ' ï¿½ ' },
     },
 }
 const relations = reactive(buildRelations(props.entityDefinitions, entityConfig))
@@ -282,7 +289,7 @@ onMounted(async () => {
     <NcContent app-name="sfxonitamdevicetypeeditor">
         <NcAppNavigation>
             <NcAppNavigationList>
-                <NcAppNavigationNew
+                <NcAppNavigationNew v-if="canWrite"
                 :text="t('sfxonitam', 'Add Device Type')"
                 @click="addItem"
                 >
@@ -300,6 +307,9 @@ onMounted(async () => {
             </SfxonItamHeaderBc>
 
             <div :class="SfxonEditorStyles.form">
+                <NcNoteCard v-if="!canWrite" type="info">
+                    {{ t('sfxonitam', 'You have read-only access. Changes cannot be saved.') }}
+                </NcNoteCard>
                 <div
                     :class="SfxonEditorStyles.myfavNotificationContainer"
                     v-if="generalError"
@@ -353,7 +363,7 @@ onMounted(async () => {
                                 trackBy="id"
                                 v-model="selectedNumberRange"
                             />
-                            <p :class="$style.numberRangeHint">
+                            <p v-if="canSeeNumberRange" :class="$style.numberRangeHint">
                                 <template v-if="selectedNumberRange">
                                     {{ t('sfxonitam', 'New devices of this type get their identifier from this number range. Several device types can share one range.') }}
                                 </template>
@@ -419,7 +429,7 @@ onMounted(async () => {
 
 
                 <!-- Bottom Action Bar -->
-                <div :class="[SfxonEditorStyles.sfxonFormRow, SfxonEditorStyles.sfxonFormRowActionBar]">
+                <div v-if="canWrite" :class="[SfxonEditorStyles.sfxonFormRow, SfxonEditorStyles.sfxonFormRowActionBar]">
                     <div :class="[SfxonEditorStyles.sfxonFormSection, SfxonEditorStyles.sfxonFormSectionSave]">
                         <div :class="SfxonEditorStyles.sfxonFormColumn">
                             <div :class="SfxonEditorStyles.actions">

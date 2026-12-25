@@ -164,7 +164,7 @@ abstract class AbstractItamController extends Controller
             $offset,
             $filters,
             $this->foreignKeyAccess()->withoutLockedIncludes(
-                $this->foreignKeyAccess()->withLabelParents($this->entityDefinition->listIncludes)
+                $this->foreignKeyAccess()->withLabelParents($this->entityDefinition->listIncludes, $this->entityDefinition)
             )
         );
         $total = $this->mapper->countAll($filters);
@@ -199,7 +199,7 @@ abstract class AbstractItamController extends Controller
 
             $data = $this->mapper->findById(
                 $id,
-                $this->foreignKeyAccess()->withoutLockedIncludes($this->foreignKeyAccess()->withLabelParents($include))
+                $this->foreignKeyAccess()->withoutLockedIncludes($this->foreignKeyAccess()->withLabelParents($include, $this->entityDefinition))
             );
         } catch (DoesNotExistException) {
             return $this->notFoundResponse();
@@ -365,7 +365,7 @@ abstract class AbstractItamController extends Controller
     /**
      * Resolved lazily (not via constructor), so that the many controllers extending this class stay unchanged.
      */
-    private function foreignKeyAccess(): ForeignKeyAccess
+    protected function foreignKeyAccess(): ForeignKeyAccess
     {
         return $this->foreignKeyAccess ??= \OCP\Server::get(ForeignKeyAccess::class);
     }

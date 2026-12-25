@@ -2,9 +2,11 @@
 
 namespace OCA\SfxonItam\Controller;
 
+use OCA\SfxonItam\Attribute\RequiresAppAccess;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\FrontpageRoute;
+use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\AppFramework\Http\Attribute\OpenAPI;
 use OCP\AppFramework\Http\JSONResponse;
@@ -29,6 +31,8 @@ class FileController extends Controller
     }
 
     #[NoCSRFRequired]
+    #[NoAdminRequired]
+    #[RequiresAppAccess]
     #[OpenAPI(OpenAPI::SCOPE_IGNORE)]
     #[FrontpageRoute(verb: 'GET', url: '/file/{fileId}/meta')]
     public function meta(int $fileId): JSONResponse
@@ -62,6 +66,8 @@ class FileController extends Controller
      * Response: {"status": "success", "files": {"12": {...}, "15": null}}, null = missing or not accessible.
      */
     #[NoCSRFRequired]
+    #[NoAdminRequired]
+    #[RequiresAppAccess]
     #[OpenAPI(OpenAPI::SCOPE_IGNORE)]
     #[FrontpageRoute(verb: 'GET', url: '/file/metas')]
     public function metas(array $ids = []): JSONResponse

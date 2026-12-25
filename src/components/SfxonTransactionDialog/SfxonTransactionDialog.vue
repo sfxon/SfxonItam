@@ -8,6 +8,8 @@ import SfxonEditorFormDatePicker from '@/components/SfxonEditorFormDatePicker'
 import SfxonEditorFormEntitySelect from '@/components/SfxonEditorFormEntitySelect'
 import SfxonEditorFormTextarea from '@/components/SfxonEditorFormTextarea'
 import { useApiErrors } from '@/composables/useApiErrors'
+import { provideEditorReadonly } from '@/composables/useEditorReadonly'
+import { isEntityReadable, usePermissions } from '@/composables/usePermissions'
 import { parseLocalDateString, toLocalDateString } from '@/services/DateService'
 import type { SelectOption } from '@/types/SelectOption'
 import { createTransaction, updateTransaction } from '@/services/TransactionService'
@@ -35,6 +37,10 @@ const emit = defineEmits<{
 
 const { fieldErrors, generalError, handleApiError, clearErrors, clearFieldError } = useApiErrors()
 
+// The fields follow the right on transactions, not the lock of the surrounding device editor (a user may edit
+// transactions without being allowed to edit devices, and the other way round).
+provideEditorReadonly(!usePermissions('transaction').canWrite)
+
 const selectedType = ref<SelectOption | null>(null)
 const transactionDate = ref<Date | null>(null)
 const comment = ref('')
@@ -48,7 +54,8 @@ let typesLoaded = false
 const title = computed(() => props.mode === 'add' ? t('sfxonitam', 'Add transaction') : t('sfxonitam', 'Edit transaction'))
 
 async function loadTypes(): Promise<void> {
-    if (typesLoaded) {
+    // Without read right on transaction types there is nothing to choose from (the select shows a lock).
+    if (typesLoaded || !isEntityReadable('transactionType')) {
         return
     }
 

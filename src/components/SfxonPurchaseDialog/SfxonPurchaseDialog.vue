@@ -66,6 +66,10 @@ const saving = ref(false)
 
 // edit
 const deviceCount = ref<number | null>(null)
+// Saving is only allowed once the form really holds the data of the assigned purchase.
+const loaded = ref(false)
+// Outdated responses must not overwrite the form (other purchase, or the user switched the mode).
+let editCounter = 0
 
 // select
 const searchTerm = ref('')
@@ -116,7 +120,9 @@ watch(() => [props.open, props.purchaseId] as const, ([open, purchaseId]) => {
 }, { immediate: true })
 
 async function loadEdit(purchaseId: number): Promise<void> {
+    const requestId = ++editCounter
     loading.value = true
+    loaded.value = false
     deviceCount.value = null
 
     try {
@@ -125,18 +131,27 @@ async function loadEdit(purchaseId: number): Promise<void> {
             fetchDeviceCounts([purchaseId]).catch(() => ({} as Record<number, number>)),
         ])
 
+        if (requestId !== editCounter) {
+            return
+        }
+
         Object.assign(form, purchaseFormFromPurchase(data.mainData, data.relations))
         deviceCount.value = counts[purchaseId] ?? null
+        loaded.value = true
     } catch (error) {
-        console.error('Error while loading purchase:', error)
-        generalError.value = t('sfxonitam', 'Could not load purchase.')
+        if (requestId === editCounter) {
+            console.error('Error while loading purchase:', error)
+            generalError.value = t('sfxonitam', 'Could not load purchase.')
+        }
     } finally {
-        loading.value = false
+        if (requestId === editCounter) {
+            loading.value = false
+        }
     }
 }
 
 async function save(): Promise<void> {
-    if (props.purchaseId === null) {
+    if (props.purchaseId === null || !loaded.value) {
         return
     }
 
@@ -218,6 +233,10 @@ async function runSearch(): Promise<void> {
         }
 
         items.value = rows.map((row) => toItem(row.purchase, row.relations, counts))
+        // Remove the message of an earlier failed search.
+        if (mode.value === 'select') {
+            generalError.value = ''
+        }
     } catch (error) {
         if (requestId === searchCounter) {
             console.error('Error while loading purchases:', error)
@@ -237,7 +256,13 @@ watch(searchTerm, () => {
 
 onBeforeUnmount(() => clearTimeout(searchTimer))
 
+// A selection that the search has filtered out must not be assigned unseen.
+const canAssign = computed(() => chosenId.value !== props.purchaseId
+    && items.value.some((item) => item.id === chosenId.value))
+
 function openSelect(): void {
+    editCounter++
+    loading.value = false
     clearErrors()
     mode.value = 'select'
     chosenId.value = props.purchaseId
@@ -245,7 +270,7 @@ function openSelect(): void {
 }
 
 function confirmSelection(): void {
-    if (chosenId.value !== null && chosenId.value !== props.purchaseId) {
+    if (chosenId.value !== null && canAssign.value) {
         emit('assign', chosenId.value)
     }
 }
@@ -257,6 +282,7 @@ function removeAssignment(): void {
 // ---- create ----
 
 function openCreate(): void {
+    editCounter++
     clearErrors()
     Object.assign(form, emptyPurchaseForm(), { purchaseDate: new Date() })
     mode.value = 'create'
@@ -296,6 +322,8 @@ async function createAndAssign(): Promise<void> {
         v-if="open"
         :name="title"
         size="normal"
+        :can-close="!saving"
+        :no-close="saving"
         @closing="emit('close')"
     >
         <NcNoteCard v-if="generalError" type="error">
@@ -310,7 +338,7 @@ async function createAndAssign(): Promise<void> {
 
             <NcLoadingIcon v-if="loading" />
             <SfxonPurchaseFields
-                v-else
+                v-else-if="loaded"
                 :form="form"
                 :field-errors="fieldErrors"
                 id-prefix="edit-purchase"
@@ -378,7 +406,7 @@ async function createAndAssign(): Promise<void> {
                 <NcButton variant="tertiary" :disabled="saving" @click="emit('close')">
                     {{ t('sfxonitam', 'Cancel') }}
                 </NcButton>
-                <NcButton v-if="purchasePerms.canWrite" variant="primary" :disabled="saving || loading" @click="save">
+                <NcButton v-if="purchasePerms.canWrite" variant="primary" :disabled="saving || !loaded" @click="save">
                     {{ saveLabel }}
                 </NcButton>
             </template>
@@ -400,7 +428,7 @@ async function createAndAssign(): Promise<void> {
                 </NcButton>
                 <NcButton
                     variant="primary"
-                    :disabled="chosenId === null || chosenId === purchaseId"
+                    :disabled="!canAssign"
                     @click="confirmSelection"
                 >
                     {{ t('sfxonitam', 'Assign') }}

@@ -2,6 +2,8 @@
 
 namespace OCA\SfxonItam\Middleware;
 
+use OCA\SfxonItam\AppInfo\Application;
+use OCA\SfxonItam\Attribute\RequiresAppAccess;
 use OCA\SfxonItam\Attribute\RequiresPermission;
 use OCA\SfxonItam\Attribute\RequiresPermissionManagement;
 use OCA\SfxonItam\Exception\PermissionDeniedException;
@@ -14,6 +16,7 @@ use OCP\AppFramework\Http\TemplateResponse;
 use OCP\AppFramework\Middleware;
 use OCP\IL10N;
 use OCP\IUserSession;
+use Psr\Log\LoggerInterface;
 
 /**
  * Checks #[RequiresPermission] / #[RequiresPermissionManagement] on every controller method of the app.
@@ -24,6 +27,7 @@ class PermissionMiddleware extends Middleware
         private IUserSession $userSession,
         private PermissionService $permissionService,
         private IL10N $l,
+        private LoggerInterface $logger,
     ) {
     }
 
@@ -32,11 +36,15 @@ class PermissionMiddleware extends Middleware
         $method = new \ReflectionMethod($controller, $methodName);
         $permission = $method->getAttributes(RequiresPermission::class);
         $management = $method->getAttributes(RequiresPermissionManagement::class);
+        $appAccess = $method->getAttributes(RequiresAppAccess::class);
 
-        if ($permission === [] && $management === []) {
+        if ($permission === [] && $management === [] && $appAccess === []) {
             // Fail closed: a route opened for non-admins (#[NoAdminRequired]) MUST declare what it needs.
             if ($method->getAttributes(NoAdminRequired::class) !== []) {
-                throw new PermissionDeniedException();
+                throw new PermissionDeniedException(
+                    'the route is open for non-admins (#[NoAdminRequired]) but declares no permission '
+                    . '(#[RequiresPermission], #[RequiresAppAccess] or #[RequiresPermissionManagement])'
+                );
             }
             // Without NoAdminRequired, Nextcloud itself restricts the route to admins.
             return;
@@ -45,19 +53,24 @@ class PermissionMiddleware extends Middleware
         $user = $this->userSession->getUser();
 
         if ($user === null) {
-            throw new PermissionDeniedException();
+            throw new PermissionDeniedException('not logged in');
+        }
+
+        if ($appAccess !== [] && !$this->permissionService->hasAppAccess($user)) {
+            throw new PermissionDeniedException('the user has no right in the app at all');
         }
 
         if ($management !== [] && !$this->permissionService->canManagePermissions($user)) {
-            throw new PermissionDeniedException();
+            throw new PermissionDeniedException('the user may not manage the rights');
         }
 
-        if ($permission !== []) {
+        // All declared permissions are required (a route can touch several modules).
+        foreach ($permission as $attribute) {
             /** @var RequiresPermission $required */
-            $required = $permission[0]->newInstance();
+            $required = $attribute->newInstance();
 
             if (!$this->permissionService->can($user, $required->module, $required->level)) {
-                throw new PermissionDeniedException();
+                throw new PermissionDeniedException(sprintf('missing right "%s" on module "%s"', $required->level, $required->module));
             }
         }
     }
@@ -67,6 +80,14 @@ class PermissionMiddleware extends Middleware
         if (!$exception instanceof PermissionDeniedException) {
             throw $exception;
         }
+
+        // The user only gets the general message. The reason goes to the log (level info; a route without
+        // declaration is a programming error and is logged as warning).
+        $this->logger->log(
+            str_contains($exception->getReason(), '#[NoAdminRequired]') ? \Psr\Log\LogLevel::WARNING : \Psr\Log\LogLevel::INFO,
+            'Access denied for ' . ($this->userSession->getUser()?->getUID() ?? '-') . ' on ' . $controller::class . '::' . $methodName . ': ' . $exception->getReason(),
+            ['app' => Application::APP_ID]
+        );
 
         $message = $this->l->t('You do not have the permission to use this function. Please contact your administrator.');
 
